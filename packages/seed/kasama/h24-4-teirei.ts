@@ -17,16 +17,15 @@
  * 議長・副議長の辞職と選挙、議席の変更、委員の選任、一部事務組合の議会議員の選挙、農業委員の推薦）は、
  * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
  * 委員の名前は会議録に無いので、議会だより第28号の名簿を画像にして読んだもの（共通の KASAMA_COMMITTEE_ROSTERS）を使う。
+ * 付託した陳情の件名と付託先は、会議録の資料の請願陳情文書表による。
+ * 会議録署名議員の指名は、議長が会議規則第81条と述べている（共通の部品 signers の既定のまま）。
  */
 import {
   type CommitteeRoster,
   KASAMA_COMMITTEE_ROSTERS,
 } from "@mirai-gikai/shared/council/kasama-committee-rosters";
-import {
-  type SiteNumberKind,
-  siteNumber,
-} from "@mirai-gikai/shared/council/site-bill-number";
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, UNION_NOTE, unnumbered } from "./unnumbered";
 
 export const H24_4_TEIREI_SESSION = {
   key: "h24-4-teirei",
@@ -144,41 +143,6 @@ ${input.points}
   };
 }
 
-/** 市の番号が無い議事（当サイトの番号「種類-番号」を付ける）に共通の部分 */
-function unnumbered(
-  kind: SiteNumberKind,
-  number: number,
-  bill: Omit<KasamaBill, "billNumberLabel" | "submitter" | "source">
-): KasamaBill {
-  return {
-    billNumberLabel: siteNumber(kind, number),
-    submitter: null,
-    source: "minutes",
-    ...bill,
-  };
-}
-
-/**
- * 会議録署名議員の指名。本会議の日ごとに行われるが、会期ごとに1件にまとめる（運営者の判断）。
- * 日付は会期の最終日、本文に日ごとの指名を並べる
- */
-function signers(
-  number: number,
-  days: readonly { dateText: string; names: string }[]
-): KasamaBill {
-  return unnumbered("手続", number, {
-    title: "会議録署名議員の指名について",
-    resultLabel: "指名",
-    decidedOn: LAST_DAY,
-    summary: `本会議の日ごとに、その日の会議録に署名する議員を議長が指名した（${days.length}日分）。`,
-    body: `会議録署名議員は、その日の本会議の会議録に、議長とともに署名する議員です。会議規則第81条により、本会議の日ごとに議長が指名します。この定例会では、次のとおり指名されました。
-
-${days.map((day) => `- ${day.dateText}：${day.names}`).join("\n")}`,
-  });
-}
-
-const UNION_NOTE = "笠間市がほかの市町村と共同で事務を行う団体（一部事務組合）です";
-
 /** 一部事務組合などの議会に送る議員の選挙（指名推選。番号が無い） */
 function unionElection(input: {
   number: number;
@@ -236,14 +200,19 @@ ${lines}
 
 /** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
 const UNNUMBERED_BILLS: readonly KasamaBill[] = [
-  signers(1, [
-    { dateText: "12月4日", names: "21番 市村博之議員、22番 小薗江一三議員" },
-    { dateText: "12月6日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
-    { dateText: "12月13日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
-    { dateText: "12月14日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
-    { dateText: "12月17日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
-    { dateText: "12月18日", names: "21番 市村博之議員、22番 小薗江一三議員" },
-  ]),
+  signers({
+    number: 1,
+    lastDay: LAST_DAY,
+    sessionName: H24_4_TEIREI_SESSION.name,
+    days: [
+      { dateText: "12月4日", names: "21番 市村博之議員、22番 小薗江一三議員" },
+      { dateText: "12月6日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
+      { dateText: "12月13日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
+      { dateText: "12月14日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
+      { dateText: "12月17日", names: "22番 小薗江一三議員、23番 石﨑勝三議員" },
+      { dateText: "12月18日", names: "21番 市村博之議員、22番 小薗江一三議員" },
+    ],
+  }),
   unnumbered("手続", 2, {
     title: "会期の決定について",
     resultLabel: "決定",
@@ -277,8 +246,14 @@ const UNNUMBERED_BILLS: readonly KasamaBill[] = [
     title: "請願・陳情について",
     resultLabel: "付託",
     decidedOn: FIRST_DAY,
-    summary: "この定例会に出された陳情を、受け持ちの常任委員会に任せて審査してもらうことにした。",
-    body: `市民などから出された請願・陳情は、まず受け持ちの常任委員会で審査し（付託）、その結果をもとに本会議で採決します。12月4日に、議長が請願陳情文書表のとおり各常任委員会に付託しました。議会運営委員長の報告では、この日に付託した陳情は3件です。どの陳情かは、会議録には「文書表のとおり」とだけ書かれています。`,
+    summary: "この定例会に出された陳情3件を、受け持ちの常任委員会に任せて審査してもらうことにした。",
+    body: `市民などから出された請願・陳情は、まず受け持ちの常任委員会で審査し（付託）、その結果をもとに本会議で採決します。12月4日に、議長が請願陳情文書表のとおり各常任委員会に付託しました。会議録の本文には件名は無く、会議録に付いている資料の請願陳情文書表では、次の3件です。
+
+- 陳情第24-6号 介護職員処遇改善加算の継続、拡充を求める陳情書（文教厚生委員会）
+- 陳情第24-7号 安心・安全の医療・介護実現のための夜勤改善・大幅増員を求める陳情書（文教厚生委員会）
+- 陳情第24-8号 家族従業者の人権保障のため「所得税法第５６条の廃止をもとめる意見書」採択についての陳情書（総務委員会）
+
+12月18日に、陳情第24-8号は不採択になりました。陳情第24-6号・第24-7号は、委員会の閉会中の継続審査になりました（継続-1）。`,
   }),
   unnumbered("継続", 1, {
     title: "委員会の閉会中の継続審査について",

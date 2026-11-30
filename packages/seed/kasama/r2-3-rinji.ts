@@ -6,8 +6,13 @@
  * 事実（番号・件名・結果・議決日）は 第3回臨時会 会議録 から転記している。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定、諸般の報告）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R2_3_RINJI_SESSION = {
   key: "r2-3-rinji",
@@ -17,6 +22,40 @@ export const R2_3_RINJI_SESSION = {
 } as const;
 
 const DAY = "2020-07-27";
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    article: 88,
+    number: 1,
+    lastDay: DAY,
+    sessionName: R2_3_RINJI_SESSION.name,
+    days: [{ dateText: "7月27日", names: "1番 坂本奈央子議員、2番 安見貴志議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、7月27日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は7月27日の1日間です
+- 議会運営委員会が7月14日に日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 27日：会期の決定、議案の説明と質疑、常任委員会への付託。委員会の後に本会議を再開し、委員長の報告、討論、採決
+
+議会運営委員長の報告のとおりとすることに異議はなく、7月27日に決まりました。`,
+  }),
+  unnumbered("諸般", 1, {
+    title: "諸般の報告について",
+    resultLabel: "報告",
+    decidedOn: DAY,
+    summary: "議長が、市長から専決処分の報告が出されたことを報告した。",
+    body: `諸般の報告は、議会に関わる出来事を議長が伝えるもので、採決はありません。7月27日に、議長が次のことを報告しました。
+
+- 市長から、法令などに基づく報告事項として、地方自治法第180条第2項による専決処分の報告が出されたこと（資料をもって報告に代えました。会議録には中身は載っていません）`,
+  }),
+];
 
 export const R2_3_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -69,4 +108,5 @@ export const R2_3_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 同じ日の本会議で異議なく可決されました。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

@@ -8,6 +8,10 @@
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
  * 議員の評価につながる表現は避け、討論の主張は発言者の主張として書く。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import {
   type KasamaBill,
@@ -15,6 +19,7 @@ import {
   SENKETSU_NOTE,
   tallyText,
 } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R2_1_RINJI_SESSION = {
   key: "r2-1-rinji",
@@ -53,6 +58,31 @@ ${input.points}
 委員会での審査は省略され、4月9日に異議なく承認されました。`,
   };
 }
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    article: 88,
+    number: 1,
+    lastDay: DAY,
+    sessionName: R2_1_RINJI_SESSION.name,
+    days: [{ dateText: "4月9日", names: "15番 西山猛議員、16番 石松俊雄議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、4月9日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は4月9日の1日間です
+- 議会運営委員会が4月2日に日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 9日：会期の決定、議案の説明と質疑、常任委員会への付託。委員会の後に本会議を再開し、委員長の報告、討論、採決
+
+議会運営委員長の報告のとおりとすることに異議はなく、4月9日に決まりました。`,
+  }),
+];
 
 export const R2_1_RINJI_BILLS: readonly KasamaBill[] = [
   specialBudgetReport({
@@ -140,4 +170,5 @@ export const R2_1_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 4月9日の本会議で起立により採決され、${tallyText(VOTE_36)}で可決されました。${STANDING_VOTE}`,
   },
+  ...UNNUMBERED_BILLS,
 ];

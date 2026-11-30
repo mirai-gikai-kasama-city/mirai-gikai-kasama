@@ -5,8 +5,13 @@
  * 議長が欠席したため、副議長（石田安夫）が議事を進めた。賛否が分かれた議案は無い。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定、諸般の報告）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R1_1_RINJI_SESSION = {
   key: "r1-1-rinji",
@@ -47,6 +52,40 @@ function taxChange(input: {
 ${input.committee}が会議の途中で審査し、全会一致で可決すべきものとしました。同じ日の本会議で異議なく可決されました。`,
   };
 }
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    article: 88,
+    number: 1,
+    lastDay: DAY,
+    sessionName: R1_1_RINJI_SESSION.name,
+    days: [{ dateText: "10月21日", names: "9番 村上寿之議員、10番 石井栄議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、10月21日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は10月21日の1日間です
+- 議会運営委員会が10月15日に日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 21日：会期の決定、議案の説明と質疑、常任委員会への付託。委員会の後に本会議を再開し、委員長の報告、質疑、討論、採決
+
+議会運営委員長の報告のとおりとすることに異議はなく、10月21日に決まりました（議長が欠席したため、副議長が議事を進めました）。`,
+  }),
+  unnumbered("諸般", 1, {
+    title: "諸般の報告について",
+    resultLabel: "報告",
+    decidedOn: DAY,
+    summary: "副議長が、9月の定例会で可決した意見書2件を関係機関に送ったことを報告した。",
+    body: `諸般の報告は、議会に関わる出来事を議長が伝えるもので、採決はありません。10月21日に、議長の代わりに副議長が次のことを報告しました。
+
+- 令和元年第3回定例会で可決した「ゴルフ場利用税の堅持を求める意見書」と「教職員定数改善及び義務教育費国庫負担制度堅持に係る意見書」を、令和元年9月30日付けで関係機関に送ったこと`,
+  }),
+];
 
 export const R1_1_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -139,4 +178,5 @@ ${SAME_DAY_COMMITTEE}`,
 ## 審議の経過
 ${SAME_DAY_COMMITTEE}`,
   },
+  ...UNNUMBERED_BILLS,
 ];

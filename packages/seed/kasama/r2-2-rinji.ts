@@ -6,8 +6,13 @@
  * 事実（番号・件名・結果・議決日）は 第2回臨時会 会議録 から転記している。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R2_2_RINJI_SESSION = {
   key: "r2-2-rinji",
@@ -21,6 +26,24 @@ const DAY = "2020-05-11";
 const APPROVED =
   "委員会での審査は省略され、5月11日に異議なく承認されました。";
 const PASSED = "委員会での審査は省略され、5月11日に異議なく可決されました。";
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    article: 88,
+    number: 1,
+    lastDay: DAY,
+    sessionName: R2_2_RINJI_SESSION.name,
+    days: [{ dateText: "5月11日", names: "18番 大関久義議員、19番 市村博之議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、5月11日の1日間とすることを決めた。",
+    body: `5月11日に、議長が、この臨時会の会期を当日1日限りとすることを諮り、異議なく決まりました。会議の予定は会期日程表のとおりです。この臨時会では、議会運営委員長の報告は会議録にありません。`,
+  }),
+];
 
 export const R2_2_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -151,4 +174,5 @@ ${PASSED}`,
 ## 審議の経過
 ${PASSED}`,
   },
+  ...UNNUMBERED_BILLS,
 ];

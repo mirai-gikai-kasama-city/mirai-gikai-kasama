@@ -7,9 +7,15 @@
  * 2件とも委員会への付託を省略し、11月4日に異議なく可決された（賛否が分かれた議案は無い）。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
- * 番号の無い「会期の決定」は載せていない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
+ * この臨時会では諸般の報告と請願・陳情の付託は行われていない（議事日程にも無い）。
+ * 載せなかったもの: 市長の挨拶（議事日程に入る前のもの）。
  */
 import type { KasamaBill } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const H28_1_RINJI_SESSION = {
   key: "h28-1-rinji",
@@ -19,6 +25,31 @@ export const H28_1_RINJI_SESSION = {
 } as const;
 
 const DAY = "2016-11-04";
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    article: 88,
+    number: 1,
+    lastDay: DAY,
+    sessionName: H28_1_RINJI_SESSION.name,
+    days: [{ dateText: "11月4日", names: "17番 大貫千尋議員、18番 大関久義議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、11月4日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は11月4日の1日間です
+- 10月14日に議会運営委員会が日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 4日：会期の決定、議案の上程と提案理由の説明、質疑の後、討論、採決
+
+議会運営委員長の報告のとおりとすることに異議はなく、11月4日に決まりました。`,
+  }),
+];
 
 export const H28_1_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -57,4 +88,5 @@ export const H28_1_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 委員会への付託は省略され、11月4日に異議なく可決されました。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

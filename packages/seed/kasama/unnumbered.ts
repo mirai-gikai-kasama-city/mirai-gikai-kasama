@@ -35,6 +35,11 @@ export function signers(input: {
   /** 「平成22年第4回定例会」のような会期の名前（本文に入れる） */
   sessionName: string;
   days: readonly { dateText: string; names: string }[];
+  /**
+   * 会議規則の条番号。平成26年第2回までは第81条、平成26年第3回からは第88条（会議録の議長の発言による）。
+   * 省略すると81
+   */
+  article?: 81 | 88;
 }): KasamaBill {
   const kind = input.sessionName.endsWith("臨時会") ? "臨時会" : "定例会";
   return unnumbered("手続", input.number, {
@@ -42,7 +47,7 @@ export function signers(input: {
     resultLabel: "指名",
     decidedOn: input.lastDay,
     summary: `本会議の日ごとに、その日の会議録に署名する議員を議長が指名した（${input.days.length}日分）。`,
-    body: `会議録署名議員は、その日の本会議の会議録に、議長とともに署名する議員です。会議規則第81条により、本会議の日ごとに議長が指名します。この${kind}では、次のとおり指名されました。
+    body: `会議録署名議員は、その日の本会議の会議録に、議長とともに署名する議員です。会議規則第${input.article ?? 81}条により、本会議の日ごとに議長が指名します。この${kind}では、次のとおり指名されました。
 
 ${input.days.map((day) => `- ${day.dateText}：${day.names}`).join("\n")}`,
   });

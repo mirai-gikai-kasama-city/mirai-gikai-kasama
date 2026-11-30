@@ -1,3 +1,4 @@
+import { parseSiteNumber } from "@mirai-gikai/shared/council/site-bill-number";
 import { describe, expect, it } from "vitest";
 import { R8_1_RINJI_BILLS } from "./r8-1-rinji";
 import { R8_1_MEMBERS, R8_1_TEIREI_BILLS } from "./r8-1-teirei";
@@ -50,8 +51,12 @@ describe("令和8年第1回定例会の賛否データ", () => {
 
 describe("令和8年第1回の解説文", () => {
   it("定例会の議案は審議結果の一覧と同じ数だけある", () => {
-    // 議案第2〜28号 27件、報告第2号、諮問第1〜5号、決議案第1号、選挙第1号
-    expect(R8_1_TEIREI_BILLS).toHaveLength(35);
+    // 議案第2〜28号 27件、報告第2号、諮問第1〜5号、決議案第1号、選挙第1号（市の番号が無い議事を除く）
+    expect(
+      R8_1_TEIREI_BILLS.filter(
+        (bill) => parseSiteNumber(bill.billNumberLabel) == null
+      )
+    ).toHaveLength(35);
   });
 
   it("解説文で議員の名前を討論者に結びつけない", () => {

@@ -1,9 +1,12 @@
+import { parseSiteNumber } from "@mirai-gikai/shared/council/site-bill-number";
 import { describe, expect, it } from "vitest";
 import { R8_3_BILLS, R8_3_MEMBERS } from "./r8-3-teirei";
 
 describe("令和8年第3回定例会の賛否データ", () => {
-  it("議会だよりの審議結果の表どおり26件", () => {
-    expect(R8_3_BILLS).toHaveLength(26);
+  it("議会だよりの審議結果の表どおり26件（市の番号が無い議事を除く）", () => {
+    expect(
+      R8_3_BILLS.filter((bill) => parseSiteNumber(bill.billNumberLabel) == null)
+    ).toHaveLength(26);
   });
 
   it("賛否が分かれた議案は議会だよりどおり認定第1号と議案第39・40・42号の4件", () => {

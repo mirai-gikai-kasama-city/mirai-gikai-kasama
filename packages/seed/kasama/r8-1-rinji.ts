@@ -6,8 +6,14 @@
  * - 第1回臨時会 会議録
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * この臨時会では諸般の報告は日程に無い。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R8_1_RINJI_SESSION = {
   key: "r8-1-rinji",
@@ -15,6 +21,33 @@ export const R8_1_RINJI_SESSION = {
   startDate: "2026-01-21",
   endDate: "2026-01-21",
 } as const;
+
+const SIGNERS = signers({
+  article: 88,
+  number: 1,
+  lastDay: R8_1_RINJI_SESSION.endDate,
+  sessionName: R8_1_RINJI_SESSION.name,
+  days: [{ dateText: "1月21日", names: "12番 田村泰之議員、13番 村上寿之議員" }],
+});
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  SIGNERS,
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: "2026-01-21",
+    summary: "この臨時会の会期を、1月21日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は1月21日の1日間です
+- 議会運営委員会が1月14日に日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 21日：会議録署名議員の指名、会期の決定、報告第1号の説明・質疑・討論・採決、議案第1号の説明・質疑・討論・採決（委員会への付託は省略）
+
+議会運営委員長の報告のとおりとすることに異議はなく、1月21日に決まりました。`,
+  }),
+];
 
 export const R8_1_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -69,4 +102,5 @@ export const R8_1_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 委員会での審査は省略され、討論はなく、1月21日に異議なく可決されました。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

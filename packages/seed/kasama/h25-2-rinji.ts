@@ -6,8 +6,17 @@
  * 3件とも、休憩中に常任委員会で審査したうえで、異議なく（全会一致で）可決された。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、議長が会議規則第81条と述べている（共通の部品 signers の既定のまま）。
+ * 載せなかったもの:
+ * - 市長の挨拶（議事日程に入る前のもの）
+ * - 日程の追加（委員会の審査報告書が出されたので、議案第60〜62号の委員長報告を日程に足しただけ）
+ * - 総務委員長による委員長報告の言い直し（「今期議会定例会」を「平成25年第2回臨時会」に訂正）。当てはまる種類が無い
  */
 import type { KasamaBill } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const H25_2_RINJI_SESSION = {
   key: "h25-2-rinji",
@@ -17,6 +26,23 @@ export const H25_2_RINJI_SESSION = {
 } as const;
 
 const DAY = "2013-08-01";
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    number: 1,
+    lastDay: DAY,
+    sessionName: H25_2_RINJI_SESSION.name,
+    days: [{ dateText: "8月1日", names: "7番 蛯澤幸一議員、8番 野口圓議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、8月1日の1日間とすることを決めた。",
+    body: `7月12日に議会運営委員会が会期日程などを話し合い、8月1日に委員長がその結果を報告しました。会期は当日の1日間とし、議案の上程、提案理由の説明、質疑の後、所管の常任委員会に付託して休憩中に審査し、再開後に各委員長の報告、質疑、討論、採決を行って終わる日程です。議長が委員長の報告のとおりとすることを諮り、異議なく決まりました。`,
+  }),
+];
 
 export const H25_2_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -76,4 +102,5 @@ export const H25_2_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 休憩中に委員会で審査し、8月1日の本会議で異議なく可決されました。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

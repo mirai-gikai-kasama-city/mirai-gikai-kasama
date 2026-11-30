@@ -8,8 +8,14 @@
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
  * 報告第5号（平成25年度水道事業会計補正予算（第1号））は、会議録の要約で中身を確かめていない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定、諸般の報告）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、議長が会議規則第81条と述べている（共通の部品 signers の既定のまま）。
+ * 載せなかったもの: 市長の挨拶（議事日程に入る前のもの）。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const H25_1_RINJI_SESSION = {
   key: "h25-1-rinji",
@@ -41,6 +47,30 @@ ${input.points}
 報告第1号から第6号までを一括して審議し、委員会への付託を省いて、4月24日に1件ずつ異議なく承認されました。`,
   };
 }
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  signers({
+    number: 1,
+    lastDay: DAY,
+    sessionName: H25_1_RINJI_SESSION.name,
+    days: [{ dateText: "4月24日", names: "3番 小磯節子議員、4番 飯田正憲議員" }],
+  }),
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: DAY,
+    summary: "この臨時会の会期を、4月24日の1日間とすることを決めた。",
+    body: `4月12日に議会運営委員会が会期日程などを話し合い、4月24日に委員長がその結果を報告しました。会期は当日の1日間とし、会期の決定、議案の上程、提案理由の説明、質疑、討論、採決を行って終わる日程です。議長が委員長の報告のとおりとすることを諮り、異議なく決まりました。`,
+  }),
+  unnumbered("諸般", 1, {
+    title: "諸般の報告について",
+    resultLabel: "報告",
+    decidedOn: DAY,
+    summary: "議長が、市長から専決処分の報告が出されたことを報告した。",
+    body: `諸般の報告は、議会に関わる出来事を議長が伝えるもので、採決はありません。4月24日に、議長が、市長から地方自治法第180条第2項による専決処分の報告が出され、議案とともに配付したことを報告しました。`,
+  }),
+];
 
 export const H25_1_RINJI_BILLS: readonly KasamaBill[] = [
   report({
@@ -115,4 +145,5 @@ export const H25_1_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 委員会への付託を省き、4月24日に起立により採決され、全員が賛成して可決されました。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

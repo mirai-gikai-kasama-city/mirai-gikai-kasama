@@ -58,11 +58,61 @@ export function DayoriSummary({ summary }: { summary: QuestionDayoriSummary }) {
 }
 
 /**
+ * 題1つ分の議会だよりの問と答（題の下に置く）。長いので畳んでおく
+ */
+export function DayoriTopicEntries({
+  entries,
+}: {
+  entries: QuestionDayoriEntry[];
+}) {
+  const answers = countAnswers(entries);
+  return (
+    <details className="mt-1.5 rounded-md bg-mirai-surface px-3 py-2 text-[13px] font-normal text-mirai-text-secondary">
+      <summary className="cursor-pointer font-medium text-mirai-text">
+        議会だよりの問と答{answers > 0 ? `（${answers}件）` : ""}
+      </summary>
+      <QaEntries entries={entries} />
+    </details>
+  );
+}
+
+/**
+ * 題ごとに分けて出した議会だよりの問と答の出どころ。題が2つ以上のときは、AIで題に振り分けたことを断る
+ */
+export function DayoriTopicsNote({
+  summary,
+  multipleItems,
+}: {
+  summary: QuestionDayoriSummary;
+  multipleItems: boolean;
+}) {
+  return (
+    <p className="text-xs leading-[1.7] text-mirai-text-muted">
+      題の下の「議会だよりの問と答」は、かさま市議会だより第{summary.issue}号（
+      {summary.page}
+      ページ）の一般質問のページを写したものです。議会がまとめた要約で、AIによる要約ではありません。
+      {multipleItems &&
+        "どの題の問と答かはAIで振り分け、題ごとに紙面の順で並べています。"}
+      <TextLink external href={summary.url} className="ml-1">
+        議会だより第{summary.issue}号
+      </TextLink>
+    </p>
+  );
+}
+
+/**
  * 議会だよりに要約が載っていない題の、会議録をもとにしたAIによる要約。
  * 議会だよりの要約と取り違えないよう、見出しと説明でAIによる要約だと示す
  */
-export function AiMinutesSummary({ summary }: { summary: QuestionMinutesSummary }) {
-  const answerCount = summary.topics.reduce((sum, t) => sum + countAnswers(t.entries), 0);
+export function AiMinutesSummary({
+  summary,
+}: {
+  summary: QuestionMinutesSummary;
+}) {
+  const answerCount = summary.topics.reduce(
+    (sum, t) => sum + countAnswers(t.entries),
+    0
+  );
   return (
     <details className="rounded-md border border-dashed border-mirai-border bg-white px-3 py-2 text-[13px] text-mirai-text-secondary">
       <summary className="cursor-pointer font-medium text-mirai-text">

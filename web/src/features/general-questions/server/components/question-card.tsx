@@ -9,13 +9,19 @@ import { MemberLink } from "@/features/members/server/components/member-link";
 import { SourceBadge } from "@/features/sources/shared/components/source-badge";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { groupDayoriEntriesByItem } from "../../shared/utils/dayori-topics";
 import { questionAnchorId } from "../../shared/utils/group-questions";
 import {
   alignOutlineWithItems,
   resolveMemberPageKey,
 } from "../../shared/utils/question-links";
 import type { QuestionLinkContext } from "../loaders/get-general-questions";
-import { AiMinutesSummary, DayoriSummary } from "./dayori-summary";
+import {
+  AiMinutesSummary,
+  DayoriSummary,
+  DayoriTopicEntries,
+  DayoriTopicsNote,
+} from "./dayori-summary";
 import { OutlinePoints } from "./outline-points";
 
 interface QuestionCardProps {
@@ -55,6 +61,18 @@ export function QuestionCard({
     ? context.answerRecordIdByDate.get(record.questionDate)
     : undefined;
   const alignedOutline = compact ? null : alignOutlineWithItems(record);
+  // 議会だよりの問と答を題ごとに分ける（分けられないときは、今までどおり1つにまとめて出す）
+  const dayoriGroups =
+    !compact && record.dayoriSummary
+      ? groupDayoriEntriesByItem(
+          record.items,
+          record.dayoriSummary,
+          record.dayoriEntryTopics
+        )
+      : null;
+  const minutesTopicItems = new Set(
+    record.minutesSummary?.topics.map((t) => t.item) ?? []
+  );
   const unalignedOutline =
     !compact && !alignedOutline && record.outline ? record.outline : null;
   const unalignedPointCount =
@@ -107,6 +125,7 @@ export function QuestionCard({
       <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-[1.7] text-mirai-text">
         {record.items.map((item, index) => {
           const outlineItem = alignedOutline?.[index];
+          const dayoriEntries = dayoriGroups?.[index]?.entries;
           return (
             <li key={`${index}-${item}`}>
               <span className="font-medium">{item}</span>
@@ -115,10 +134,27 @@ export function QuestionCard({
                   <OutlinePoints points={outlineItem.points} muted />
                 </div>
               )}
+              {dayoriEntries && dayoriEntries.length > 0 && (
+                <DayoriTopicEntries entries={dayoriEntries} />
+              )}
+              {dayoriEntries &&
+                dayoriEntries.length === 0 &&
+                !minutesTopicItems.has(item) && (
+                  <p className="mt-1 text-xs text-mirai-text-muted">
+                    この題だけの問と答は、議会だよりにはありません（ほかの題の問と答にまとめて載っていることがあります）
+                  </p>
+                )}
             </li>
           );
         })}
       </ol>
+
+      {dayoriGroups && record.dayoriSummary && (
+        <DayoriTopicsNote
+          summary={record.dayoriSummary}
+          multipleItems={record.items.length > 1}
+        />
+      )}
 
       {/* 要旨の区切りが公式ページの項目と合わないときは、PDFの並びのまま別枠で示す */}
       {unalignedOutline && unalignedPointCount > 0 && (
@@ -139,7 +175,7 @@ export function QuestionCard({
         </details>
       )}
 
-      {!compact && record.dayoriSummary && (
+      {!compact && record.dayoriSummary && !dayoriGroups && (
         <DayoriSummary summary={record.dayoriSummary} />
       )}
       {!compact && record.minutesSummary && (

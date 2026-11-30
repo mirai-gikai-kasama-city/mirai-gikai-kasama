@@ -9,6 +9,7 @@ import { AI_QUESTION_SUMMARIES } from "../../shared/data/general-questions-ai-su
 import { GENERAL_QUESTIONS } from "../../shared/data/general-questions-data";
 import { DAYORI_QUESTION_SUMMARIES } from "../../shared/data/general-questions-dayori";
 import { withDayoriItems } from "../../shared/data/general-questions-dayori-items";
+import { DAYORI_ENTRY_TOPICS } from "../../shared/data/general-questions-dayori-topics";
 import { withItemFixes } from "../../shared/data/general-questions-item-fixes";
 import { MINUTES_GENERAL_QUESTIONS } from "../../shared/data/general-questions-minutes";
 import { PENDING_GENERAL_QUESTIONS } from "../../shared/data/general-questions-pending";
@@ -57,9 +58,11 @@ const ALL_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
 ].map((record) => {
   const dayoriSummary = DAYORI_QUESTION_SUMMARIES[record.id];
   const minutesSummary = AI_QUESTION_SUMMARIES[record.id];
+  const dayoriEntryTopics = DAYORI_ENTRY_TOPICS[record.id];
   return {
     ...withDayoriItems(withItemFixes(record)),
     ...(dayoriSummary ? { dayoriSummary } : {}),
+    ...(dayoriSummary && dayoriEntryTopics ? { dayoriEntryTopics } : {}),
     ...(minutesSummary ? { minutesSummary } : {}),
   };
 });

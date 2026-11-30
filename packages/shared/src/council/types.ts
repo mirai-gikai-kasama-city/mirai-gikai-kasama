@@ -151,6 +151,11 @@ export interface GeneralQuestionRecord {
   itemsSource?: "minutes" | "dayori";
   /** 議会だよりの一般質問のページ（問と答の要約）。まだ写していない・無いときは省略 */
   dayoriSummary?: QuestionDayoriSummary;
+  /**
+   * 議会だよりの問と答（dayoriSummary.entries）の1つずつが、何番目の題（items、1始まり）についてのものか。
+   * AIで振り分けたもの（2026-11-30）。題が1つだけ・まだ振り分けていないときは省略
+   */
+  dayoriEntryTopics?: readonly number[];
   /** 議会だよりに載っていない題の、会議録をもとにしたAIによる要約 */
   minutesSummary?: QuestionMinutesSummary;
   /** 通告書PDFの要旨（PDFが無い・読み取れない場合は null） */

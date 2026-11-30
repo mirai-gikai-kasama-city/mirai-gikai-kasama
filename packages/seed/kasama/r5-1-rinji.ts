@@ -6,8 +6,13 @@
  * 賛否が分かれた議案は無い。
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定、諸般の報告）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import type { KasamaBill } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R5_1_RINJI_SESSION = {
   key: "r5-1-rinji",
@@ -15,6 +20,38 @@ export const R5_1_RINJI_SESSION = {
   startDate: "2023-01-20",
   endDate: "2023-01-20",
 } as const;
+
+const SIGNERS = signers({
+  article: 88,
+  number: 1,
+  lastDay: R5_1_RINJI_SESSION.endDate,
+  sessionName: R5_1_RINJI_SESSION.name,
+  days: [{ dateText: "1月20日", names: "3番 河原井信之議員、4番 鈴木宏治議員" }],
+});
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  SIGNERS,
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: "2023-01-20",
+    summary: "この臨時会の会期を、1月20日の1日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は1月20日の1日間です
+
+議長が会期を本日1日限りとすることを諮り、異議なく決まりました。会期中の会議の予定は会期日程表のとおりとされました（会議録には、議会運営委員会の報告や日ごとの予定は載っていません）。`,
+  }),
+  unnumbered("諸般", 1, {
+    title: "諸般の報告について",
+    resultLabel: "報告",
+    decidedOn: "2023-01-20",
+    summary: "議長が、市長から報告事項1件が出されたことを報告した。",
+    body: `諸般の報告は、議会に関わる出来事を議長が伝えるもので、採決はありません。1月20日に、議長が次のことを報告しました。
+
+- 市長から、法令などに基づく報告事項1件が出されたこと（資料をもって報告に代えました。件名は会議録に載っていません）`,
+  }),
+];
 
 export const R5_1_RINJI_BILLS: readonly KasamaBill[] = [
   {
@@ -42,4 +79,5 @@ export const R5_1_RINJI_BILLS: readonly KasamaBill[] = [
 ## 審議の経過
 1月20日に可決されました（会議録では「御異議なしと認めます」と記録されています）。`,
   },
+  ...UNNUMBERED_BILLS,
 ];

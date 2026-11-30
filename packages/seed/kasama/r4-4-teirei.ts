@@ -9,8 +9,13 @@
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
  * 議員の評価につながる表現は避け、討論の主張は発言者の主張として書く。
+ *
+ * 市の番号が無い議事（会議録署名議員の指名、会期の決定、諸般の報告）は、
+ * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
+ * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
+import { signers, unnumbered } from "./unnumbered";
 
 export const R4_4_TEIREI_SESSION = {
   key: "r4-4-teirei",
@@ -126,6 +131,61 @@ const designatedManagerBills: KasamaBill[] = DESIGNATED_MANAGERS.map(
       committeeNote: COMMITTEE_NOTES[number],
     })
 );
+
+const SIGNERS = signers({
+  article: 88,
+  number: 1,
+  lastDay: LAST_DAY,
+  sessionName: R4_4_TEIREI_SESSION.name,
+  days: [
+    { dateText: "11月7日", names: "17番 大貫千尋議員、18番 大関久義議員" },
+    { dateText: "11月9日", names: "16番 西山猛議員、18番 大関久義議員" },
+    {
+      dateText: "11月15日",
+      names:
+        "16番 西山猛議員、17番 大貫千尋議員（途中で16番 西山猛議員が退席したため、18番 大関久義議員を追加で指名）",
+    },
+    ...["11月16日", "11月17日", "11月18日"].map((dateText) => ({
+      dateText,
+      names: "16番 西山猛議員、17番 大貫千尋議員",
+    })),
+  ],
+});
+
+/** 市の番号が無い議事。順番は会議録の議事の順（種類ごとに1から） */
+const UNNUMBERED_BILLS: readonly KasamaBill[] = [
+  SIGNERS,
+  unnumbered("手続", 2, {
+    title: "会期の決定について",
+    resultLabel: "決定",
+    decidedOn: FIRST_DAY,
+    summary: "この定例会の会期を、11月7日から18日までの12日間とすることを決めた。",
+    body: `## 決めたこと
+- 会期は11月7日から18日までの12日間です
+- 議会運営委員会が10月31日に日程を話し合い、その結果を委員長が報告しました
+
+## 日程
+- 7日：会期の決定、議案の説明、一部の議案の質疑・討論・採決
+- 8日：議案調査のため休会
+- 9日：議案の質疑、常任委員会への付託
+- 10日・11日・14日：常任委員会
+- 15日・16日・17日：一般質問
+- 18日：委員長の報告、質疑、討論、採決
+
+議会運営委員長の報告のとおりとすることに異議はなく、11月7日に決まりました。`,
+  }),
+  unnumbered("諸般", 1, {
+    title: "諸般の報告について",
+    resultLabel: "報告",
+    decidedOn: FIRST_DAY,
+    summary:
+      "議長が、市長から報告事項1件が出されたことと、9月定例会で可決した意見書1件を関係機関に送ったことを報告した。",
+    body: `諸般の報告は、議会に関わる出来事を議長が伝えるもので、採決はありません。11月7日に、議長が次のことを報告しました。
+
+- 市長から、法令などに基づく報告事項1件が出されたこと（資料をもって報告に代えました。件名は会議録に載っていません）
+- 令和4年第3回定例会で可決した「教職員定数改善及び義務教育費国庫負担制度堅持に係る意見書」を、関係機関に送ったこと`,
+  }),
+];
 
 export const R4_4_TEIREI_BILLS: readonly KasamaBill[] = [
   {
@@ -317,4 +377,5 @@ ${DEBATE_NOTE}討論者は、高額療養費の増加への対応は大切な支
     points: `- 令和4年度の公共下水道事業会計の予算を補正します`,
     committee: "建設土木委員会",
   }),
+  ...UNNUMBERED_BILLS,
 ];

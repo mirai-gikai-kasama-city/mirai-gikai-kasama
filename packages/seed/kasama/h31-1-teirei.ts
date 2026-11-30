@@ -10,8 +10,11 @@
  * 議員の評価につながる表現は避け、討論の主張は発言者の主張として書く。
  *
  * 未確認の点:
- * - 政治倫理審査会委員（議案第1〜5号）と農業委員（議案第7〜25号）は、
- *   市長が提案理由で読み上げた順に番号を割り当てた（議案書では確かめていない）
+ * - 政治倫理審査会委員（議案第1〜5号）と農業委員（議案第7〜25号）は複数の人を一括で提案しており、
+ *   番号と氏名の対応は議案の資料・議会だよりで確かめられない。農業委員と、政治倫理審査会委員の議案第2〜4号は、
+ *   本文では全員の名前をまとめて書いた。政治倫理審査会委員の議案第1号・第5号だけは、反対の討論で
+ *   「議案第１号、弁護士であります篠崎氏」「議案第５号でありますが、石上氏」と番号と氏名を結びつけて
+ *   述べられている（会議録第1号）ので、その氏名を書いた
  */
 import {
   type KasamaBill,
@@ -48,21 +51,27 @@ const SPLIT: Readonly<Record<number, readonly VoteMark[]>> = {
 /** 起立で採決された議案の賛否と、本文・要約に書く人数 */
 const standing = (number: number) => standingVote(SPLIT, number);
 
-const ORDER_NOTE =
-  "（氏名と議案番号の対応は、市長が提案理由で読み上げた順によります）";
+const MATCH_NOTE =
+  "（どの番号がどの人にあたるかは、会議録・議会だよりでは確かめられません）";
 
 type Committee = "総務産業委員会" | "教育福祉委員会" | "建設土木委員会";
 
-/** 政治倫理審査会委員（議案第1〜5号）。市長が提案理由で読み上げた順 */
-const ETHICS_BOARD = [
-  { name: "篠崎和則", kind: "専門的な知識を持つ委員" },
-  { name: "財津亮子", kind: "専門的な知識を持つ委員" },
-  { name: "飯田利行", kind: "公募による委員" },
-  { name: "平岡悦雄", kind: "公募による委員" },
-  { name: "石上節子", kind: "公募による委員" },
-] as const;
+/**
+ * 政治倫理審査会委員（議案第1〜5号）。5人を一括で提案し、1件ずつ採決。
+ * 議案第1号・第5号は反対の討論で番号と氏名が結びつけて述べられているので、その氏名を書く。
+ * 議案第2〜4号は番号と氏名の対応が確かめられないので、残る3人の名前をまとめて書く
+ */
+const ETHICS_BOARD_NAMED: Readonly<
+  Record<number, { name: string; kind: string }>
+> = {
+  1: { name: "篠崎和則", kind: "専門的な知識を持つ委員（弁護士）" },
+  5: { name: "石上節子", kind: "公募による委員" },
+};
 
-/** 農業委員（議案第7〜25号）。市長が提案理由で読み上げた順 */
+const ETHICS_BOARD_OVERVIEW =
+  "市長は、専門的な知識を持つ委員として篠崎和則氏と財津亮子氏、公募による委員として飯田利行氏、平岡悦雄氏、石上節子氏の5人を選ぶことを、議案第1〜5号の5件で提案しました";
+
+/** 農業委員（議案第7〜25号）。市長が提案理由で読み上げた順。番号と氏名の対応は確かめられない */
 const AGRICULTURE_COMMITTEE = [
   "伊藤孝洋",
   "菅井亘",
@@ -91,8 +100,8 @@ const ETHICS_DISSENT: Readonly<Record<number, string>> = {
   5: "反対の討論が1件ありました。討論者は、候補者がかつて議会事務局の次長・局長を務め、議員と身近な関係にあったことから、市民から見て公平・中立に審査できるのかという疑念を招くおそれがあると主張しました。",
 };
 
-const ethicsBoardBills: KasamaBill[] = ETHICS_BOARD.map((member, index) => {
-  const number = index + 1;
+const ethicsBoardBills: KasamaBill[] = [1, 2, 3, 4, 5].map((number) => {
+  const named = ETHICS_BOARD_NAMED[number];
   const dissent = ETHICS_DISSENT[number];
   const split = dissent ? standing(number) : undefined;
   const process = split
@@ -105,11 +114,17 @@ const ethicsBoardBills: KasamaBill[] = ETHICS_BOARD.map((member, index) => {
     decidedOn: FIRST_DAY,
     source: "minutes",
     vote: split?.vote,
-    summary: `市長や議員の政治倫理を審査する「政治倫理審査会」の委員に、${member.name}氏を選ぶことに議会が同意するかを決める議案。${split ? `起立による採決で、${split.tally}で同意された。` : "異議なく同意された。"}`,
+    summary: named
+      ? `市長や議員の政治倫理を審査する「政治倫理審査会」の委員に、${named.kind}の${named.name}氏を選ぶことに議会が同意するかを決める議案。${split ? `起立による採決で、${split.tally}で同意された。` : "異議なく同意された。"}`
+      : `市長や議員の政治倫理を審査する「政治倫理審査会」の委員に、財津亮子氏（専門的な知識を持つ委員）と、公募による委員の飯田利行氏、平岡悦雄氏の3人を選ぶことに議会が同意するかを決める議案（議案第2〜4号の3件）の1つ。${split ? `起立による採決で、${split.tally}で同意された。` : "異議なく同意された。"}`,
     body: `## ポイント解説
 - 政治倫理審査会は、笠間市政治倫理条例に基づいて置かれ、市長や議員などの行いが政治倫理の基準に反していないかを審査します
-- 委員の選任には議会の同意が必要です。市長は委員5名（専門的な知識を持つ委員2名、公募による委員3名）を1人1議案で提案しました
-- この議案は、${member.kind}として${member.name}氏を選ぶものです${ORDER_NOTE}
+- 委員の選任には議会の同意が必要です。${ETHICS_BOARD_OVERVIEW}
+- ${
+      named
+        ? `この議案は、${named.kind}として${named.name}氏を選ぶものです（番号と氏名の対応は、反対の討論で議案第${number}号が${named.name}氏の議案として述べられていることによります）`
+        : `議案第2〜4号の3件は、財津亮子氏、飯田利行氏、平岡悦雄氏の3人を選ぶものです${MATCH_NOTE}`
+    }
 
 ## 議会での質疑
 人事の議案についても委員会で議論すべきではないかとの質疑があり、委員会への付託を省くかどうかが起立で採決され、賛成多数で省くことになりました。
@@ -119,15 +134,17 @@ ${dissent ? `\n## 討論\n${dissent}\n` : ""}
   };
 });
 
+const AGRICULTURE_COMMITTEE_NAMES = `${AGRICULTURE_COMMITTEE.join("氏、")}氏`;
+
 const agricultureCommitteeBills: KasamaBill[] = AGRICULTURE_COMMITTEE.map(
-  (name, index) => ({
+  (_, index) => ({
     billNumberLabel: `議案第${index + 7}号`,
     title: "笠間市農業委員会委員の任命に同意を求めることについて",
     resultLabel: "原案同意",
     decidedOn: FIRST_DAY,
     source: "minutes",
-    summary: `農地の売り買いや転用などを審査する農業委員会の委員に、${name}氏を任命することに議会が同意するかを決める議案。異議なく同意された。`,
-    body: `農業委員会は、農地の売買や貸し借り、農地以外への転用の許可などを扱う市の行政委員会です。委員の任命には議会の同意が必要です（農業委員会等に関する法律）。市長は委員19名を1人1議案で提案しました。この議案は${name}氏を任命するものです${ORDER_NOTE}。委員会での審査は省略され、2月27日に異議なく同意されました。`,
+    summary: `農地の売り買いや転用などを審査する農業委員会の委員に、${AGRICULTURE_COMMITTEE_NAMES}の19人を任命することに議会が同意するかを決める議案（19件）の1つ。異議なく同意された。`,
+    body: `農業委員会は、農地の売買や貸し借り、農地以外への転用の許可などを扱う市の行政委員会です。委員の任命には議会の同意が必要です（農業委員会等に関する法律）。市長は、${AGRICULTURE_COMMITTEE_NAMES}の19人を委員に任命することへの同意を、議案第7〜25号の19件で求めました${MATCH_NOTE}。委員会での審査は省略され、2月27日に1件ずつ異議なく同意されました。`,
   })
 );
 

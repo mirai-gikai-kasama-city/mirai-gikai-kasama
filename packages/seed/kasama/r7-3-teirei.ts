@@ -8,6 +8,9 @@
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
  * 議員の評価につながる表現は避け、討論の主張は発言者の主張として書く。
  * 賛否一覧の3人目の反対（石﨑勝三）は、PDFの記号の位置で確かめた。
+ *
+ * 未確認の点: 人権擁護委員（諮問第2〜5号）は4人を一括で提案しており、番号と氏名の対応は
+ * 会議録・議会だよりで確かめられないため、本文では全員の名前をまとめて書いた。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 
@@ -33,20 +36,17 @@ const UNANIMOUS_ON_LAST_DAY =
 const SETTLEMENT_PROCESS =
   "決算特別委員会（委員9名）が9月8日〜10日の3日間で審査し、全会一致で認定すべきものとしました。9月19日の本会議でも異議なく認定されました。";
 
-function humanRightsBill(
-  number: number,
-  name: string,
-  isNew: boolean
-): KasamaBill {
-  const kind = isNew ? "新たに" : "再び";
+/** 人権擁護委員の候補者（諮問第2〜5号）。4人を一括で提案し、1件ずつ異議なく同意。番号と氏名の対応は確かめられない */
+function humanRightsBill(number: number): KasamaBill {
   return {
     billNumberLabel: `諮問第${number}号`,
     title: "人権擁護委員候補者の推薦に意見を求めることについて",
     resultLabel: "原案同意",
     decidedOn: FIRST_DAY,
     source: "minutes",
-    summary: `人権擁護委員の候補者として${name}氏を${kind}推薦することに、議会が意見を述べる諮問。異議なく同意された。`,
-    body: `人権擁護委員は、地域で人権の相談を受けたり啓発をしたりする人で、市町村長が議会の意見を聞いて候補者を推薦し、法務大臣が委嘱します。市内では13名が活動しています。今回、市長は${name}氏を${kind}推薦することについて、議会の意見を求めました。委員会での審査は省略され、8月29日に異議なく同意されました。`,
+    summary:
+      "人権擁護委員の候補者として大月英夫氏（再び）、井坂守氏（再び）、小田野恭子氏（新たに）、橘川三喜枝氏（新たに）の4人を推薦することに、議会が意見を述べる諮問（4件）の1つ。異議なく同意された。",
+    body: `人権擁護委員は、地域で人権の相談を受けたり啓発をしたりする人で、市町村長が議会の意見を聞いて候補者を推薦し、法務大臣が委嘱します。市内では13名が活動しています。今回、市長は大月英夫氏と井坂守氏を再び推薦し、小田野恭子氏と橘川三喜枝氏を新たに推薦することについて、諮問第2号から第5号までの4件で議会の意見を求めました（どの番号がどの人にあたるかは、会議録・議会だよりでは確かめられません）。委員会での審査は省略され、8月29日に1件ずつ異議なく同意されました。`,
   };
 }
 
@@ -203,10 +203,10 @@ ${SETTLEMENT_PROCESS}`,
 ## 審議の経過
 ${SETTLEMENT_PROCESS}`,
   },
-  humanRightsBill(2, "大月英夫", false),
-  humanRightsBill(3, "井坂守", false),
-  humanRightsBill(4, "小田野恭子", true),
-  humanRightsBill(5, "橘川三喜枝", true),
+  humanRightsBill(2),
+  humanRightsBill(3),
+  humanRightsBill(4),
+  humanRightsBill(5),
   {
     billNumberLabel: "議案第70号",
     title:

@@ -7,6 +7,9 @@
  *
  * 解説文はこれらをもとにAIが下書きしたもの。運営者の確認が済むまで公開しない。
  * 議員の評価につながる表現は避け、討論の主張は発言者の主張として書く。
+ *
+ * 未確認の点: 固定資産評価審査委員会委員（議案第45〜47号）は3人を一括で提案しており、番号と氏名の対応は
+ * 会議録・議会だよりで確かめられないため、本文では全員の名前をまとめて書いた。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 
@@ -25,20 +28,17 @@ const UNANIMOUS_ON_LAST_DAY =
 const PERSONNEL_PROCESS =
   "委員会での審査は省略され、5月30日に異議なく同意されました。";
 
-function assessmentBoardBill(
-  number: number,
-  name: string,
-  isNew: boolean
-): KasamaBill {
-  const kind = isNew ? "新たに選ぶ" : "再び選ぶ";
+/** 固定資産評価審査委員会委員（議案第45〜47号）。3人を一括で提案し、1件ずつ異議なく同意。番号と氏名の対応は確かめられない */
+function assessmentBoardBill(number: number): KasamaBill {
   return {
     billNumberLabel: `議案第${number}号`,
     title: "笠間市固定資産評価審査委員会委員の選任に同意を求めることについて",
     resultLabel: "原案同意",
     decidedOn: FIRST_DAY,
     source: "minutes",
-    summary: `固定資産税の評価への不服を審査する委員会の委員に、${name}氏を${kind}ことに議会が同意するかを決める議案。異議なく同意された。`,
-    body: `固定資産評価審査委員会は、土地や家屋の固定資産税の評価額に不服がある人の申し出を審査する機関です。委員の任期が令和6年6月22日に満了するため、市長は宇津義和氏と野口文男氏を再び選び、常行卓朗氏を新たに選ぶことを、1人1議案で提案しました。この議案は${name}氏を${kind}ものです。選任には議会の同意が必要です（地方税法）。${PERSONNEL_PROCESS}`,
+    summary:
+      "固定資産税の評価への不服を審査する委員会の委員に、宇津義和氏（再び）、野口文男氏（再び）、常行卓朗氏（新たに）の3人を選ぶことに議会が同意するかを決める議案（3件）の1つ。異議なく同意された。",
+    body: `固定資産評価審査委員会は、土地や家屋の固定資産税の評価額に不服がある人の申し出を審査する機関です。委員の任期が令和6年6月22日に満了するため、市長は宇津義和氏と野口文男氏を再び選び、常行卓朗氏を新たに選ぶことを、議案第45〜47号の3件で提案しました（どの番号がどの人にあたるかは、会議録・議会だよりでは確かめられません）。選任には議会の同意が必要です（地方税法）。委員会での審査は省略され、5月30日に1件ずつ異議なく同意されました。`,
   };
 }
 
@@ -149,9 +149,9 @@ export const R6_2_TEIREI_BILLS: readonly KasamaBill[] = [
       "任期満了となる公平委員会委員の後任に山口栄一氏を選ぶことに、議会が同意するかを決める議案。異議なく同意された。",
     body: `公平委員会は、市職員の勤務条件などについての不服を中立の立場で審査する機関です。委員の河原井規夫氏が令和6年6月22日で任期満了となるため、市長が新たに山口栄一氏を選ぶことを提案しました。選任には議会の同意が必要です。${PERSONNEL_PROCESS}`,
   },
-  assessmentBoardBill(45, "宇津義和", false),
-  assessmentBoardBill(46, "野口文男", false),
-  assessmentBoardBill(47, "常行卓朗", true),
+  assessmentBoardBill(45),
+  assessmentBoardBill(46),
+  assessmentBoardBill(47),
   {
     billNumberLabel: "議案第48号",
     title: "笠間市国民健康保険税条例の一部を改正する条例について",

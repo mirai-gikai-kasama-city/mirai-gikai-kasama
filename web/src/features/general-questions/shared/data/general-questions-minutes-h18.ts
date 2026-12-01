@@ -1682,7 +1682,7 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     14,
     "蛯澤 幸一",
     "https://www.city.kasama.lg.jp/data/doc/1314786003_doc_56_4.pdf",
-    ["菊栽培所について", "観光マネジャーについて"]
+    ["観光マネジャーについて", "菊栽培所について"]
   ),
 
   // 平成21年第2回定例会（かさま市議会だより第14号）
@@ -1711,10 +1711,10 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     "https://www.city.kasama.lg.jp/data/doc/1314785738_doc_56_2.pdf",
     [
       "国の2009年度補正予算の活用について",
-      "笠間市の奨学金制度について",
-      "デマンドタクシーについて",
       "介護保険制度について",
       "森林湖沼環境税による森林の活性化について",
+      "笠間市の奨学金制度について",
+      "デマンドタクシーについて",
     ]
   ),
   fromMinutesH18(
@@ -2218,8 +2218,8 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     [
       "平日夜間休日の一次救急の診療について",
       "就学援助について",
-      "高齢者の健康診査について",
       "笠間市育英基金の存続について",
+      "高齢者の健康診査について",
       "「エコフロンティアかさま」の操業延長計画等について",
     ]
   ),

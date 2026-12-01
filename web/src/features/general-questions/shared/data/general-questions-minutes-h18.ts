@@ -2657,7 +2657,11 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     2,
     "杉山 一秀",
     "https://www.city.kasama.lg.jp/data/doc/1314783470_doc_56_2.pdf",
-    ["市民の健康体操について", "市道（笠）１２８３号線拡幅工事について"]
+    [
+      "市民の健康体操について",
+      "市道（笠）１２８３号線拡幅工事について",
+      "エコフロンティアかさまについて",
+    ]
   ),
   fromMinutesH18(
     "h22-4-teirei",
@@ -2667,11 +2671,7 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     3,
     "横倉 きん",
     "https://www.city.kasama.lg.jp/data/doc/1314783470_doc_56_2.pdf",
-    [
-      "エコフロンティアかさまについて",
-      "児童館の建設について",
-      "介護保険について",
-    ]
+    ["児童館の建設について", "介護保険について"]
   ),
   fromMinutesH18(
     "h22-4-teirei",

@@ -1907,7 +1907,11 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     5,
     "町田 征久",
     "https://www.city.kasama.lg.jp/data/doc/1314785486_doc_56_2.pdf",
-    ["新たな笠間市づくりについて", "岩間山根地区上池の整備について"]
+    [
+      "新たな笠間市づくりについて",
+      "岩間山根地区上池の整備について",
+      "合併支援道路の状況について",
+    ]
   ),
   fromMinutesH18(
     "h21-3-teirei",
@@ -1918,7 +1922,6 @@ export const H18_H22_GENERAL_QUESTIONS: readonly GeneralQuestionRecord[] = [
     "鈴木 貞夫",
     "https://www.city.kasama.lg.jp/data/doc/1314785486_doc_56_3.pdf",
     [
-      "合併支援道路の状況について",
       "６月議会の補正予算４億５千２百万円の進捗状況について",
       "介護保険制度の認定の見直しと医療介護費高額負担の払い戻しについて",
       "笠間地区市街地の排水路について",

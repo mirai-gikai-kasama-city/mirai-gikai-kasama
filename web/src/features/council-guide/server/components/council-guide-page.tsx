@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+import { Landmark, UserRound, UsersRound } from "lucide-react";
 import type { Route } from "next";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -18,39 +20,141 @@ const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";
 const CARD =
   "flex flex-col gap-1 rounded-lg border border-mirai-border bg-white px-4 py-3";
 
-/** 市民が市長と議員をそれぞれ選ぶ、という関係の図（文字の箱だけで組む） */
+/** 下向きの太い矢印（選挙で選ぶ）。線と三角は SVG で描く */
+function DownArrow({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1 py-1">
+      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary-accent">
+        {label}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 40"
+        className="h-10 w-6 text-primary-accent"
+      >
+        <path d="M12 0v28" stroke="currentColor" strokeWidth="4" />
+        <path d="M2 24l10 14 10-14z" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
+/** 市議会と市長のあいだの横向きの矢印。左端が市議会、右端が市長 */
+function SideArrow({
+  label,
+  toward,
+}: {
+  label: string;
+  toward: "council" | "mayor";
+}) {
+  const head = toward === "mayor" ? "M28 0l12 8-12 8z" : "M12 0L0 8l12 8z";
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-center text-xs font-bold text-mirai-text">
+        {label}
+      </span>
+      <div className="flex items-center gap-2 text-[11px] text-mirai-text-secondary">
+        <span className="shrink-0">市議会</span>
+        <div className="relative flex flex-1 items-center">
+          <div
+            className={`h-1 flex-1 bg-mirai-text-secondary ${toward === "mayor" ? "mr-2" : "ml-2"}`}
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 40 16"
+            className={`absolute h-4 w-10 text-mirai-text-secondary ${toward === "mayor" ? "right-0" : "left-0"}`}
+          >
+            <path d={head} fill="currentColor" />
+          </svg>
+        </div>
+        <span className="shrink-0">市長</span>
+      </div>
+    </div>
+  );
+}
+
+/** 図の中の、市議会・市長の箱 */
+function RoleCard({
+  icon: Icon,
+  name,
+  members,
+  kind,
+  role,
+  highlight,
+}: {
+  icon: LucideIcon;
+  name: string;
+  members: string;
+  kind: string;
+  role: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col items-center gap-1.5 rounded-xl border-2 bg-white px-2 py-4 text-center ${highlight ? "border-primary-accent" : "border-mirai-border"}`}
+    >
+      <Icon
+        aria-hidden="true"
+        className={`h-8 w-8 ${highlight ? "text-primary-accent" : "text-mirai-text-secondary"}`}
+      />
+      <span className="text-lg font-bold leading-tight text-mirai-text">
+        {name}
+      </span>
+      <span className="text-xs text-mirai-text-secondary">{members}</span>
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${highlight ? "bg-mirai-surface-key text-mirai-text" : "bg-mirai-surface text-mirai-text"}`}
+      >
+        {kind}
+      </span>
+      <span className="text-sm font-bold text-mirai-text">{role}</span>
+    </div>
+  );
+}
+
+/**
+ * 市民が議員と市長をそれぞれ選挙で選び（二元代表制）、議会が決めて市長が実行する、という関係の図。
+ * スマホ幅（約340px）でも2列のまま読めるよう、文字は短くしている
+ */
 function TwoRepresentativesDiagram() {
   return (
-    <figure className="flex flex-col items-center gap-2 rounded-lg bg-mirai-surface px-4 py-5">
-      <div className="rounded-lg bg-mirai-surface-key px-6 py-2 text-sm font-bold text-mirai-text">
-        市民
+    <figure className="flex flex-col gap-1 rounded-xl bg-mirai-surface px-3 py-5 md:px-6">
+      <div className="mx-auto flex items-center gap-2 rounded-full border-2 border-mirai-border bg-white px-6 py-2">
+        <UsersRound aria-hidden="true" className="h-6 w-6 text-mirai-text" />
+        <span className="text-lg font-bold text-mirai-text">市民</span>
       </div>
-      <div className="grid w-full grid-cols-2 gap-3 text-center text-xs text-mirai-text-secondary">
-        <span>↓ 選挙で選ぶ</span>
-        <span>↓ 選挙で選ぶ</span>
+
+      <div className="grid grid-cols-2 gap-3">
+        <DownArrow label="選挙で選ぶ" />
+        <DownArrow label="選挙で選ぶ" />
       </div>
-      <div className="grid w-full grid-cols-2 gap-3">
-        <div className={`${CARD} items-center text-center`}>
-          <span className="text-sm font-bold text-mirai-text">市議会</span>
-          <span className="text-xs text-mirai-text-secondary">
-            議決機関
-            <br />
-            市の考えを決める
-          </span>
-        </div>
-        <div className={`${CARD} items-center text-center`}>
-          <span className="text-sm font-bold text-mirai-text">
-            市長・教育委員会など
-          </span>
-          <span className="text-xs text-mirai-text-secondary">
-            執行機関
-            <br />
-            決まったことを実行する
-          </span>
-        </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <RoleCard
+          icon={Landmark}
+          name="市議会"
+          members="議員22人"
+          kind="議決機関"
+          role="決める"
+          highlight
+        />
+        <RoleCard
+          icon={UserRound}
+          name="市長"
+          members="1人"
+          kind="執行機関"
+          role="実行する"
+        />
       </div>
-      <figcaption className="pt-1 text-center text-xs text-mirai-text-secondary">
-        市長と議員は、どちらも市民が選挙で選ぶ代表です
+
+      <div className="mt-3 flex flex-col gap-3 rounded-xl bg-white px-3 py-3">
+        <SideArrow label="議案（予算・条例など）を出す" toward="council" />
+        <SideArrow label="議決する・一般質問でただす" toward="mayor" />
+      </div>
+
+      <figcaption className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
+        市長と議員は、どちらも市民が選挙で選ぶ代表です。
+        <br />
+        教育委員会なども、市長と同じく「実行する側」（執行機関）です。
       </figcaption>
     </figure>
   );

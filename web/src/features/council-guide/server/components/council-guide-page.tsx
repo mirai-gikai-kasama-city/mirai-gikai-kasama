@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { Landmark, UserRound, UsersRound } from "lucide-react";
 import type { Route } from "next";
+import type { ReactNode } from "react";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -79,14 +80,14 @@ function RoleCard({
   name,
   members,
   kind,
-  role,
+  duty,
   highlight,
 }: {
   icon: LucideIcon;
   name: string;
   members: string;
   kind: string;
-  role: string;
+  duty: string;
   highlight?: boolean;
 }) {
   return (
@@ -106,7 +107,7 @@ function RoleCard({
       >
         {kind}
       </span>
-      <span className="text-sm font-bold text-mirai-text">{role}</span>
+      <span className="text-sm font-bold text-mirai-text">{duty}</span>
     </div>
   );
 }
@@ -118,6 +119,9 @@ function RoleCard({
 function TwoRepresentativesDiagram() {
   return (
     <figure className="flex flex-col gap-1 rounded-xl bg-mirai-surface px-3 py-5 md:px-6">
+      <span className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+        地方のしくみ：二元代表制
+      </span>
       <div className="mx-auto flex items-center gap-2 rounded-full border-2 border-mirai-border bg-white px-6 py-2">
         <UsersRound aria-hidden="true" className="h-6 w-6 text-mirai-text" />
         <span className="text-lg font-bold text-mirai-text">市民</span>
@@ -134,7 +138,7 @@ function TwoRepresentativesDiagram() {
           name="市議会"
           members="議員22人"
           kind="議決機関"
-          role="決める"
+          duty="決める"
           highlight
         />
         <RoleCard
@@ -142,7 +146,7 @@ function TwoRepresentativesDiagram() {
           name="市長"
           members="1人"
           kind="執行機関"
-          role="実行する"
+          duty="実行する"
         />
       </div>
 
@@ -157,6 +161,121 @@ function TwoRepresentativesDiagram() {
         教育委員会なども、市長と同じく「実行する側」（執行機関）です。
       </figcaption>
     </figure>
+  );
+}
+
+/** 小さな図の中の箱 */
+function MiniBox({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold leading-tight text-mirai-text">
+      {children}
+    </div>
+  );
+}
+
+/** 小さな図の中の下向き矢印と、その横の言葉 */
+function MiniArrow({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center gap-1 py-1 text-xs font-bold text-primary-accent">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 24"
+        className="h-5 w-3.5 text-primary-accent"
+      >
+        <path d="M8 0v15" stroke="currentColor" strokeWidth="3" />
+        <path d="M1 13l7 10 7-10z" fill="currentColor" />
+      </svg>
+      {label}
+    </div>
+  );
+}
+
+/** 国（議院内閣制）と地方（二元代表制）の、選ばれ方の図と、ちがいの表 */
+function SystemComparison() {
+  const rows = [
+    {
+      point: "選挙で選ぶ人",
+      national: "国会議員だけ",
+      local: "議員と市長の両方",
+    },
+    {
+      point: "トップの選ばれ方",
+      national: "国会が総理大臣を指名する",
+      local: "市民が市長を直接選ぶ",
+    },
+    {
+      point: "議会とトップの関係",
+      national: "国会の多数派が内閣をつくり、一体で動く",
+      local: "それぞれ市民に選ばれ、独立してチェックし合う",
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3">
+        <figure className="flex flex-col rounded-xl bg-mirai-surface px-3 py-4">
+          <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+            国：議院内閣制
+          </figcaption>
+          <MiniBox>国民</MiniBox>
+          <MiniArrow label="選挙" />
+          <MiniBox>国会議員</MiniBox>
+          <MiniArrow label="国会が指名" />
+          <MiniBox>総理大臣</MiniBox>
+        </figure>
+        <figure className="flex flex-col rounded-xl border-2 border-primary-accent bg-mirai-surface px-3 py-4">
+          <figcaption className="pb-3 text-center text-sm font-bold text-primary-accent">
+            地方：二元代表制
+          </figcaption>
+          <MiniBox>市民</MiniBox>
+          <div className="grid grid-cols-2 gap-1.5">
+            <MiniArrow label="選挙" />
+            <MiniArrow label="選挙" />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <MiniBox>議員</MiniBox>
+            <MiniBox>市長</MiniBox>
+          </div>
+          <p className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
+            どちらも直接選ぶ
+          </p>
+        </figure>
+      </div>
+
+      <table className="w-full table-fixed border-collapse text-sm leading-relaxed">
+        <thead>
+          <tr className="text-xs text-mirai-text-secondary">
+            <th scope="col" className="w-[28%] pb-2 text-left font-normal">
+              <span className="sr-only">くらべること</span>
+            </th>
+            <th scope="col" className="pb-2 text-left font-bold">
+              国
+            </th>
+            <th
+              scope="col"
+              className="pb-2 text-left font-bold text-primary-accent"
+            >
+              地方（笠間市）
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.point} className="border-t border-mirai-border-muted">
+              <th
+                scope="row"
+                className="py-2.5 pr-2 text-left align-top text-xs font-bold text-mirai-text-secondary"
+              >
+                {row.point}
+              </th>
+              <td className="py-2.5 pr-2 align-top text-mirai-text">
+                {row.national}
+              </td>
+              <td className="py-2.5 align-top text-mirai-text">{row.local}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -182,6 +301,9 @@ export function CouncilGuidePage() {
               市のことは、本来は市民みんなで話し合って決めるのが基本です。
               でも、全員が集まって話し合うことはできません。そこで、選挙で代表を選びます。
               その代表が、市長と市議会議員です。
+              市長と議員を、市民がそれぞれ別の選挙で選ぶこのしくみを
+              <strong>二元代表制</strong>
+              といいます（代表が2種類いる、という意味です）。
             </p>
             <TwoRepresentativesDiagram />
             <p className={TEXT}>
@@ -190,6 +312,21 @@ export function CouncilGuidePage() {
               市長や教育委員会などは、議会で決まったことをもとに、実際に市の仕事を進めます。
               こちらは「執行機関」と呼ばれます。
             </p>
+          </section>
+
+          <section className="flex flex-col gap-4">
+            <SectionHeading>国のしくみ（議院内閣制）とのちがい</SectionHeading>
+            <p className={TEXT}>
+              国の政治は<strong>議院内閣制</strong>です。
+              国民が選挙で選ぶのは国会議員だけで、内閣総理大臣は国会が国会議員の中から選びます（指名）。
+              そのため、国会で多数をとった政党が内閣をつくり、国会と内閣は一体になって動きます。
+            </p>
+            <p className={TEXT}>
+              地方は<strong>二元代表制</strong>です。
+              市長も議員も市民が直接選ぶので、市長と議会はどちらも市民に対して責任を負い、
+              おたがいに独立した立場で、ほどよい緊張感をもってチェックし合うことが期待されています。
+            </p>
+            <SystemComparison />
           </section>
 
           <section className="flex flex-col gap-4">

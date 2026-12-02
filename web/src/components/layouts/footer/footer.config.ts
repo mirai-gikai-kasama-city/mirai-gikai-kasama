@@ -31,6 +31,10 @@ export const primaryLinks: FooterLink[] = [
     href: routes.archive(),
   },
   {
+    label: "笠間市議会とは",
+    href: routes.council(),
+  },
+  {
     label: "情報のもと（出典）",
     href: routes.sources(),
   },

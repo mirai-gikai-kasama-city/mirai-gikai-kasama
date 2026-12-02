@@ -20,6 +20,8 @@ export const routes = {
   search: () => "/search" as const,
   /** 情報のもと（出典）の種類と読み方の説明 */
   sources: () => "/sources" as const,
+  /** 「笠間市議会とは」（市議会の役割・しくみ・権限の説明） */
+  council: () => "/council" as const,
 
   // ── 議案 ──────────────────────────────────────────
   billDetail: (billId: string) => `/bills/${billId}` as const,

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   FileText,
   History,
   Home,
@@ -48,6 +49,7 @@ const NAV_LINKS: NavLinkItem[] = [
     href: routes.archive(),
     icon: History,
   },
+  { label: "笠間市議会とは", href: routes.council(), icon: BookOpen },
   // トップページのAboutセクション（id="about"）へのアンカーリンク
   { label: "かさま議会ノートとは", href: `${routes.home()}#about`, icon: Info },
 ];

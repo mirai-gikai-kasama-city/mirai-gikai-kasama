@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loadSessionLinks } from "@/components/header";
 import { Container } from "@/components/layouts/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { About } from "@/components/top/about";
@@ -57,9 +58,10 @@ export default async function Home() {
 
   // ゆくゆくタグ機能がマージされたらBFFに統合する
   const now = getJapanTime();
-  const [currentSession, currentDifficulty] = await Promise.all([
+  const [currentSession, currentDifficulty, sessionLinks] = await Promise.all([
     getCurrentDietSession(now),
     getDifficultyLevel(),
+    loadSessionLinks(),
   ]);
 
   // 閉会中は、終わったばかりの会期のまとめ・一般質問へ会期バナーからたどれるようにする
@@ -86,7 +88,7 @@ export default async function Home() {
     <>
       {/* 運営者の構造化データ（WebSite は全ページ共通のレイアウトから出している） */}
       <JsonLd data={buildOperatorJsonLd(env.webUrl)} />
-      <Hero />
+      <Hero sessions={sessionLinks} />
 
       <CurrentDietSession
         session={currentSession}

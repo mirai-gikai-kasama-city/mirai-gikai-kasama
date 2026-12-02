@@ -439,6 +439,26 @@ button {
   }
 }
 
+/* TOP（ヒーローの data-top-hero）では、lg未満のヘッダー2段目のボタンを隠し、
+   ヒーローの見出しの下に出す（hero.tsx）。ヘッダーが1段になるぶん、
+   md未満はヒーローを最上部から（ヒーロー自身の pt-24 でヘッダーをよける）、
+   md〜lg の上余白はlg以上と同じ mt-24 に詰める */
+@media (max-width: 1023.98px) {
+  body:has([data-top-hero]) .header-quick-nav {
+    display: none;
+  }
+}
+@media (max-width: 699.98px) {
+  .main-column:has([data-top-hero]) {
+    margin-top: 0;
+  }
+}
+@media (min-width: 700px) and (max-width: 1023.98px) {
+  .main-column:has([data-top-hero]) {
+    margin-top: 6rem;
+  }
+}
+
 /* 固定チャットボタンに最後のコンテンツが隠れないよう下余白（pc未満） */
 @media (max-width: 999.98px) {
   main:has([data-chat-sidebar]) {

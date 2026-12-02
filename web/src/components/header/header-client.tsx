@@ -171,6 +171,25 @@ function MobileSessionMenu({
   );
 }
 
+/**
+ * スマホ・タブレット（lg未満）用の主要ページへのボタン。ヘッダー2段目と、
+ * TOPのヒーロー（見出しの下）で同じものを使う
+ */
+export function QuickNavLinks({ sessions }: { sessions: HeaderSessionLink[] }) {
+  return MOBILE_QUICK_LINKS.map((item) => {
+    const { label, href, icon: Icon } = item;
+    if (item.withSessionMenu && sessions.length > 0) {
+      return <MobileSessionMenu key={label} item={item} sessions={sessions} />;
+    }
+    return (
+      <Link key={label} href={href as Route} className={MOBILE_LINK_CLASS}>
+        <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
+        {label}
+      </Link>
+    );
+  });
+}
+
 // 難易度切り替え（説明をもっと詳しく）は、田川市版では hard 難易度の
 // 議案本文を用意していないため一時的に非表示にしている。
 // hard 版コンテンツを用意した際に DifficultySelector を復活させること。
@@ -259,34 +278,15 @@ export function HeaderClient({ sessions }: { sessions: HeaderSessionLink[] }) {
           </div>
         </div>
 
-        {/* モバイル用クイックナビ（lg未満のみ表示、横スクロール） */}
-        <div className="relative lg:hidden">
+        {/* モバイル用クイックナビ（lg未満のみ表示、横スクロール）。
+            TOPではヒーローの見出しの下に出すので、globals.css の
+            `body:has([data-top-hero]) .header-quick-nav` で隠す */}
+        <div className="header-quick-nav relative lg:hidden">
           <nav
             className="flex items-center gap-1.5 overflow-x-auto pt-0.5 pb-2.5 pr-6 scrollbar-hide"
             aria-label="クイックナビゲーション"
           >
-            {MOBILE_QUICK_LINKS.map((item) => {
-              const { label, href, icon: Icon } = item;
-              if (item.withSessionMenu && sessions.length > 0) {
-                return (
-                  <MobileSessionMenu
-                    key={label}
-                    item={item}
-                    sessions={sessions}
-                  />
-                );
-              }
-              return (
-                <Link
-                  key={label}
-                  href={href as Route}
-                  className={MOBILE_LINK_CLASS}
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
-                  {label}
-                </Link>
-              );
-            })}
+            <QuickNavLinks sessions={sessions} />
           </nav>
           {/* 右端のフェード: ナビが横スクロールできることを視覚的に示す */}
           <div

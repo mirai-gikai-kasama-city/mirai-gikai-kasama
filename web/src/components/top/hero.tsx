@@ -21,13 +21,15 @@ export function Hero() {
           <div className="relative flex flex-col gap-4">
             {/* 文節単位のinline-blockで、拡大フォント環境でも語の途中で折り返さないようにする */}
             <h1 className="font-bold text-2xl md:text-3xl leading-relaxed text-mirai-text">
-              <span className="inline-block">笠間市議会で</span>
-              <span className="inline-block">議論されてきたこと、</span>
+              <span className="inline-block">合併から20年。</span>
               <br />
-              <span className="inline-block">今まさに</span>
-              <span className="inline-block">議論していること、</span>
+              <span className="inline-block">笠間市議会の</span>
+              <span className="inline-block">20年分の情報を</span>
+              <span className="inline-block">詰め込みました。</span>
               <br />
-              <span className="inline-block">を整理して説明します</span>
+              <span className="inline-block">できるだけ</span>
+              <span className="inline-block">見やすく整理し、</span>
+              <span className="inline-block">説明します。</span>
             </h1>
           </div>
         </Container>

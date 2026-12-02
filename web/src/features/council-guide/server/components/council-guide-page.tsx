@@ -273,7 +273,7 @@ export function CouncilGuidePage() {
           <section className="flex flex-col gap-3">
             <SectionHeading>このページのもと</SectionHeading>
             <p className={SUB_TEXT}>
-              笠間市公式サイトの「議会の役割としくみ」をもとに、運営者がわかりやすく書き直しました。
+              笠間市公式サイトの「議会の役割としくみ」をもとにしました。
               正確な内容は、市のページで確かめてください。
             </p>
             <ul className="flex flex-col gap-1.5">

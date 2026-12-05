@@ -20,10 +20,6 @@ function OfficerItem({ officer }: { officer: PresidingOfficer }) {
       </MemberLink>
       <p className="text-xs leading-[1.7] text-mirai-text-secondary">
         {officer.from}〜{officer.to ?? ""}
-        {officer.endReason && `（${officer.endReason}）`}
-      </p>
-      <p className="text-[11px] leading-[1.6] text-mirai-text-muted">
-        出典: {officer.sources.join("、")}
       </p>
     </li>
   );
@@ -38,10 +34,7 @@ function OfficerList({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-xs font-bold text-mirai-text-muted">
-        {label}
-        <span className="ml-1 font-medium">{officers.length}人</span>
-      </h3>
+      <h3 className="text-xs font-bold text-mirai-text-muted">{label}</h3>
       {officers.length === 0 ? (
         <p className="text-xs text-mirai-text-secondary">記録なし</p>
       ) : (
@@ -72,7 +65,7 @@ export function MemberChairsPage() {
             {PAGE_TITLE}
           </h1>
           <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-            平成18年3月の合併から、議長・副議長を任期ごとに並べています（古い任期から）。就任と退任の日、替わった理由、出典は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました。名前を選ぶと議員ごとのページを開きます。
+            平成18年3月の合併から、議長・副議長を任期ごとに並べています（古い任期から）。就任と退任の日は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました。名前を選ぶと議員ごとのページを開きます。
           </p>
         </div>
 
@@ -101,11 +94,28 @@ export function MemberChairsPage() {
 
         <div className="mt-10 flex flex-col gap-1 rounded-md bg-white px-4 py-4 text-xs leading-[1.8] text-mirai-text-note">
           <SourceBadge kind="official" detail="会議録" className="mb-1" />
+          {/* 出典は名前ごとに書くと長くなるので、任期ごとに重ならないようまとめてここに出す（運営者の判断 2026-12-05） */}
+          <dl className="mb-2 flex flex-col gap-1.5">
+            {terms.map(({ roster, chairs, viceChairs }) => (
+              <div key={roster.id} className="flex flex-col">
+                <dt className="font-bold text-mirai-text-secondary">
+                  {roster.label}
+                </dt>
+                <dd>
+                  {[
+                    ...new Set(
+                      [...chairs, ...viceChairs].flatMap((o) => o.sources)
+                    ),
+                  ].join("、")}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p>
             ※議長・副議長は、議員の中から選挙で選ばれ、任期は議員の任期と同じです。任期の初めから、最初の会議で議長・副議長を選ぶまでは、議長・副議長はいません。
           </p>
           <p>
-            ※途中で替わったときは、本会議で辞職が許可された日に後任を選挙しています。「任期満了」は、議員の任期の終わりの日まで務めたことを表します。合併後の在任特例の期は、平成18年11月17日の議会の解散で終わりました。
+            ※途中で替わったときは、本会議で辞職が許可された日に後任を選挙しています。合併後の在任特例の期は、平成18年11月17日の議会の解散で終わりました。
           </p>
           <TextLink
             href={routes.councilOrganization()}

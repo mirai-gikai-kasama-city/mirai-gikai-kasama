@@ -60,7 +60,10 @@ function OfficerList({
 
 /** 議長・副議長一覧（/members/chairs）。合併からの歴代の議長・副議長を任期ごとに */
 export function MemberChairsPage() {
-  const terms = listPresidingOfficers();
+  // 古い任期から並べる（運営者の判断 2026-12-05）。任期の id は "2006-03" のような年-月なので文字の順で古い順になる
+  const terms = [...listPresidingOfficers()].sort((a, b) =>
+    a.roster.id.localeCompare(b.roster.id)
+  );
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>
       <Container className="py-8">
@@ -69,7 +72,7 @@ export function MemberChairsPage() {
             {PAGE_TITLE}
           </h1>
           <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-            平成18年3月の合併から、議長・副議長を任期ごとに並べています（新しい任期から）。就任と退任の日、替わった理由、出典は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました。名前を選ぶと議員ごとのページを開きます。
+            平成18年3月の合併から、議長・副議長を任期ごとに並べています（古い任期から）。就任と退任の日、替わった理由、出典は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました。名前を選ぶと議員ごとのページを開きます。
           </p>
         </div>
 

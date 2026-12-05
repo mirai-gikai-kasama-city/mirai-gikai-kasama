@@ -119,6 +119,11 @@ export interface CommitteeSelection {
   committees: readonly CommitteeRoster[];
   sources: readonly SourceLabel[];
   note?: string;
+  /**
+   * 委員会のページで note を出す委員会（名簿の委員会名）。無ければすべての委員会で出す。
+   * 特定の委員会の話だけの注記を、ほかの委員会のページに出さないために使う
+   */
+  noteOnlyFor?: readonly string[];
 }
 
 export interface CouncilTerm {
@@ -2114,6 +2119,8 @@ const TERM_2018_12: CouncilTerm = {
       ],
       sources: [D.rosterR4],
       note: "市の名簿の「所属常任委員会」の欄（◎委員長、○副委員長）。補欠選挙で入った髙野聖也議員の所属がわかる唯一の資料。",
+      // 髙野議員は教育福祉委員会なので、委員会のページではそこにだけ出す（12/5 運営者の判断）
+      noteOnlyFor: ["教育福祉委員会"],
     },
   ],
 };

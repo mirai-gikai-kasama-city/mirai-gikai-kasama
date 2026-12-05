@@ -176,4 +176,14 @@ describe("listPastCommitteeRosters", () => {
       "議会だより編集委員会"
     );
   });
+
+  it("髙野聖也議員の注記（令和4年6月2日の市の名簿）は教育福祉委員会のページにだけ出す", () => {
+    const noteOf = (slug: string) =>
+      listPastCommitteeRosters(PAST_TERMS, slug)
+        .flatMap((t) => t.snapshots)
+        .find((s) => s.label === "令和4年6月2日現在の市の名簿")?.note;
+    expect(noteOf("kyoiku-fukushi")).toContain("髙野聖也");
+    expect(noteOf("somu-kikaku")).toBeNull();
+    expect(noteOf("kensetsu-sangyo")).toBeNull();
+  });
 });

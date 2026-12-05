@@ -107,7 +107,7 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
                 label="議員定数"
                 value={roster.seats === null ? "記録なし" : `${roster.seats}人`}
               />
-              <Fact label="期の初めの人数" value={`${changes.initial}人`} />
+              <Fact label="任期の初めの人数" value={`${changes.initial}人`} />
               <Fact label="任期の途中で就任" value={`${changes.joined}人`} />
               <Fact label="任期の途中で退任" value={`${changes.left}人`} />
             </dl>

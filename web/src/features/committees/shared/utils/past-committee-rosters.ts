@@ -77,7 +77,11 @@ export function listPastCommitteeRosters(
           kind: selection.kind,
           formerName: resolved.formerName,
           rows,
-          note: selection.note ?? null,
+          note:
+            selection.noteOnlyFor &&
+            !selection.noteOnlyFor.includes(roster.name)
+              ? null
+              : (selection.note ?? null),
         });
         for (const source of selection.sources) {
           if (!sources.includes(source)) sources.push(source);

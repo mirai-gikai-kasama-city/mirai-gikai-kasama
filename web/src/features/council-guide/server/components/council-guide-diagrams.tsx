@@ -140,7 +140,7 @@ export function TwoRepresentativesDiagram() {
         <RoleCard
           icon={Landmark}
           name="市議会議員"
-          members="議員が集まった議会を"
+          members="議員が集まった議会が"
           kind="議決機関"
           highlight
         />

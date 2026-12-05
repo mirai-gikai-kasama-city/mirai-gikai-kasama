@@ -28,3 +28,17 @@ export function formatJapaneseEraDate(isoDate: string): string | null {
   const yearLabel = eraYear === 1 ? "元" : String(eraYear);
   return `${era.name}${yearLabel}年${month}月${day}日`;
 }
+
+/**
+ * 文の中で最初に出てくる和暦の日付（例: 「平成22年4月11日（無投票）」「令和元年5月1日」）を
+ * "YYYY-MM-DD" にする。年月日がそろっていなければ null
+ */
+export function parseJapaneseEraDate(text: string): string | null {
+  const match = text.match(/(令和|平成|昭和)(元|\d+)年(\d+)月(\d+)日/);
+  if (!match) return null;
+  const era = ERAS.find((candidate) => candidate.name === match[1]);
+  if (!era) return null;
+  const eraYear = match[2] === "元" ? 1 : Number(match[2]);
+  const pad = (n: string) => n.padStart(2, "0");
+  return `${era.firstYear + eraYear - 1}-${pad(match[3])}-${pad(match[4])}`;
+}

@@ -14,7 +14,7 @@ interface GlossarySectionProps {
 /** ページに出てくることばの一覧（本文中に印を付けた語も、付けていない語もまとめて読める） */
 export function GlossarySection({
   entries,
-  title = "このページに出てくることば",
+  title = "このページに出てくる言葉",
 }: GlossarySectionProps) {
   if (entries.length === 0) return null;
   return (

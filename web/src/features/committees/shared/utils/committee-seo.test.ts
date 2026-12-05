@@ -137,12 +137,12 @@ describe("buildCommitteeMeetingJsonLd", () => {
 
   it("author は運営者、publisher はサイト名", () => {
     expect(data.author).toEqual({
-      "@type": "Organization",
-      name: "田川市政ラボ",
+      "@type": "Person",
+      name: "すがのゆういち",
     });
     expect(data.publisher).toEqual({
       "@type": "Organization",
-      name: "みらい議会＠田川市",
+      name: "かさま議会ノート",
     });
   });
 
@@ -343,10 +343,10 @@ describe("buildCommitteeGroupJsonLd", () => {
   it("会議を新しい順に並べ、position は 1 から振る", () => {
     expect(items.map((item) => item.position)).toEqual([1, 2, 3, 4]);
     expect(items.map((item) => item.url)).toEqual([
-      `${baseUrl}/committees/new`,
-      `${baseUrl}/committees/none`,
-      `${baseUrl}/committees/empty`,
-      `${baseUrl}/committees/old`,
+      `${baseUrl}/committees/meetings/new`,
+      `${baseUrl}/committees/meetings/none`,
+      `${baseUrl}/committees/meetings/empty`,
+      `${baseUrl}/committees/meetings/old`,
     ]);
   });
 

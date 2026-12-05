@@ -3,6 +3,8 @@ import { fetchAllPages } from "@mirai-gikai/shared/supabase/fetch-all-pages";
 import { selectTagSectionBills } from "@mirai-gikai/shared/top-page/select-tag-section-bills";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
+import type { Bill } from "../../shared/types";
+import { compareSessionBills } from "../../shared/utils/bill-number-order";
 import {
   computeBillInterestScore,
   sortByInterestKey,
@@ -47,20 +49,16 @@ export async function findPublishedBillProposerSources(
   return data ?? [];
 }
 
-/**
- * 公開済み議案を難易度コンテンツ付きで取得（bill_contents.contentなしの軽量版）。
- * 全件レスポンスを約2.2MB→約0.8MBに抑え、Next.js Data Cacheの
- * 1エントリ2MB上限内に収めてキャッシュ可能にする
- */
-export async function findPublishedBillsLiteWithContents(
-  difficultyLevel: DifficultyLevelEnum
+/** 公開済み議案の軽量一覧（本文なし）の from〜to 件目を取るクエリ。並びは議決日の新しい順・id順 */
+function selectPublishedBillsLite(
+  difficultyLevel: DifficultyLevelEnum,
+  from: number,
+  to: number
 ) {
-  const supabase = createAdminClient();
-  const { data, error } = await fetchAllPages((from, to) =>
-    supabase
-      .from("bills")
-      .select(
-        `
+  return createAdminClient()
+    .from("bills")
+    .select(
+      `
       *,
       bill_contents!inner (
         id,
@@ -72,16 +70,49 @@ export async function findPublishedBillsLiteWithContents(
         updated_at
       )
     `
-      )
-      .eq("publish_status", "published")
-      .eq("bill_contents.difficulty_level", difficultyLevel)
-      .order("submitted_date", { ascending: false, nullsFirst: false })
-      .order("id")
-      .range(from, to)
+    )
+    .eq("publish_status", "published")
+    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .order("id")
+    .range(from, to);
+}
+
+/**
+ * 公開済み議案を難易度コンテンツ付きで取得（bill_contents.contentなしの軽量版）。
+ * 本文を省いてレスポンスを軽くする（全件のキャッシュは get-bills.ts で件数ごとに分ける）
+ */
+export async function findPublishedBillsLiteWithContents(
+  difficultyLevel: DifficultyLevelEnum
+) {
+  const { data, error } = await fetchAllPages((from, to) =>
+    selectPublishedBillsLite(difficultyLevel, from, to)
   );
 
   if (error) {
     throw new Error(`Failed to fetch bills (lite): ${error.message}`);
+  }
+
+  return data ?? [];
+}
+
+/**
+ * 公開済み議案の軽量一覧のうち、offset 件目から limit 件を取る（並びは
+ * findPublishedBillsLiteWithContents と同じ）。limit は PostgREST の1回の上限（1000）以下にする
+ */
+export async function findPublishedBillsLiteWithContentsRange(
+  difficultyLevel: DifficultyLevelEnum,
+  offset: number,
+  limit: number
+) {
+  const { data, error } = await selectPublishedBillsLite(
+    difficultyLevel,
+    offset,
+    offset + limit - 1
+  );
+
+  if (error) {
+    throw new Error(`Failed to fetch bills (lite range): ${error.message}`);
   }
 
   return data ?? [];
@@ -288,7 +319,9 @@ export async function findPublishedBillsByDietSession(
     throw new Error(`Failed to fetch bills by diet session: ${error.message}`);
   }
 
-  return data ?? [];
+  // データベースの並びでは同じ日の議案が id 順になるので、番号順にそろえる
+  // （会期まとめページの全議案リストと、議案ページの前後ナビの両方がこの順を使う）
+  return [...(data ?? [])].sort(compareSessionBills);
 }
 
 /**
@@ -403,26 +436,26 @@ export async function countPublishedBillsGroupedByDietSession(
   return counts;
 }
 
-export type DietSessionBillStats = {
-  /** 公開済み議案数 */
-  billCount: number;
-  /** 議員別の賛否データ（member_votes）が登録されている議案の数 */
-  splitVoteCount: number;
+/** 議決の結果を数えるのに要る、議案1件分の最小の項目 */
+export type BillResultRow = Pick<Bill, "status" | "status_note"> & {
+  /** 議員別の賛否データ（member_votes）が登録されているか */
+  hasMemberVotes: boolean;
 };
 
 /**
- * 全ての田川市議会会期について、公開済み議案数と賛否が分かれた議案数を
- * 一括で取得する（会期一覧ページ用、N+1回避）
+ * 全ての会期について、公開済み議案の議決の結果（status・status_note）と
+ * 賛否データの有無を会期ごとにまとめて取得する（会期・任期の一覧ページ用、N+1回避）。
+ * 賛否データの中身は要らないので、有無だけにして返す
  */
-export async function findBillStatsGroupedByDietSession(
+export async function findBillResultRowsGroupedByDietSession(
   difficultyLevel: DifficultyLevelEnum
-): Promise<Map<string, DietSessionBillStats>> {
+): Promise<Map<string, BillResultRow[]>> {
   const supabase = createAdminClient();
   const { data, error } = await fetchAllPages((from, to) =>
     supabase
       .from("bills")
       .select(
-        "id, diet_session_id, member_votes, bill_contents!inner(difficulty_level)"
+        "id, diet_session_id, status, status_note, member_votes, bill_contents!inner(difficulty_level)"
       )
       .eq("publish_status", "published")
       .eq("bill_contents.difficulty_level", difficultyLevel)
@@ -432,25 +465,23 @@ export async function findBillStatsGroupedByDietSession(
 
   if (error) {
     throw new Error(
-      `Failed to fetch bill stats grouped by diet session: ${error.message}`
+      `Failed to fetch bill results grouped by diet session: ${error.message}`
     );
   }
 
-  const stats = new Map<string, DietSessionBillStats>();
+  const rows = new Map<string, BillResultRow[]>();
   for (const row of data ?? []) {
     if (!row.diet_session_id) continue;
-    const current = stats.get(row.diet_session_id) ?? {
-      billCount: 0,
-      splitVoteCount: 0,
-    };
-    current.billCount += 1;
-    if (row.member_votes !== null) {
-      current.splitVoteCount += 1;
-    }
-    stats.set(row.diet_session_id, current);
+    const list = rows.get(row.diet_session_id) ?? [];
+    list.push({
+      status: row.status,
+      status_note: row.status_note,
+      hasMemberVotes: row.member_votes !== null,
+    });
+    rows.set(row.diet_session_id, list);
   }
 
-  return stats;
+  return rows;
 }
 
 // ============================================================

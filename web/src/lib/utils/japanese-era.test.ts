@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatJapaneseEraDate } from "./japanese-era";
+import { formatJapaneseEraDate, parseJapaneseEraDate } from "./japanese-era";
 
 describe("formatJapaneseEraDate", () => {
   it("令和の日付を和暦にする", () => {
@@ -40,5 +40,22 @@ describe("formatJapaneseEraDate", () => {
     expect(formatJapaneseEraDate("2026-13-01")).toBeNull();
     expect(formatJapaneseEraDate("2026-10-00")).toBeNull();
     expect(formatJapaneseEraDate("1900-01-01")).toBeNull();
+  });
+});
+
+describe("parseJapaneseEraDate", () => {
+  it("文の中の最初の和暦の日付を ISO 形式にする", () => {
+    expect(parseJapaneseEraDate("平成22年4月11日（無投票）")).toBe(
+      "2010-04-11"
+    );
+    expect(parseJapaneseEraDate("令和8年9月18日〜10月1日の間")).toBe(
+      "2026-09-18"
+    );
+    expect(parseJapaneseEraDate("令和元年5月1日")).toBe("2019-05-01");
+  });
+
+  it("日付が無ければ null", () => {
+    expect(parseJapaneseEraDate("日付は不明")).toBeNull();
+    expect(parseJapaneseEraDate("令和8年10月")).toBeNull();
   });
 });

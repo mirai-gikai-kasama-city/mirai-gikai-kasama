@@ -162,7 +162,7 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
                   isLabelCompact ? "text-center" : "flex-1 text-left"
                 }`}
               >
-                {isLabelCompact ? "AIに質問" : "わからないことをAIに質問する"}
+                {isLabelCompact ? "AIに質問" : "分からないことをAIに質問する"}
               </span>
               {!isCompact && (
                 <div className="relative w-10 h-10 flex items-center justify-center flex-shrink-0">

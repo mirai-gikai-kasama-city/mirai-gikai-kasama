@@ -147,7 +147,7 @@ export function CommitteeGroupPage({
               </section>
             )}
 
-            <TextLink href={routes.committees()} className="text-sm">
+            <TextLink href={routes.committeeMeetings()} className="text-sm">
               委員会の記録の一覧へ
               <ChevronRight aria-hidden className="size-4" />
             </TextLink>
@@ -163,7 +163,7 @@ export function CommitteeGroupPage({
         <Breadcrumb
           items={[
             { label: "TOP", href: routes.home() },
-            { label: "委員会の記録", href: routes.committees() },
+            { label: "委員会の記録", href: routes.committeeMeetings() },
             { label: group.shortName },
           ]}
         />

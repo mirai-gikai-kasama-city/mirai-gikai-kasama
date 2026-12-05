@@ -38,18 +38,9 @@ export function PreviousSessionSection({
     <section className="flex flex-col gap-6">
       {/* Archiveヘッダー */}
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <SectionHeading>過去の議会アーカイブ</SectionHeading>
-          <Link
-            href={routes.archive() as Route}
-            className="group flex items-center gap-0.5 text-xs font-bold text-primary shrink-0"
-          >
-            すべての会期を見る
-            <ChevronRight className="h-4 w-4 text-primary group-hover:translate-x-0.5 transition-transform" />
-          </Link>
-        </div>
+        <SectionHeading>過去の議会アーカイブ</SectionHeading>
         <p className="text-sm text-mirai-text-muted">
-          過去の田川市議会に提出された議案
+          過去の笠間市議会に提出された議案
         </p>
       </div>
 

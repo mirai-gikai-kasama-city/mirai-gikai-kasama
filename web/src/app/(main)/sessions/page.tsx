@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SessionArchiveLayout } from "@/features/diet-sessions/server/components/session-archive/session-archive-layout";
-import { getSessionArchive } from "@/features/diet-sessions/server/loaders/get-session-archive";
+import { TermListPage } from "@/features/council-terms/server/components/term-list-page";
+import { getTermOverviews } from "@/features/council-terms/server/loaders/get-term-overviews";
 import { routes } from "@/lib/routes";
 import { PAGE_COPY } from "@/lib/seo/page-copy";
 import { buildPageShareMetadata } from "@/lib/seo/share-metadata";
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SessionArchivePage() {
-  const items = await getSessionArchive();
+  const overviews = await getTermOverviews();
 
-  return <SessionArchiveLayout items={items} />;
+  return <TermListPage overviews={overviews} />;
 }

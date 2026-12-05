@@ -4,9 +4,9 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { MAYOR_SECTIONS } from "../../../shared/data/section-ids";
 import type { TimelineItem } from "../../loaders/get-mayor-activity";
 import { EventTimeline } from "./event-timeline";
-import { MAYOR_SECTIONS } from "../../../shared/data/section-ids";
 
 interface ActionsSectionProps {
   /** 新しい順 */
@@ -25,7 +25,7 @@ export function ActionsSection({ actions }: ActionsSectionProps) {
         委員会の記録と市の公式情報から、市長と市役所（執行部）の動きを新しい順に拾っています。各項目に、もとにした資料の区分と記録へのリンクを付けています。
       </p>
       <EventTimeline items={actions} markLatest />
-      <TextLink href={routes.committees()} className="text-sm">
+      <TextLink href={routes.committeeMeetings()} className="text-sm">
         <FileText aria-hidden className="size-4" />
         委員会の記録をすべて見る
       </TextLink>

@@ -243,14 +243,15 @@ export function SystemComparisonTable() {
           <th scope="col" className="w-[28%] pb-2 text-left font-normal">
             <span className="sr-only">くらべること</span>
           </th>
-          <th scope="col" className="pb-2 text-left font-bold">
-            国
-          </th>
+          {/* 地方（笠間市）を先、国を後に並べる（運営者の判断 2026-12-05） */}
           <th
             scope="col"
             className="pb-2 text-left font-bold text-primary-accent"
           >
             地方（笠間市）
+          </th>
+          <th scope="col" className="pb-2 text-left font-bold">
+            国
           </th>
         </tr>
       </thead>
@@ -264,9 +265,9 @@ export function SystemComparisonTable() {
               {row.point}
             </th>
             <td className="py-2.5 pr-2 align-top text-mirai-text">
-              {row.national}
+              {row.local}
             </td>
-            <td className="py-2.5 align-top text-mirai-text">{row.local}</td>
+            <td className="py-2.5 align-top text-mirai-text">{row.national}</td>
           </tr>
         ))}
       </tbody>

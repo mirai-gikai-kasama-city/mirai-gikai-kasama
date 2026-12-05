@@ -107,15 +107,6 @@ export function KasamaCommitteeListPage() {
               そこで、本会議の前に、分野ごとに少人数で議案をくわしく審査する場として
               <strong>委員会</strong>が置かれています。
             </p>
-            <p className={TEXT}>
-              笠間市議会では、議長をのぞく議員が、総務企画・教育福祉・建設産業の3つの常任委員会のうち1つに入ります（1つの委員会は7人、任期は2年）。
-              予算と決算は、議長をのぞく全議員でつくる予算決算委員会が審査します。
-            </p>
-            <p className={SUB_TEXT}>
-              このほか、特に大事な事がらなどを審査する必要があるときは、そのつど議会の議決で
-              <strong>特別委員会</strong>
-              が置かれ、審査が終わるとなくなります。
-            </p>
             <TextLink
               href={routes.councilOperation() as Route}
               className="text-sm"

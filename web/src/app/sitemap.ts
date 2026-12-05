@@ -15,11 +15,14 @@ import {
   getBillsWithMemberVotes,
   getBillsWithSponsors,
 } from "@/features/members/server/loaders/get-member-vote-data";
-import {
-  MEMBER_PROFILES,
-  toMemberKey,
-} from "@/features/members/shared/data/member-profiles";
+import { toMemberKey } from "@/features/members/shared/data/member-profiles";
+import { availableViews } from "@/features/members/shared/utils/member-list-href";
 import { PROPOSER_TYPES } from "@/features/members/shared/utils/proposer";
+import {
+  ALL_MEMBER_KEYS,
+  CURRENT_TERM_ID,
+  TERM_ROSTERS,
+} from "@/features/members/shared/utils/term-rosters";
 import { getPublishedTopicPages } from "@/features/user-topic-analysis/server/loaders/get-published-topic-pages";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
@@ -147,8 +150,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // 議員ページは名簿に載る現職だけ
-  const memberUrls = Object.keys(MEMBER_PROFILES).map((key) => ({
+  // 議員ページは今の任期と前の任期のどれかにいた議員
+  const memberUrls = [...ALL_MEMBER_KEYS].map((key) => ({
     url: `${baseUrl}${routes.memberDetail(key)}`,
     lastModified: latestOf([
       latestBillByMemberVote.get(key),
@@ -157,6 +160,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
+
+  // 任期ごとのまとめと、前の任期の議員一覧（静的データなので lastModified を付けない）
+  const termUrls = TERM_ROSTERS.flatMap((term) => [
+    {
+      url: `${baseUrl}${routes.sessionTerm(term.id)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
+    ...(term.id === CURRENT_TERM_ID
+      ? []
+      : [
+          routes.memberTermArchive(term.id),
+          ...(availableViews(term.id).includes("faction")
+            ? [routes.memberTermByFaction(term.id)]
+            : []),
+          routes.memberTermByCommittee(term.id),
+        ].map((path) => ({
+          url: `${baseUrl}${path}`,
+          changeFrequency: "yearly" as const,
+          priority: 0.4,
+        }))),
+  ]);
 
   // 会期別議案一覧（/archive/{slug}/bills）。slug未設定の会期は除外
   const archiveSessionUrls = sessions
@@ -343,6 +368,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...archiveSessionUrls,
     ...tagUrls,
     ...memberUrls,
+    ...termUrls,
     ...proposerUrls,
     ...committeeGroupUrls,
     ...committeeMeetingUrls,

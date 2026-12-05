@@ -10,6 +10,7 @@ import {
   DEPARTED_MEMBERS,
   getMemberProfile,
   MID_TERM_JOINS,
+  toMemberKey,
 } from "../../shared/data/member-profiles";
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
 
@@ -49,7 +50,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * 議員一覧の下に出す、今期の途中で就任した議員と退任した議員。
- * 就任した議員は現職なので議員ページへのリンクを付ける。退任した議員の議員ページはまだ無いのでリンクしない
+ * 就任した議員・退任した議員とも、議員ページへのリンクを付ける
  */
 export function MemberMidTermChanges() {
   const joins = MID_TERM_JOINS.flatMap((join) => {
@@ -112,14 +113,22 @@ export function MemberMidTermChanges() {
                 key={member.fullName}
                 className="flex flex-col gap-2 border-mirai-border bg-muted/30 p-4"
               >
-                <span className="flex flex-col">
-                  <span className="text-xs text-mirai-text-muted">
-                    退任時の議席{member.seat}番・{member.reading}
+                <Link
+                  href={
+                    routes.memberDetail(toMemberKey(member.fullName)) as Route
+                  }
+                  className="flex items-start justify-between gap-2 hover:opacity-70"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-xs text-mirai-text-muted">
+                      退任時の議席{member.seat}番・{member.reading}
+                    </span>
+                    <span className="font-bold text-mirai-text">
+                      {member.fullName}
+                    </span>
                   </span>
-                  <span className="font-bold text-mirai-text">
-                    {member.fullName}
-                  </span>
-                </span>
+                  <ChevronRight className="mt-4 h-4 w-4 shrink-0 text-mirai-text-muted" />
+                </Link>
                 <dl className="flex flex-col gap-1">
                   <Row label="党派・会派">
                     {affiliationOf(member) ?? NO_FACTION_LABEL}

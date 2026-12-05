@@ -17,16 +17,21 @@ function StatCard({ label, value }: StatCardProps) {
 
 interface SessionSummaryStatsProps {
   summary: SessionResultsSummary;
+  /** 見出し（任期ごとのまとめでは「数字でみるこの任期」） */
+  heading?: string;
 }
 
 /**
  * 「数字でみるこの会期」セクション。提出件数・結果内訳・賛否が分かれた
  * 案件数をカード型の統計表示で見せる
  */
-export function SessionSummaryStats({ summary }: SessionSummaryStatsProps) {
+export function SessionSummaryStats({
+  summary,
+  heading = "数字でみるこの会期",
+}: SessionSummaryStatsProps) {
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeading>数字でみるこの会期</SectionHeading>
+      <SectionHeading>{heading}</SectionHeading>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="提出議案" value={summary.total} />
         <StatCard label="可決・同意・承認・認定など" value={summary.passed} />

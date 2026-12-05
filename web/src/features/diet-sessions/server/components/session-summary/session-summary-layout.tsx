@@ -45,7 +45,10 @@ export async function SessionSummaryLayout({
       <Container className="py-8">
         <div className="flex flex-col gap-10">
           <Breadcrumb
-            items={buildSessionSummaryBreadcrumbItems(session.name)}
+            items={buildSessionSummaryBreadcrumbItems(
+              session.name,
+              session.start_date
+            )}
           />
 
           <header className="flex flex-col gap-2">

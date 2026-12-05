@@ -107,7 +107,7 @@ export function CurrentDietSession({
         )}
         {latest == null && (
           <SessionLink href={routes.sessionArchive()}>
-            これまでの会期ごとのまとめを見る
+            これまでの会期を任期ごとに見る
           </SessionLink>
         )}
       </div>

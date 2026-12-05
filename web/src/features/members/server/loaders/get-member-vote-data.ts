@@ -7,7 +7,6 @@ import { findPublishedBillProposerSources } from "@/features/bills/server/reposi
 import type { BillWithContentLite } from "@/features/bills/shared/types";
 import { parseMemberVotes } from "@/features/bills/shared/utils/member-votes";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { MEMBER_PROFILES } from "../../shared/data/member-profiles";
 import type { BillWithMemberVotes } from "../../shared/utils/aggregate-members";
 import {
   getProposerType,
@@ -17,6 +16,7 @@ import {
   type BillSponsors,
   parseBillSponsors,
 } from "../../shared/utils/sponsors";
+import { ALL_MEMBER_KEYS } from "../../shared/utils/term-rosters";
 
 /**
  * 議員別賛否データ（member_votes）が紐づく公開済み議案を取得する。
@@ -34,12 +34,11 @@ export async function getBillsWithMemberVotes(): Promise<
 }
 
 /**
- * 議員ページがある議員（現職）のキー（空白なしのフルネーム）の集合を取得する。
- * 議員ページを持つのは名簿に載る現職だけなので、前の任期の議員などにはリンクしない。
+ * 議員ページがある議員（今の任期と前の任期のどれかにいた議員）のキー（空白なしのフルネーム）の集合を取得する。
  * 一般質問・提出者などのチップを議員ページへリンクさせるかどうかの判定に使う
  */
 export async function getMemberNameSet(): Promise<Set<string>> {
-  return new Set(Object.keys(MEMBER_PROFILES));
+  return new Set(ALL_MEMBER_KEYS);
 }
 
 /**

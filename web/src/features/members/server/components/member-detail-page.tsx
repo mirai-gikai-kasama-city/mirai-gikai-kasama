@@ -30,7 +30,9 @@ import {
 } from "../../shared/data/member-profiles";
 import { collectMemberVoteRecords } from "../../shared/utils/aggregate-members";
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
+import { listMemberTerms } from "../../shared/utils/term-rosters";
 import { getBillsWithMemberVotes } from "../loaders/get-member-vote-data";
+import { MemberTermHistory } from "./member-term-history";
 
 interface MemberDetailPageProps {
   /** 議員ページのキー（空白なしのフルネーム、デコード済み） */
@@ -38,16 +40,22 @@ interface MemberDetailPageProps {
 }
 
 /**
- * 議員個人ページ（現職のみ）
+ * 議員個人ページ（今の任期と前の任期のどれかに出ていた議員）
  *
- * 公式名簿の会派・役職・所属委員会と、一般質問、賛否が分かれた議案での
+ * 現職は公式名簿の会派・役職・所属委員会を、前の任期だけの議員はその旨を載せ、
+ * 出ていた任期ごとの議席・会派・役職・委員会、一般質問、賛否が分かれた議案での
  * この議員の賛否（賛成・反対・欠席・採決に加わらず）を議決日の新しい順に載せる
  */
 export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
   const profile = getMemberProfile(memberKey);
-  if (!profile) {
+  const terms = listMemberTerms(memberKey);
+  if (!profile && terms.length === 0) {
     notFound();
   }
+  const fullName = profile?.fullName ?? terms[0].member.fullName;
+  // ふりがなの資料が無い人は、空のふりがなを出さない
+  const reading =
+    profile?.reading ?? terms.find((e) => e.member.reading)?.member.reading;
 
   const [items, dietSessions] = await Promise.all([
     getBillsWithMemberVotes(),
@@ -94,14 +102,15 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: profile.fullName,
+    name: fullName,
     url: new URL(routes.memberDetail(memberKey), env.webUrl).toString(),
-    jobTitle: "笠間市議会議員",
-    ...((profile.party || profile.faction) && {
-      affiliation: [profile.party, profile.faction]
-        .filter((name) => name !== null)
-        .map((name) => ({ "@type": "Organization", name })),
-    }),
+    ...(profile && { jobTitle: "笠間市議会議員" }),
+    ...(profile &&
+      (profile.party || profile.faction) && {
+        affiliation: [profile.party, profile.faction]
+          .filter((name) => name !== null)
+          .map((name) => ({ "@type": "Organization", name })),
+      }),
     memberOf: {
       "@type": "GovernmentOrganization",
       name: "笠間市議会",
@@ -113,68 +122,83 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
       <JsonLd data={personJsonLd} />
       <Container className="py-8">
         <div className="flex flex-col gap-1.5 pb-6">
-          <p className="text-xs text-mirai-text-muted">{profile.reading}</p>
+          {reading && (
+            <p className="text-xs text-mirai-text-muted">{reading}</p>
+          )}
           <h1 className="text-[22px] font-bold text-black leading-[1.48]">
-            {profile.fullName} 議員
+            {fullName} 議員
           </h1>
         </div>
 
-        {/* 名簿の情報 */}
-        <section className="mb-8 rounded-md bg-white px-4 py-5">
-          <h2 className="text-sm font-bold text-mirai-text">
-            この議員について
-          </h2>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-mirai-text-muted">党派・会派</dt>
-            <dd className="text-mirai-text">
-              {affiliationOf(profile) ?? NO_FACTION_LABEL}
-            </dd>
-            {profile.role && (
-              <>
-                <dt className="text-mirai-text-muted">役職</dt>
-                <dd className="text-mirai-text">{profile.role}</dd>
-              </>
-            )}
-            <dt className="text-mirai-text-muted">所属委員会</dt>
-            <dd className="text-mirai-text">
-              {profile.committees.length > 0 ? (
-                <ul className="flex flex-col gap-0.5">
-                  {profile.committees.map((committee) => (
-                    <li key={committee}>{committee}</li>
-                  ))}
-                </ul>
-              ) : (
-                "名簿に記載なし"
-              )}
-            </dd>
-            <dt className="text-mirai-text-muted">議席番号</dt>
-            <dd className="text-mirai-text">{profile.seat}番</dd>
-          </dl>
-          {profile.note && (
-            <p className="mt-3 text-xs text-mirai-text-muted">
-              ※{profile.note}
+        {/* 名簿の情報（現職だけ） */}
+        {!profile ? (
+          <section className="mb-8 rounded-md bg-white px-4 py-5">
+            <h2 className="text-sm font-bold text-mirai-text">
+              この議員について
+            </h2>
+            <p className="mt-2 text-sm leading-[1.8] text-mirai-text">
+              前の任期の議員です（今の名簿には載っていません）。出ていた任期ごとの議席・会派・役職・委員会を下にまとめています。
             </p>
-          )}
-          <p className="mt-3 text-xs text-mirai-text-note">
-            ※{ROSTER_AS_OF}現在の公式名簿より。
-            {ROSTER_SOURCES.map((source) => (
-              <a
-                key={source.url}
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-2 text-primary-accent underline underline-offset-[3px] hover:opacity-70"
-              >
-                {source.label}
-              </a>
-            ))}
-          </p>
-        </section>
+          </section>
+        ) : (
+          <section className="mb-8 rounded-md bg-white px-4 py-5">
+            <h2 className="text-sm font-bold text-mirai-text">
+              この議員について
+            </h2>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              <dt className="text-mirai-text-muted">党派・会派</dt>
+              <dd className="text-mirai-text">
+                {affiliationOf(profile) ?? NO_FACTION_LABEL}
+              </dd>
+              {profile.role && (
+                <>
+                  <dt className="text-mirai-text-muted">役職</dt>
+                  <dd className="text-mirai-text">{profile.role}</dd>
+                </>
+              )}
+              <dt className="text-mirai-text-muted">所属委員会</dt>
+              <dd className="text-mirai-text">
+                {profile.committees.length > 0 ? (
+                  <ul className="flex flex-col gap-0.5">
+                    {profile.committees.map((committee) => (
+                      <li key={committee}>{committee}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  "名簿に記載なし"
+                )}
+              </dd>
+              <dt className="text-mirai-text-muted">議席番号</dt>
+              <dd className="text-mirai-text">{profile.seat}番</dd>
+            </dl>
+            {profile.note && (
+              <p className="mt-3 text-xs text-mirai-text-muted">
+                ※{profile.note}
+              </p>
+            )}
+            <p className="mt-3 text-xs text-mirai-text-note">
+              ※{ROSTER_AS_OF}現在の公式名簿より。
+              {ROSTER_SOURCES.map((source) => (
+                <a
+                  key={source.url}
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-2 text-primary-accent underline underline-offset-[3px] hover:opacity-70"
+                >
+                  {source.label}
+                </a>
+              ))}
+            </p>
+          </section>
+        )}
+
+        <MemberTermHistory memberKey={memberKey} />
 
         {/* 一般質問で取り上げたこと（公式サイトの一般質問一覧より。無ければ非表示） */}
         <MemberQuestionsSection
-          familyName={familyNameOf(profile)}
-          fullName={profile.fullName}
+          familyName={profile ? familyNameOf(profile) : fullName.split(" ")[0]}
+          fullName={fullName}
         />
 
         {/* 議案ごとの投票記録 */}
@@ -268,7 +292,7 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
           items={[
             { label: "TOP", href: routes.home() },
             { label: "議員一覧", href: routes.memberArchive() },
-            { label: `${profile.fullName} 議員` },
+            { label: `${fullName} 議員` },
           ]}
         />
       </Container>

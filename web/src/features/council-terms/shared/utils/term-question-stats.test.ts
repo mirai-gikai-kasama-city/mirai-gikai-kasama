@@ -1,0 +1,101 @@
+import type { GeneralQuestionRecord } from "@mirai-gikai/shared/council/types";
+import { describe, expect, it } from "vitest";
+import { GENERAL_QUESTIONS } from "@/features/general-questions/shared/data/general-questions-data";
+import { MINUTES_GENERAL_QUESTIONS } from "@/features/general-questions/shared/data/general-questions-minutes";
+import { PENDING_GENERAL_QUESTIONS } from "@/features/general-questions/shared/data/general-questions-pending";
+import {
+  getTermRoster,
+  TERM_ROSTERS,
+  type TermRoster,
+} from "@/features/members/shared/utils/term-rosters";
+import { countTermQuestions } from "./term-question-stats";
+
+// 読み込み側（get-general-questions.ts）と同じ合わせ方。同じ会期が自動生成のほうにあればそちらを使う
+const scraped = new Set(GENERAL_QUESTIONS.map((r) => r.sessionKey));
+const ALL: readonly GeneralQuestionRecord[] = [
+  ...PENDING_GENERAL_QUESTIONS.filter((r) => !scraped.has(r.sessionKey)),
+  ...GENERAL_QUESTIONS,
+  ...MINUTES_GENERAL_QUESTIONS,
+];
+
+function roster(id: string): TermRoster {
+  const found = getTermRoster(id);
+  if (!found) throw new Error(`${id} が無い`);
+  return found;
+}
+
+function countOf(id: string, key: string) {
+  const found = countTermQuestions(roster(id), ALL).members.find(
+    (m) => m.member.key === key
+  );
+  if (!found) throw new Error(`${id} に ${key} が無い`);
+  return found;
+}
+
+describe("countTermQuestions", () => {
+  it("分母は、その任期に一般質問があった定例会の数", () => {
+    expect(countTermQuestions(roster("2022-12"), ALL).sessions).toHaveLength(
+      16
+    );
+    expect(countTermQuestions(roster("2006-03"), ALL).sessions).toHaveLength(3);
+  });
+
+  it("平成23年第1回定例会（震災で一般質問が中止）は数に入らない", () => {
+    const sessions = countTermQuestions(roster("2010-12"), ALL).sessions;
+    expect(sessions.map((s) => s.sessionKey)).not.toContain(
+      "kasama-h23-1-teirei"
+    );
+    expect(sessions).toHaveLength(15);
+    expect(sessions[0].sessionKey).toBe("kasama-h23-2-teirei");
+  });
+
+  it("任期の全員が、質問した回数 ≦ 分母になっている（在任期間と議長の期間の確かめ）", () => {
+    for (const term of TERM_ROSTERS) {
+      for (const m of countTermQuestions(term, ALL).members) {
+        expect(m.asked, `${term.id} ${m.member.key}`).toBeLessThanOrEqual(
+          m.possible
+        );
+      }
+    }
+  });
+
+  it("任期の一般質問の記録は、すべてその任期の議員のもの", () => {
+    for (const term of TERM_ROSTERS) {
+      const stats = countTermQuestions(term, ALL);
+      const total = stats.members.reduce((sum, m) => sum + m.asked, 0);
+      const sessionsByMember = new Set(
+        ALL.filter((r) =>
+          stats.sessions.some((s) => s.sessionKey === r.sessionKey)
+        ).map((r) => `${r.sessionKey}/${r.memberName.replace(/\s+/g, "")}`)
+      );
+      expect(total, term.id).toBe(sessionsByMember.size);
+    }
+  });
+
+  it("在任特例の期の議長（大関久義）は、全部の定例会が議長の期間", () => {
+    expect(countOf("2006-03", "大関久義")).toMatchObject({
+      asked: 0,
+      possible: 0,
+      chairSkipped: 3,
+    });
+  });
+
+  it("期の途中で議長が替わったら、議長だった定例会だけ分母から外す", () => {
+    // 石﨑勝三: 平成19年1月〜平成20年12月16日まで議長
+    const ishizaki = countOf("2006-12", "石﨑勝三");
+    expect(ishizaki.chairSkipped).toBe(8);
+    expect(ishizaki.possible).toBe(8);
+  });
+
+  it("補欠選挙で入った人は、投票日より後の定例会だけを分母にする", () => {
+    // 飯田正憲: 平成22年4月11日（無投票）→ 平成22年第2〜4回
+    expect(countOf("2006-12", "飯田正憲").possible).toBe(3);
+    // 長沼恵: 令和8年4月12日 → 令和8年第2〜4回
+    expect(countOf("2022-12", "長沼恵").possible).toBe(3);
+  });
+
+  it("途中で退任した人は、退任の日までの定例会だけを分母にする", () => {
+    // 内桶克之: 令和8年1月31日に辞職 → 令和5年第1回〜令和7年第4回の12回
+    expect(countOf("2022-12", "内桶克之").possible).toBe(12);
+  });
+});

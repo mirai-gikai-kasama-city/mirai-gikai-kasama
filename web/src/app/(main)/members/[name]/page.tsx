@@ -4,6 +4,7 @@ import {
   affiliationOf,
   getMemberProfile,
 } from "@/features/members/shared/data/member-profiles";
+import { listMemberTerms } from "@/features/members/shared/utils/term-rosters";
 import { routes } from "@/lib/routes";
 import { describeMember } from "@/lib/seo/page-copy";
 import { buildPageShareMetadata } from "@/lib/seo/share-metadata";
@@ -26,16 +27,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name } = await params;
   const memberKey = decodeURIComponent(name);
   const profile = getMemberProfile(memberKey);
-  // 名簿に無い（現職でない）議員のページは無い。中身は notFound() になる
-  if (!profile) {
+  const terms = listMemberTerms(memberKey);
+  // どの任期にもいない名前のページは無い。中身は notFound() になる
+  if (!profile && terms.length === 0) {
     return {};
   }
 
-  const title = `${profile.fullName} 議員（笠間市議会）の党派・会派・賛否・一般質問`;
-  const description = describeMember({
-    displayName: profile.fullName,
-    faction: affiliationOf(profile),
-  });
+  const fullName = profile?.fullName ?? terms[0].member.fullName;
+  const title = profile
+    ? `${fullName} 議員（笠間市議会）の党派・会派・賛否・一般質問`
+    : `${fullName} 議員（笠間市議会・前の任期）の任期・議席・一般質問`;
+  const description = profile
+    ? describeMember({
+        displayName: profile.fullName,
+        faction: affiliationOf(profile),
+      })
+    : `笠間市議会の前の任期の議員、${fullName} 議員が出ていた任期（${terms
+        .map((e) => e.roster.label)
+        .join("、")}）の議席・会派・役職・委員会と一般質問をまとめています。`;
 
   return {
     title,

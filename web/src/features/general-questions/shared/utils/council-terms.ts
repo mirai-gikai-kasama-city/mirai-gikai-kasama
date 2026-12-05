@@ -6,6 +6,8 @@ import type { GeneralQuestionRecord } from "@mirai-gikai/shared/council/types";
  * （例: 令和4年第4回定例会は令和4年11月で、令和4年12月23日までの任期に入る）
  */
 export interface CouncilTerm {
+  /** 任期の id（member-terms.ts の期の id と同じ。例: "2018-12"、在任特例は "2006-03"） */
+  id: string;
   /** 任期が終わる年（西暦）。この年の12月23日まで */
   endYear: number;
   /** 見出しに使う名前 */
@@ -19,38 +21,49 @@ export interface CouncilTerm {
 /** 新しい順 */
 export const COUNCIL_TERMS: readonly CouncilTerm[] = [
   {
+    id: "2022-12",
     endYear: 2026,
     label: "今の任期（令和4年12月〜）",
     shortLabel: "今の任期",
   },
   {
+    id: "2018-12",
     endYear: 2022,
     label: "平成30年12月〜令和4年12月の任期",
     shortLabel: "平成30〜令和4年",
   },
   {
+    id: "2014-12",
     endYear: 2018,
     label: "平成26年12月〜平成30年12月の任期",
     shortLabel: "平成26〜30年",
   },
   {
+    id: "2010-12",
     endYear: 2014,
     label: "平成22年12月〜平成26年12月の任期",
     shortLabel: "平成22〜26年",
   },
   {
+    id: "2006-12",
     endYear: 2010,
     label: "平成18年12月〜平成22年12月の任期",
     shortLabel: "平成18〜22年",
   },
   // 平成18年3月19日の合併から、旧1市2町の議員がそのまま在任（在任特例）。11月17日に自主解散し、12月24日に一般選挙
   {
+    id: "2006-03",
     endYear: 2006,
     label: "合併〜平成18年11月（在任特例）",
     shortLabel: "平成18年（合併直後）",
     firstYear: 2006,
   },
 ];
+
+/** 任期の id から任期を引く。無ければ null */
+export function getCouncilTermById(id: string): CouncilTerm | null {
+  return COUNCIL_TERMS.find((term) => term.id === id) ?? null;
+}
 
 /**
  * 会期のキー（"kasama-r8-3-teirei"、"h26-3" など）の元号の年を西暦にする。

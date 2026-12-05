@@ -37,10 +37,11 @@ type NavLinkItem = {
   label: string;
   href: string;
   icon: LucideIcon;
-  /** true のとき、会期の一覧を縦に出す（PCはカーソルを合わせる、スマホは押す） */
+  /** true のとき、任期の一覧を縦に出す（PCはカーソルを合わせる、スマホは押す） */
   withSessionMenu?: boolean;
 };
 
+/** ナビの「任期ごとのまとめ」の下に並べる任期（id は "2018-12" のような任期の id） */
 export type HeaderSessionLink = { id: string; name: string };
 
 // 「くわしく調べるシリーズ」の中分類。PCとスマホで同じ並び
@@ -145,9 +146,9 @@ function DesktopCategoryMenu({
 }
 
 /**
- * PC版の「会期ごとのまとめ」: 大分類の中で、カーソルを合わせると会期の一覧を左側に出す。
+ * PC版の「任期ごとのまとめ」: 大分類の中で、カーソルを合わせると任期の一覧を左側に出す。
  * 見出し自体も一覧ページへのリンクのまま残す。
- * 一覧は見えていなくても DOM にあるので、ページを開くたびに全会期を先読みしないよう prefetch を切る
+ * 一覧は見えていなくても DOM にあるので、ページを開くたびに全任期を先読みしないよう prefetch を切る
  */
 function DesktopSessionMenu({
   item: { label, href, icon: Icon },
@@ -172,7 +173,7 @@ function DesktopSessionMenu({
           {sessions.map((session) => (
             <li key={session.id}>
               <Link
-                href={routes.sessionSummary(session.id) as Route}
+                href={routes.sessionTerm(session.id) as Route}
                 prefetch={false}
                 className={SESSION_ITEM_CLASS}
               >
@@ -196,7 +197,7 @@ const MOBILE_ITEM_CLASS =
 
 /**
  * スマホ版の大分類: 押すと中分類が下に開く。横に開く場所が無いので、
- * 「会期ごとのまとめ」は押すと会期の一覧がメニューの中で下に広がる（メニューは閉じない）。
+ * 「任期ごとのまとめ」は押すと任期の一覧がメニューの中で下に広がる（メニューは閉じない）。
  * 一覧ページへは、広がった一覧の最後の「一覧で見る」から移る
  */
 function MobileCategoryMenu({
@@ -252,7 +253,7 @@ function MobileCategoryMenu({
                   {sessions.map((session) => (
                     <DropdownMenuItem key={session.id} asChild>
                       <Link
-                        href={routes.sessionSummary(session.id) as Route}
+                        href={routes.sessionTerm(session.id) as Route}
                         className={SESSION_ITEM_CLASS}
                       >
                         {session.name}

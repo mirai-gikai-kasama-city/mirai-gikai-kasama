@@ -9,8 +9,8 @@
 /** 委員会記録一覧でテーマ絞り込みを載せるクエリ名（routes.committeesByTopic と CommitteeExplorer が共有） */
 export const COMMITTEE_TOPIC_PARAM = "topic";
 
-/** 会期一覧（routes.sessionArchive）のページ名。ナビ・パンくず・見出しで同じ名前を使う */
-export const SESSION_ARCHIVE_LABEL = "会期ごとのまとめ";
+/** 任期の一覧（routes.sessionArchive）のページ名。ナビ・パンくず・見出しで同じ名前を使う */
+export const SESSION_ARCHIVE_LABEL = "任期ごとのまとめ";
 
 export const routes = {
   // ── 静的ルート ──────────────────────────────────────
@@ -58,8 +58,11 @@ export const routes = {
   archive: () => "/archive" as const,
   archiveSessionBills: (slug: string) => `/archive/${slug}/bills` as const,
 
-  // ── 会期まとめ ────────────────────────────────────
+  // ── 任期・会期まとめ ──────────────────────────────
+  /** 任期の一覧（任期ごとのまとめ） */
   sessionArchive: () => "/sessions" as const,
+  /** 任期ごとのまとめ。termId は "2018-12" のような任期の id */
+  sessionTerm: (termId: string) => `/sessions/terms/${termId}` as const,
   sessionSummary: (id: string) => `/sessions/${id}` as const,
 
   // ── 市長・選挙 ────────────────────────────────────
@@ -101,6 +104,12 @@ export const routes = {
   memberArchive: () => "/members" as const,
   memberByFaction: () => "/members/by-faction" as const,
   memberByCommittee: () => "/members/by-committee" as const,
+  /** 前の任期の議員一覧（今の任期は memberArchive）。termId は "2018-12" のような任期の id */
+  memberTermArchive: (termId: string) => `/members/terms/${termId}` as const,
+  memberTermByFaction: (termId: string) =>
+    `/members/terms/${termId}/by-faction` as const,
+  memberTermByCommittee: (termId: string) =>
+    `/members/terms/${termId}/by-committee` as const,
   memberDetail: (name: string) =>
     `/members/${encodeURIComponent(name)}` as const,
   proposerBills: (proposer: string) => `/proposers/${proposer}` as const,

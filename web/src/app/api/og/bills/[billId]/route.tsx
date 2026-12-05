@@ -3,6 +3,7 @@ import { join } from "node:path";
 import {
   Building2,
   FileText,
+  HandCoins,
   HandHeart,
   HardHat,
   JapaneseYen,
@@ -64,6 +65,7 @@ const CATEGORY_STYLE: Record<string, { family: CoverFamily; icon: string }> = {
   指定管理者: { family: "brown", icon: Building2 },
   "財産処分・取得": { family: "brown", icon: Building2 },
   市道: { family: "brown", icon: Route },
+  損害賠償: { family: "ochre", icon: HandCoins },
   一部事務組合: { family: "beige", icon: Network },
   専決処分承認: { family: "beige", icon: Zap },
   専決処分: { family: "beige", icon: Zap },

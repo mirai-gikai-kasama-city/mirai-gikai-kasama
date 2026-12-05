@@ -4,6 +4,7 @@ import {
   buildCsvRows,
   buildMemberVotes,
   categorizeBill,
+  extraTagsOf,
   seedId,
   tagsOfBill,
 } from "./csv-rows";
@@ -62,6 +63,16 @@ describe("tagsOfBill", () => {
     ],
     ["令和８年度笠間市一般会計補正予算（第１号）", ["予算"]],
     ["市道路線の認定について", ["市道"]],
+    [
+      "専決処分の承認を求めることについて（損害賠償の額を定めることについて）",
+      ["損害賠償", "専決処分"],
+    ],
+    [
+      "専決処分の報告について（損害賠償の額を定め、和解することについて）",
+      ["損害賠償", "専決処分"],
+    ],
+    // 市長が専決処分してよい事柄を議会が決める議案で、専決処分そのものではない
+    ["笠間市長の専決処分事項の指定について", ["その他"]],
   ])("%s は %j", (title, expected) => {
     expect(tagsOfBill(title)).toEqual(expected);
   });
@@ -130,8 +141,8 @@ describe("buildCsvRows", () => {
   it("議案ごとに本文とタグの行を作る（専決処分の議案はタグが2つ）", () => {
     expect(rows.billRows).toHaveLength(allBills.length);
     expect(rows.contentRows).toHaveLength(allBills.length);
-    const extraCount = allBills.filter((b) =>
-      b.title.includes("専決処分")
+    const extraCount = allBills.filter(
+      (b) => extraTagsOf(b.title).length > 0
     ).length;
     expect(extraCount).toBeGreaterThan(0);
     expect(rows.billTagRows).toHaveLength(allBills.length + extraCount);

@@ -31,6 +31,7 @@ export type KasamaCategory =
   | "契約・工事"
   | "請願・陳情"
   | "意見書・決議"
+  | "損害賠償"
   | "市道"
   | "その他";
 
@@ -51,6 +52,8 @@ export function categorizeBill(title: string): KasamaCategory {
   if (/選任|任命|推薦|選挙/.test(title)) return "人事";
   if (title.includes("指定管理者")) return "指定管理者";
   if (/契約|工事/.test(title)) return "契約・工事";
+  // 損害賠償の額を定める（和解を含む）もの。多くは専決処分の承認・報告。市道上の事故でもこちらにする
+  if (/損害賠償|損害額/.test(title)) return "損害賠償";
   // 市道路線の認定・廃止・変更など。条例・陳情など上で決まった市道の議案はそちらのまま
   if (title.includes("市道")) return "市道";
   return "その他";
@@ -58,6 +61,8 @@ export function categorizeBill(title: string): KasamaCategory {
 
 /** 主のタグに加えて付けるタグ（例: 専決処分の補正予算は「予算」＋「専決処分」） */
 export function extraTagsOf(title: string): KasamaExtraTag[] {
+  // 「市長の専決処分事項の指定」は、市長が専決処分してよい事柄を議会が決める議案で、専決処分そのものではない
+  if (title.includes("専決処分事項の指定")) return [];
   return title.includes("専決処分") ? ["専決処分"] : [];
 }
 
@@ -77,6 +82,8 @@ const CATEGORY_THUMBNAIL: Record<KasamaCategory, string> = {
   "意見書・決議": "/img/bill-thumbnails/opinion.webp",
   // 専用の画像は無いので、道路の工事に近い「契約・工事」の画像を使う
   市道: "/img/bill-thumbnails/contract.webp",
+  // 専用の画像は無いので、文字の入っていない「その他」の画像を使う
+  損害賠償: "/img/bill-thumbnails/other.webp",
   その他: "/img/bill-thumbnails/other.webp",
 };
 

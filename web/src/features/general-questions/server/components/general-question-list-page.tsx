@@ -1,15 +1,16 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { ShowMoreList } from "@/components/ui/show-more-list";
-import { TextLink } from "@/components/ui/text-link";
 import { MEMBER_PROFILES } from "@/features/members/shared/data/member-profiles";
 import { listMembersBySeat } from "@/features/members/shared/utils/group-members";
 import { routes } from "@/lib/routes";
 import { QuestionSearch } from "../../client/components/question-search";
+import {
+  groupByTerm,
+  termForSessionKey,
+} from "../../shared/utils/council-terms";
 import {
   formatQuestionPeriod,
   type QuestionSessionGroup,
@@ -18,26 +19,21 @@ import {
   getQuestionSearchItems,
   type QuestionLinkContext,
 } from "../loaders/get-general-questions";
-import { QuestionDaySections } from "./question-day-sections";
 import { QuestionIntro, QuestionSourceNote } from "./question-intro";
 
 interface GeneralQuestionListPageProps {
   groups: readonly QuestionSessionGroup[];
-  context: QuestionLinkContext;
+  /** 会期ページへのリンクを作るときの手がかり（今の一覧では使っていない） */
+  context?: QuestionLinkContext;
 }
-
-/** 一覧の先頭に全文で載せる会期数（残りは会期ページへ） */
-const FULL_SESSION_COUNT = 1;
-const PAST_SESSIONS_INITIAL = 8;
 
 /**
  * 一般質問の一覧ページ（/questions）。
- * いちばん新しい定例会の質問を全文で載せ、それ以前の定例会は
- * 会期名・期間・人数の一覧から会期ページへ送る
+ * キーワード・テーマ・議員で探す入口と、「任期・会期で探す」（任期ごとに会期を並べ、
+ * 会期ページへ送る）を載せる。いちばん新しい定例会も同じ一覧に入れる
  */
 export function GeneralQuestionListPage({
   groups,
-  context,
 }: GeneralQuestionListPageProps) {
   const searchItems = getQuestionSearchItems();
   // 「議員で探す」には現職を議席番号の順に並べる
@@ -48,8 +44,9 @@ export function GeneralQuestionListPage({
       count: searchItems.filter((item) => item.memberKey === key).length,
     })
   );
-  const latest = groups.slice(0, FULL_SESSION_COUNT);
-  const past = groups.slice(FULL_SESSION_COUNT);
+  const byTerm = groupByTerm(groups, (group) =>
+    termForSessionKey(group.sessionKey)
+  );
 
   return (
     <div data-wide-column>
@@ -72,53 +69,39 @@ export function GeneralQuestionListPage({
         ) : (
           <QuestionSearch items={searchItems} members={members}>
             <div className="flex flex-col gap-12">
-              {latest.map((group) => {
-                const sessionId = context.sessionIdByKey.get(group.sessionKey);
-                return (
-                  <section
-                    key={group.sessionKey}
-                    className="flex flex-col gap-5"
-                  >
-                    <div className="flex flex-col gap-1.5">
-                      <SectionHeading>
-                        最新: {group.sessionName}の一般質問
-                      </SectionHeading>
-                      <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-mirai-text-muted">
-                        <span>
-                          {formatQuestionPeriod(group)}・{group.records.length}
-                          人
+              <section className="flex flex-col gap-3">
+                {/* 見出しは上の「キーワード・テーマ・議員で探す」とそろえる */}
+                <h2 className="text-base font-bold text-mirai-text">
+                  任期・会期で探す
+                </h2>
+                <div className="flex flex-col gap-3">
+                  {byTerm.map(({ term, records }, index) => (
+                    <details
+                      key={term.id}
+                      open={index === 0}
+                      className="group rounded-md border border-mirai-border bg-white"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                        <ChevronRight
+                          aria-hidden
+                          className="size-4 shrink-0 text-mirai-text-muted transition-transform group-open:rotate-90"
+                        />
+                        <span className="text-[15px] font-bold text-mirai-text">
+                          {term.label}
                         </span>
-                        {sessionId && (
-                          <TextLink
-                            href={routes.sessionSummary(sessionId) as Route}
-                          >
-                            この会期のまとめ
-                          </TextLink>
-                        )}
-                      </p>
-                    </div>
-                    <QuestionDaySections
-                      days={group.days}
-                      context={context}
-                      headingLevel="h3"
-                    />
-                  </section>
-                );
-              })}
-
-              {past.length > 0 && (
-                <section className="flex flex-col gap-4">
-                  <SectionHeading>これまでの一般質問</SectionHeading>
-                  <ShowMoreList
-                    initialCount={PAST_SESSIONS_INITIAL}
-                    className="flex flex-col gap-2"
-                  >
-                    {past.map((group) => (
-                      <PastSessionRow key={group.sessionKey} group={group} />
-                    ))}
-                  </ShowMoreList>
-                </section>
-              )}
+                        <span className="text-xs text-mirai-text-muted">
+                          {records.length}会期
+                        </span>
+                      </summary>
+                      <div className="flex flex-col gap-2 border-t border-mirai-border px-3 py-3">
+                        {records.map((group) => (
+                          <SessionRow key={group.sessionKey} group={group} />
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </section>
 
               <QuestionSourceNote />
             </div>
@@ -135,7 +118,7 @@ export function GeneralQuestionListPage({
   );
 }
 
-function PastSessionRow({ group }: { group: QuestionSessionGroup }) {
+function SessionRow({ group }: { group: QuestionSessionGroup }) {
   const members = group.records.map((record) => record.familyName);
   const memberLabel =
     members.length > 5

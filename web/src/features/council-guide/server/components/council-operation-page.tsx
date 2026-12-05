@@ -14,6 +14,20 @@ import {
 
 const REGULAR_SESSION_MONTHS = ["3月", "6月", "9月", "12月"] as const;
 
+/** 図の中の下向きの矢印（箱と箱のあいだ） */
+function FlowArrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 20"
+      className="mx-auto my-1 h-4 w-4 text-primary-accent"
+    >
+      <path d="M8 0v12" stroke="currentColor" strokeWidth="3" />
+      <path d="M2 10l6 9 6-9z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
  * 定例会・臨時会のどちらの中にも、本会議と委員会がある、という図。
  * 塗りの色は上の月の枠とそろえる（定例会は薄い緑、臨時会は薄いベージュ）
@@ -40,19 +54,25 @@ function SessionMeetingsDiagram() {
           <span className="text-center text-base font-bold text-mirai-text">
             {session.name}
           </span>
-          <span className={`${box} border-mirai-border`}>本会議</span>
-          {session.committeeOptional ? (
-            <span
-              className={`${box} flex flex-col border-dashed border-mirai-text-muted`}
-            >
-              委員会
-              <span className="text-[11px] font-normal text-mirai-text-secondary">
-                開かないこともある
+          {/* 本会議 → 委員会 → 本会議の順（議案を出す → 委員会で審査 → 本会議で採決） */}
+          <div className="flex flex-col items-stretch">
+            <span className={`${box} border-mirai-border`}>本会議</span>
+            <FlowArrow />
+            {session.committeeOptional ? (
+              <span
+                className={`${box} flex flex-col border-dashed border-mirai-text-muted`}
+              >
+                委員会
+                <span className="text-[11px] font-normal text-mirai-text-secondary">
+                  開かないこともある
+                </span>
               </span>
-            </span>
-          ) : (
-            <span className={`${box} border-mirai-border`}>委員会</span>
-          )}
+            ) : (
+              <span className={`${box} border-mirai-border`}>委員会</span>
+            )}
+            <FlowArrow />
+            <span className={`${box} border-mirai-border`}>本会議</span>
+          </div>
         </div>
       ))}
     </figure>

@@ -43,6 +43,13 @@ export function CouncilOperationPage() {
               <span className="text-xs text-mirai-text-secondary">定例会</span>
             </div>
           ))}
+          {/* 臨時会は定例会の4つの下に横いっぱいで置き、塗りの色を変えて区別する */}
+          <div className="col-span-4 rounded-lg bg-mirai-surface px-2 py-3">
+            <span className="block text-lg font-bold text-mirai-text">
+              必要なとき
+            </span>
+            <span className="text-xs text-mirai-text-secondary">臨時会</span>
+          </div>
         </div>
         <p className={SUB_TEXT}>
           定例会は条例で年4回と決まっていて、特別な場合をのぞき、3月・6月・9月・12月に開かれます。

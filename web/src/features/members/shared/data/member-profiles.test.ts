@@ -1,11 +1,53 @@
 import { describe, expect, it } from "vitest";
 import {
   COUNCIL_SEATS,
+  CURRENT_TERM_PRESIDING_OFFICERS,
+  DEPARTED_MEMBERS,
+  formatPresidingOfficerTerm,
   getMemberProfile,
   MEMBER_PROFILES,
+  presidingOfficerTermsOf,
   toMemberKey,
   VACANT_SEATS,
 } from "./member-profiles";
+
+describe("CURRENT_TERM_PRESIDING_OFFICERS（今期の議長・副議長）", () => {
+  const labels = (key: string) =>
+    presidingOfficerTermsOf(key).map(formatPresidingOfficerTerm);
+
+  it("期間は「役職（から〜まで）」の形で、今も務めていれば「まで」が空", () => {
+    expect(labels("大関久義")).toEqual([
+      "議長（令和4年12月27日〜令和6年12月13日）",
+    ]);
+    expect(labels("畑岡洋二")).toEqual(["議長（令和6年12月13日〜）"]);
+    expect(labels("田村幸子")).toEqual(["副議長（令和6年12月13日〜）"]);
+  });
+
+  it("今も務めている人は、名簿の役職（role）と一致する", () => {
+    const now = CURRENT_TERM_PRESIDING_OFFICERS.filter((t) => t.to === null);
+    expect(now.map((t) => t.role).sort()).toEqual(["副議長", "議長"].sort());
+    for (const term of now) {
+      expect(getMemberProfile(term.memberKey)?.role).toBe(term.role);
+    }
+    const withRole = Object.values(MEMBER_PROFILES).filter((p) => p.role);
+    expect(withRole).toHaveLength(now.length);
+  });
+
+  it("どの期間にも出典がある", () => {
+    for (const term of CURRENT_TERM_PRESIDING_OFFICERS) {
+      expect(term.sources.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("退任した議員の役職の欄にも、同じ期間を書いている（内桶克之の副議長）", () => {
+    for (const member of DEPARTED_MEMBERS) {
+      for (const label of labels(toMemberKey(member.fullName))) {
+        expect(member.roles).toContain(label);
+      }
+    }
+    expect(labels("内桶克之")).toHaveLength(1);
+  });
+});
 
 describe("MEMBER_PROFILES", () => {
   const entries = Object.entries(MEMBER_PROFILES);

@@ -24,7 +24,9 @@ import { formatDateWithDots } from "@/lib/utils/date";
 import {
   affiliationOf,
   familyNameOf,
+  formatPresidingOfficerTerm,
   getMemberProfile,
+  presidingOfficerTermsOf,
   ROSTER_AS_OF,
   ROSTER_SOURCES,
 } from "../../shared/data/member-profiles";
@@ -49,6 +51,14 @@ interface MemberDetailPageProps {
 export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
   const profile = getMemberProfile(memberKey);
   const terms = listMemberTerms(memberKey);
+  // 議長・副議長は期間つきで（例: 議長（令和6年12月13日〜））。期間の記録が無ければ名簿の役職
+  const presidingTerms = presidingOfficerTermsOf(memberKey);
+  const roleLines =
+    presidingTerms.length > 0
+      ? presidingTerms.map(formatPresidingOfficerTerm)
+      : profile?.role
+        ? [profile.role]
+        : [];
   if (!profile && terms.length === 0) {
     notFound();
   }
@@ -150,10 +160,16 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
               <dd className="text-mirai-text">
                 {affiliationOf(profile) ?? NO_FACTION_LABEL}
               </dd>
-              {profile.role && (
+              {roleLines.length > 0 && (
                 <>
                   <dt className="text-mirai-text-muted">役職</dt>
-                  <dd className="text-mirai-text">{profile.role}</dd>
+                  <dd className="text-mirai-text">
+                    <ul className="flex flex-col gap-0.5">
+                      {roleLines.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </dd>
                 </>
               )}
               <dt className="text-mirai-text-muted">所属委員会</dt>
@@ -190,6 +206,19 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
                 </a>
               ))}
             </p>
+            {presidingTerms.length > 0 && (
+              <p className="mt-1 text-xs text-mirai-text-note">
+                ※議長・副議長の期間は
+                {[
+                  ...new Set(
+                    presidingTerms.flatMap((term) =>
+                      term.sources.map((source) => source.label)
+                    )
+                  ),
+                ].join("・")}
+                より。
+              </p>
+            )}
           </section>
         )}
 

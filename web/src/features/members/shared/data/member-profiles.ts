@@ -59,7 +59,7 @@ export interface MemberProfile {
   faction: string | null;
   /** 党派（名簿の同じ欄に書かれた政党名）。書かれていなければ null */
   party: string | null;
-  /** 議長・副議長 */
+  /** いまの議長・副議長（名簿の表示用）。期間と出典は CURRENT_TERM_PRESIDING_OFFICERS */
   role: string | null;
   /** 所属委員会（委員長・副委員長はかっこ書き）。名簿の並び順 */
   committees: readonly string[];
@@ -303,6 +303,72 @@ export interface ChangeSource {
   url?: string;
 }
 
+/** 今期の議長・副議長の期間（会議録で確かめたもの） */
+export interface PresidingOfficerTerm {
+  /** 議員ページのキー（空白なしのフルネーム） */
+  memberKey: string;
+  role: "議長" | "副議長";
+  /** 当選した日（表示用） */
+  from: string;
+  /** 辞職が許可された日（表示用）。今も務めていれば null */
+  to: string | null;
+  sources: readonly ChangeSource[];
+}
+
+const R4_1_RINJI: ChangeSource = {
+  label: "令和4年第1回臨時会 会議録（12月27日、議長・副議長の選挙）",
+};
+const R6_4_TEIREI_LAST_DAY: ChangeSource = {
+  label: "令和6年第4回定例会 会議録（12月13日、議長・副議長の辞職と選挙）",
+};
+
+/** 今期の議長・副議長。就任の順 */
+export const CURRENT_TERM_PRESIDING_OFFICERS: readonly PresidingOfficerTerm[] =
+  [
+    {
+      memberKey: "大関久義",
+      role: "議長",
+      from: "令和4年12月27日",
+      to: "令和6年12月13日",
+      sources: [R4_1_RINJI, R6_4_TEIREI_LAST_DAY],
+    },
+    {
+      memberKey: "内桶克之",
+      role: "副議長",
+      from: "令和4年12月27日",
+      to: "令和6年12月13日",
+      sources: [R4_1_RINJI, R6_4_TEIREI_LAST_DAY],
+    },
+    {
+      memberKey: "畑岡洋二",
+      role: "議長",
+      from: "令和6年12月13日",
+      to: null,
+      sources: [R6_4_TEIREI_LAST_DAY],
+    },
+    {
+      memberKey: "田村幸子",
+      role: "副議長",
+      from: "令和6年12月13日",
+      to: null,
+      sources: [R6_4_TEIREI_LAST_DAY],
+    },
+  ];
+
+/** 「議長（令和4年12月27日〜令和6年12月13日）」「議長（令和6年12月13日〜）」の形 */
+export function formatPresidingOfficerTerm(term: PresidingOfficerTerm): string {
+  return `${term.role}（${term.from}〜${term.to ?? ""}）`;
+}
+
+/** ある議員の、今期の議長・副議長の期間（無ければ空） */
+export function presidingOfficerTermsOf(
+  memberKey: string
+): PresidingOfficerTerm[] {
+  return CURRENT_TERM_PRESIDING_OFFICERS.filter(
+    (term) => term.memberKey === memberKey
+  );
+}
+
 /**
  * 今期の途中で就任した議員（補欠選挙など）。名簿の情報は MEMBER_PROFILES にあり、ここには経緯だけを持つ。
  * 会議録・本人の発信・選挙の結果で確かめた事実だけを書く
@@ -367,7 +433,11 @@ export const DEPARTED_MEMBERS: readonly DepartedMember[] = [
     seat: 8,
     faction: "かさま未来",
     party: null,
-    roles: ["副議長（令和4年12月〜令和6年12月）", "決算特別委員長（令和7年）"],
+    // 副議長の期間は CURRENT_TERM_PRESIDING_OFFICERS と同じ（テストで確かめる）
+    roles: [
+      "副議長（令和4年12月27日〜令和6年12月13日）",
+      "決算特別委員長（令和7年）",
+    ],
     leftOn: "令和8年1月31日",
     how: "辞職。閉会中のため議長が許可した。",
     afterward:

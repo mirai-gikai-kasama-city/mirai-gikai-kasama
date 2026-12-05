@@ -40,7 +40,23 @@ describe("TERM_ROSTERS", () => {
       joined: 1,
       left: 3,
     });
-    expect(current.members.find((m) => m.isChairNow)?.key).toBe("畑岡洋二");
+    // 今の議長も議長になった日が分かっているので、断りの印は立たない
+    expect(current.members.some((m) => m.isChairNow)).toBe(false);
+  });
+
+  it("今期の議長の期間を会議録の日付から読む（大関→畑岡、令和6年12月13日に交代）", () => {
+    const current = getTermRoster(CURRENT_TERM_ID);
+    const chair = (key: string) =>
+      current?.members.find((m) => m.key === key)?.chairPeriods;
+    expect(chair("大関久義")).toEqual([
+      { from: "2022-12-27", to: "2024-12-13" },
+    ]);
+    expect(chair("畑岡洋二")).toEqual([
+      { from: "2024-12-13", to: "2026-12-23" },
+    ]);
+    // 副議長は議長の期間に入れない
+    expect(chair("田村幸子")).toEqual([]);
+    expect(chair("内桶克之")).toEqual([]);
   });
 
   it("補欠選挙で入った人は投票日から在任（就任日ではない）", () => {

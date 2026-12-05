@@ -87,6 +87,16 @@ describe("countTermQuestions", () => {
     expect(ishizaki.possible).toBe(8);
   });
 
+  it("今期: 大関久義は令和4年12月27日〜令和6年12月13日、畑岡洋二はそれ以後が議長", () => {
+    // 令和6年第4回定例会の一般質問（12月9〜11日）は、議長交代（12月13日）より前なので大関議長の期間
+    const ozeki = countOf("2022-12", "大関久義");
+    expect(ozeki.chairSkipped).toBe(8); // 令和5年第1回〜令和6年第4回
+    expect(ozeki.possible).toBe(8); // 令和7年第1回〜令和8年第4回
+    const hataoka = countOf("2022-12", "畑岡洋二");
+    expect(hataoka.chairSkipped).toBe(8); // 令和7年第1回〜令和8年第4回
+    expect(hataoka.possible).toBe(8); // 令和5年第1回〜令和6年第4回
+  });
+
   it("補欠選挙で入った人は、投票日より後の定例会だけを分母にする", () => {
     // 飯田正憲: 平成22年4月11日（無投票）→ 平成22年第2〜4回
     expect(countOf("2006-12", "飯田正憲").possible).toBe(3);

@@ -5,6 +5,7 @@ import {
   getMemberProfile,
   MEMBER_PROFILES,
   MID_TERM_JOINS,
+  presidingOfficerTermsOf,
   toMemberKey,
 } from "../data/member-profiles";
 import {
@@ -52,7 +53,7 @@ export interface TermRosterMember {
   servedTo: string;
   /** 議長だった期間。いつからかの資料が無い今の議長は入らない（isChairNow を見る） */
   chairPeriods: ChairPeriod[];
-  /** 今の任期の名簿で議長（議長になった日はこのサイトの資料に無い） */
+  /** 今の任期の名簿で議長だが、議長になった日がこのサイトの資料に無い */
   isChairNow: boolean;
 }
 
@@ -129,12 +130,24 @@ function pastRoster(term: CouncilTerm): TermRoster {
   };
 }
 
+/** 今期の議長だった期間（会議録で確かめた CURRENT_TERM_PRESIDING_OFFICERS から） */
+function currentChairPeriods(key: string): ChairPeriod[] {
+  const { startsOn, endsOn } = CURRENT_TERM_PERIOD;
+  return presidingOfficerTermsOf(key)
+    .filter((term) => term.role === "議長")
+    .map((term) => ({
+      from: roleDate(term.from, startsOn),
+      to: roleDate(term.to, endsOn),
+    }));
+}
+
 function currentRoster(): TermRoster {
   const { startsOn, endsOn, label } = CURRENT_TERM_PERIOD;
   const joinByKey = new Map(MID_TERM_JOINS.map((j) => [j.memberKey, j]));
   const serving: TermRosterMember[] = Object.entries(MEMBER_PROFILES).map(
     ([key, profile]) => {
       const join = joinByKey.get(key);
+      const chairPeriods = currentChairPeriods(key);
       return {
         key,
         fullName: profile.fullName,
@@ -145,8 +158,9 @@ function currentRoster(): TermRoster {
         servedFrom:
           (join && parseJapaneseEraDate(join.byElectionDay)) ?? startsOn,
         servedTo: endsOn,
-        chairPeriods: [],
-        isChairNow: profile.role === "議長",
+        chairPeriods,
+        // 議長になった日が分かっていれば期間で数えるので、断りを出す印は立てない
+        isChairNow: profile.role === "議長" && chairPeriods.length === 0,
       };
     }
   );
@@ -159,7 +173,7 @@ function currentRoster(): TermRoster {
     leftOn: member.leftOn,
     servedFrom: startsOn,
     servedTo: parseJapaneseEraDate(member.leftOn) ?? endsOn,
-    chairPeriods: [],
+    chairPeriods: currentChairPeriods(toMemberKey(member.fullName)),
     isChairNow: false,
   }));
   return {

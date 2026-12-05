@@ -131,15 +131,14 @@ describe("期の途中の就任・退任", () => {
   });
 
   it("リード文は一覧の並びと下の欄に合わせる", () => {
-    expect(pastTermListLead(1, 1)).toContain(
-      "期の途中で就任した議員は一覧の最後に並べています"
+    expect(pastTermListLead(1, 1)).toBe(
+      "議席番号の順に並べています。議席は任期の初めのもので、任期の途中で就任した議員は最後に並べています。就任・退任の経緯は、ページの下にまとめています。"
     );
-    expect(pastTermListLead(1, 1)).toContain(
-      "期の途中で就任・退任した議員の経緯は、一覧の下にまとめています"
+    expect(pastTermListLead(0, 5)).toBe(
+      "議席番号の順に並べています。議席は任期の初めのものです。任期の途中で退任した議員の経緯は、ページの下にまとめています。"
     );
-    expect(pastTermListLead(0, 5)).not.toContain("就任");
-    expect(pastTermListLead(0, 5)).toContain(
-      "期の途中で退任した議員の経緯は、一覧の下にまとめています"
+    expect(pastTermListLead(0, 0)).toBe(
+      "議席番号の順に並べています。議席は任期の初めのものです。"
     );
   });
 });

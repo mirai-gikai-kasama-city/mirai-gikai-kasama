@@ -151,15 +151,19 @@ export function seatWhenLeft(member: TermMember): number | null {
 export function pastTermListLead(joined: number, left: number): string {
   const order =
     joined > 0
-      ? "（議席は期の初めのもの。期の途中で就任した議員は一覧の最後に並べています）"
-      : "（議席は期の初めのもの）";
+      ? "議席は任期の初めのもので、任期の途中で就任した議員は最後に並べています。"
+      : "議席は任期の初めのものです。";
   const changes = [joined > 0 && "就任", left > 0 && "退任"]
     .filter(Boolean)
     .join("・");
-  const below = changes
-    ? `期の途中で${changes}した議員の経緯は、一覧の下にまとめています。`
-    : "";
-  return `前の任期の議員を議席番号の順に並べています${order}。${below}名前を選ぶと、その議員が出ていた任期・議席・会派・役職・委員会と一般質問をまとめた議員ごとのページを開きます。`;
+  // 就任した議員がいれば前の文で「任期の途中で」と言っているので、ここでは省く
+  const below =
+    joined > 0
+      ? `${changes}の経緯は、ページの下にまとめています。`
+      : left > 0
+        ? "任期の途中で退任した議員の経緯は、ページの下にまとめています。"
+        : "";
+  return `議席番号の順に並べています。${order}${below}`;
 }
 
 export interface PastFactionGroup {

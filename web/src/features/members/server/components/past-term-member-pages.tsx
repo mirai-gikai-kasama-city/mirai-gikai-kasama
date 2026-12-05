@@ -52,12 +52,12 @@ function PastMemberCard({ member }: { member: TermMember }) {
         </p>
         {member.joined && (
           <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-            期の途中で就任（補欠選挙の投票日 {member.joined.byElectionDay}）
+            任期の途中で就任（補欠選挙の投票日 {member.joined.byElectionDay}）
           </p>
         )}
         {member.left && (
           <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-            期の途中で退任（{member.left.on}）
+            任期の途中で退任（{member.left.on}）
           </p>
         )}
       </Card>
@@ -92,7 +92,7 @@ export function PastTermMemberListPage({ term }: { term: CouncilTerm }) {
       <p className="mb-1 text-sm text-mirai-text-secondary">
         {members.length}人
         <span className="ml-1 inline-block text-xs text-mirai-text-muted">
-          （定数{term.seats === null ? NO_RECORD : term.seats}・期の途中で就任
+          （定数{term.seats === null ? NO_RECORD : term.seats}・任期の途中で就任
           {joined}人・退任{left}人）
         </span>
       </p>

@@ -104,8 +104,8 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
                 value={roster.seats === null ? "記録なし" : `${roster.seats}人`}
               />
               <Fact label="期の初めの人数" value={`${changes.initial}人`} />
-              <Fact label="期の途中で就任" value={`${changes.joined}人`} />
-              <Fact label="期の途中で退任" value={`${changes.left}人`} />
+              <Fact label="任期の途中で就任" value={`${changes.joined}人`} />
+              <Fact label="任期の途中で退任" value={`${changes.left}人`} />
             </dl>
             {roster.seats === null && pastTerm && (
               <p className="text-xs leading-[1.8] text-mirai-text-muted">
@@ -124,7 +124,7 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
             <SectionHeading>議員ごとの一般質問の回数</SectionHeading>
             <p className="text-xs leading-[1.8] text-mirai-text-secondary">
               この任期に一般質問があった定例会は{questions.sessions.length}
-              回です。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
+              回です。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
               {roster.id === "2010-12" &&
                 "平成23年第1回定例会は東日本大震災のため一般質問が中止になったので、数に入れていません。"}
             </p>

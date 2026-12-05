@@ -6,6 +6,7 @@ import {
 import { listMembersBySeat } from "../../shared/utils/group-members";
 import { MemberCard } from "./member-card";
 import { MemberListShell } from "./member-list-shell";
+import { MemberMidTermChanges } from "./member-mid-term-changes";
 
 /**
  * 議員一覧ページ
@@ -20,7 +21,7 @@ export function MemberListPage() {
     <MemberListShell
       view="seat"
       title="議員一覧"
-      lead="笠間市議会の現職の議員を議席番号の順に並べ、党派・会派・役職・所属委員会を載せています。名前を選ぶと、賛否が分かれた議案での賛否と一般質問をまとめた議員ごとのページを開きます。"
+      lead="笠間市議会の現職の議員を議席番号の順に並べ、党派・会派・役職・所属委員会を載せています。名前を選ぶと、賛否が分かれた議案での賛否と一般質問をまとめた議員ごとのページを開きます。今期の途中で就任・退任した議員と、その経緯はページの下にまとめています。"
     >
       <p className="mb-3 text-sm text-mirai-text-secondary">
         現職 {members.length}人
@@ -33,6 +34,7 @@ export function MemberListPage() {
           <MemberCard key={key} memberKey={key} profile={profile} />
         ))}
       </div>
+      <MemberMidTermChanges />
     </MemberListShell>
   );
 }

@@ -3,7 +3,8 @@
  *
  * キーは賛否データ（bills.member_votes）の氏名と同じ、空白なしのフルネーム。
  * 名字だけだと田村幸子議員と田村泰之議員を見分けられないため、フルネームで持つ。
- * 載せるのは現職だけ（前の任期の議員や辞職した議員は載せない）。
+ * MEMBER_PROFILES に載せるのは現職だけ。今期の途中の出入りは MID_TERM_JOINS / DEPARTED_MEMBERS に持つ
+ * （前の任期の議員はまだ載せない）。
  *
  * ## 出典（令和8年10月1日現在の公式名簿を 2026-11-08 に転記）
  * - 議会議員名簿: https://www.city.kasama.lg.jp/page/page000011.html
@@ -288,6 +289,131 @@ export const MEMBER_PROFILES: Readonly<Record<string, MemberProfile>> = {
   },
 };
 
+/** 出入りの経緯の出典 */
+export interface ChangeSource {
+  label: string;
+  url?: string;
+}
+
+/**
+ * 今期の途中で就任した議員（補欠選挙など）。名簿の情報は MEMBER_PROFILES にあり、ここには経緯だけを持つ。
+ * 会議録・本人の発信・選挙の結果で確かめた事実だけを書く
+ */
+export interface MidTermJoin {
+  /** MEMBER_PROFILES のキー */
+  memberKey: string;
+  /** 就任した日（表示用） */
+  joinedOn: string;
+  /** 就任の経緯 */
+  how: string;
+  sources: readonly ChangeSource[];
+}
+
+export const MID_TERM_JOINS: readonly MidTermJoin[] = [
+  {
+    memberKey: "長沼恵",
+    joinedOn: "令和8年4月13日",
+    how: "内桶克之議員の辞職に伴う補欠選挙（令和8年4月12日投票、定数1・候補者4人）で当選。令和8年6月2日に議席1番に指定された。",
+    sources: [
+      {
+        label: "笠間市議会議員補欠選挙の結果（選挙ドットコム）",
+        url: "https://go2senkyo.com/local/senkyo/29188",
+      },
+      { label: "令和8年第2回定例会 会議録（6月2日、議席の指定）" },
+    ],
+  },
+];
+
+/**
+ * 今期の途中で退任した議員。現職ではないので MEMBER_PROFILES には載せない。
+ * 議席・会派・役職は在任中の会議録と議会だよりで確かめたもの
+ */
+export interface DepartedMember {
+  fullName: string;
+  reading: string;
+  /** 退任したときの議席 */
+  seat: number;
+  faction: string | null;
+  party: string | null;
+  /** 在任中の主な役職 */
+  roles: readonly string[];
+  /** 退任した日（表示用）。日付がわからなければその旨を書く */
+  leftOn: string;
+  /** 退任の経緯（出典の言葉どおり） */
+  how: string;
+  /** その後（公表資料で確かめられること） */
+  afterward?: string;
+  sources: readonly ChangeSource[];
+}
+
+const PREF_ELECTION_2026: ChangeSource = {
+  label: "茨城県議会議員一般選挙 候補者情報（茨城県選挙管理委員会）",
+  url: "https://www.pref.ibaraki.jp/somu/shichoson/senkyo/senkan/r8kengisen/kohosya_jyoho.html",
+};
+
+/** 退任した順 */
+export const DEPARTED_MEMBERS: readonly DepartedMember[] = [
+  {
+    fullName: "内桶 克之",
+    reading: "うちおけ かつゆき",
+    seat: 8,
+    faction: "かさま未来",
+    party: null,
+    roles: ["副議長（令和4年12月〜令和6年12月）", "決算特別委員長（令和7年）"],
+    leftOn: "令和8年1月31日",
+    how: "辞職。閉会中のため議長が許可した。",
+    afterward:
+      "令和8年4月12日の笠間市長選挙に立候補。後任は補欠選挙で当選した長沼恵議員。",
+    sources: [
+      { label: "令和8年第1回定例会 会議録（2月25日、諸般の報告）" },
+      {
+        label: "笠間市長選挙の記事（選挙ドットコム）",
+        url: "https://go2senkyo.com/articles/2026/04/10/132831.html/amp",
+      },
+    ],
+  },
+  {
+    fullName: "長谷川 愛子",
+    reading: "はせがわ あいこ",
+    seat: 2,
+    faction: "政研会",
+    party: null,
+    roles: ["建設産業委員長（令和7年1月〜）"],
+    leftOn: "令和8年9月18日",
+    how: "「一身上の都合」による辞職。本会議（令和8年第3回定例会の最終日）で許可された。",
+    afterward:
+      "令和8年12月13日の茨城県議会議員選挙（笠間市選挙区）に立候補。後任は無く、議席2番は欠員。",
+    sources: [
+      { label: "令和8年第3回定例会 会議録（9月18日）" },
+      PREF_ELECTION_2026,
+    ],
+  },
+  {
+    fullName: "坂本 奈央子",
+    reading: "さかもと なおこ",
+    seat: 7,
+    faction: "かさま未来",
+    party: null,
+    roles: [
+      "教育福祉委員長（令和5年〜令和6年）",
+      "予算特別委員長（令和7年）",
+      "広報委員長",
+    ],
+    leftOn: "令和8年9月18日〜10月1日の間（日付は公表資料で未確認）",
+    how: "辞職。9月18日の本会議には出席しており、10月1日現在の市の名簿で議席7番が欠員になっている。",
+    afterward:
+      "令和8年12月13日の茨城県議会議員選挙（笠間市選挙区）に立候補。後任は無く、議席7番は欠員。",
+    sources: [
+      { label: "令和8年第3回定例会 会議録（9月18日、出席議員）" },
+      {
+        label: "笠間市議会 議会議員名簿（令和8年10月1日現在）",
+        url: "https://www.city.kasama.lg.jp/page/page000011.html",
+      },
+      PREF_ELECTION_2026,
+    ],
+  },
+];
+
 /** 空白を除いた氏名（議員ページのキー） */
 export function toMemberKey(name: string): string {
   return name.replace(/\s+/g, "");
@@ -307,7 +433,9 @@ export function familyNameOf(profile: MemberProfile): string {
  * 名簿の「党派「所属会派」」の欄を名簿のとおりの書き方で返す
  * （例: 「自由民主党 会派「自民クラブ」」「公明党」「会派「政研会」」）。空なら null
  */
-export function affiliationOf(profile: MemberProfile): string | null {
+export function affiliationOf(
+  profile: Pick<MemberProfile, "party" | "faction">
+): string | null {
   const parts = [
     profile.party,
     profile.faction && `会派「${profile.faction}」`,

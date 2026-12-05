@@ -105,7 +105,7 @@ export function KasamaCommitteeListPage() {
             <p className={TEXT}>
               議案などは、最終的には全議員がそろう<strong>本会議</strong>
               で決めます。でも、市の仕事ははば広く、内容も複雑なので、本会議だけでくわしく話し合うのは難しくなっています。
-              そこで、本会議の前に、分野ごとに少人数で議案をくわしく審査する場として
+              そこで、本会議の前に、分野ごとに少人数で議案を審査する場として
               <strong>委員会</strong>が置かれています。
             </p>
             <TextLink

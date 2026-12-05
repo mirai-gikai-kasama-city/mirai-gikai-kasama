@@ -13,9 +13,13 @@ import {
   countMissingAffiliations,
   groupPastMembersByFaction,
   hasFactionView,
+  midTermDepartures,
+  midTermJoins,
   NO_RECORD,
+  pastTermListLead,
   roleLines,
   seatText,
+  seatWhenLeft,
   sortBySeat,
 } from "./past-term-display";
 
@@ -72,6 +76,74 @@ describe("会派の欠け", () => {
   });
 });
 
+describe("期の途中の就任・退任", () => {
+  it("各期の就任・退任の人数", () => {
+    expect(
+      PAST_TERMS.map((t) => [
+        t.id,
+        midTermJoins(t).length,
+        midTermDepartures(t).length,
+      ])
+    ).toEqual([
+      ["2006-03", 0, 5],
+      ["2006-12", 1, 1],
+      ["2010-12", 2, 2],
+      ["2014-12", 0, 1],
+      ["2018-12", 1, 1],
+    ]);
+  });
+
+  it("前の期の途中の就任は全員補欠選挙（欄の説明を「補欠選挙で」と書ける）", () => {
+    const joins = PAST_TERMS.flatMap(midTermJoins);
+    expect(joins.length).toBeGreaterThan(0);
+    for (const m of joins) {
+      expect(m.joined?.how).toContain("補欠選挙");
+    }
+  });
+
+  it("退任は退任した順。日付が資料に無い人は表示用の文の日付で並べる", () => {
+    expect(midTermDepartures(term("2006-03")).map((m) => m.key)).toEqual([
+      "渡辺浩一",
+      "大貫千尋",
+      "小池忠",
+      "西山猛",
+      "町田征久",
+    ]);
+    expect(midTermDepartures(term("2010-12")).map((m) => m.key)).toEqual([
+      "上野登",
+      "西山猛",
+    ]);
+  });
+
+  it("退任の日が資料に無い人は、表示用の文をそのまま持つ（「記録なし」にしない）", () => {
+    const left = member("2006-03", "渡辺浩一").left;
+    expect(left?.date).toBeNull();
+    expect(left?.on).toBe(
+      "平成18年5月12日付で辞職願（許可した日は会議録に無い）"
+    );
+  });
+
+  it("就任は投票日の順、同じ日なら議席の順", () => {
+    expect(midTermJoins(term("2010-12")).map((m) => m.key)).toEqual([
+      "菅井信",
+      "大貫千尋",
+    ]);
+  });
+
+  it("リード文は一覧の並びと下の欄に合わせる", () => {
+    expect(pastTermListLead(1, 1)).toContain(
+      "期の途中で就任した議員は一覧の最後に並べています"
+    );
+    expect(pastTermListLead(1, 1)).toContain(
+      "期の途中で就任・退任した議員の経緯は、一覧の下にまとめています"
+    );
+    expect(pastTermListLead(0, 5)).not.toContain("就任");
+    expect(pastTermListLead(0, 5)).toContain(
+      "期の途中で退任した議員の経緯は、一覧の下にまとめています"
+    );
+  });
+});
+
 describe("議席と役職", () => {
   it("議席の変更を矢印でつなぐ", () => {
     expect(seatText(member("2010-12", "畑岡洋二"))).toBe(
@@ -84,6 +156,12 @@ describe("議席と役職", () => {
     const keys = sortBySeat(term("2010-12").members).map((m) => m.key);
     expect(keys.slice(-2)).toEqual(["菅井信", "大貫千尋"]);
     expect(keys[0]).toBe("畑岡洋二");
+  });
+
+  it("退任したときの議席は、期の途中の議席の変更を反映する", () => {
+    expect(seatWhenLeft(member("2006-03", "小池忠"))).toBe(54);
+    expect(seatWhenLeft(member("2006-03", "大貫千尋"))).toBe(41);
+    expect(seatWhenLeft(member("2006-03", "西山猛"))).toBe(12);
   });
 
   it("議長・副議長だけをカードの役職にする", () => {

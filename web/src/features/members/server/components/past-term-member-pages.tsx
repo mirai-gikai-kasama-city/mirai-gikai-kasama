@@ -13,9 +13,11 @@ import {
   firstSeat,
   groupPastMembersByFaction,
   NO_RECORD,
+  pastTermListLead,
   sortBySeat,
 } from "../../shared/utils/past-term-display";
 import { MemberListShell } from "./member-list-shell";
+import { PastTermMidTermChanges } from "./member-mid-term-changes";
 
 /** 前の期の議員のカード1枚。議員ページへのリンク */
 function PastMemberCard({ member }: { member: TermMember }) {
@@ -85,7 +87,7 @@ export function PastTermMemberListPage({ term }: { term: CouncilTerm }) {
       view="seat"
       termId={term.id}
       title={`${termTitle(term)}の議員`}
-      lead="前の任期の議員を議席番号の順に並べています（議席は期の初めのもの。期の途中で就任した議員は最後に並べています）。名前を選ぶと、その議員が出ていた任期・議席・会派・役職・委員会と一般質問をまとめた議員ごとのページを開きます。"
+      lead={pastTermListLead(joined, left)}
     >
       <p className="mb-1 text-sm text-mirai-text-secondary">
         {members.length}人
@@ -105,6 +107,7 @@ export function PastTermMemberListPage({ term }: { term: CouncilTerm }) {
           <PastMemberCard key={member.key} member={member} />
         ))}
       </div>
+      <PastTermMidTermChanges term={term} />
       <TextLink
         href={routes.sessionTerm(term.id) as Route}
         className="mt-6 text-sm"

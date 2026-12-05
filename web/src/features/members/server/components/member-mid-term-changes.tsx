@@ -1,9 +1,9 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import {
   affiliationOf,
   type ChangeSource,
@@ -12,7 +12,25 @@ import {
   MID_TERM_JOINS,
   toMemberKey,
 } from "../../shared/data/member-profiles";
+import type { CouncilTerm, TermMember } from "../../shared/data/member-terms";
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
+import {
+  midTermDepartures,
+  midTermJoins,
+  NO_RECORD,
+  seatWhenLeft,
+} from "../../shared/utils/past-term-display";
+
+/** 就任・退任のカード1枚分 */
+interface MidTermChangeItem {
+  /** 議員ページのキー */
+  memberKey: string;
+  /** 名前の上の小さい行（議席・ふりがな） */
+  caption: string;
+  fullName: string;
+  rows: readonly { label: string; value: string }[];
+  sources: readonly ChangeSource[];
+}
 
 function Sources({ sources }: { sources: readonly ChangeSource[] }) {
   return (
@@ -39,115 +57,201 @@ function Sources({ sources }: { sources: readonly ChangeSource[] }) {
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * 「期の途中で就任した議員」「期の途中で退任した議員」の欄。
+ * 今期の一覧と前の期の一覧で同じ見た目にする。カードは議員ページへのリンクを付ける
+ */
+function MidTermChangeSection({
+  title,
+  description,
+  items,
+  departed = false,
+}: {
+  title: string;
+  description: string;
+  items: readonly MidTermChangeItem[];
+  /** 退任した議員の欄（カードの地の色を変える） */
+  departed?: boolean;
+}) {
+  if (items.length === 0) return null;
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] gap-2 text-xs leading-[1.7]">
-      <dt className="font-medium text-mirai-text-muted">{label}</dt>
-      <dd className="text-mirai-text-secondary">{children}</dd>
-    </div>
+    <section className="mt-10">
+      <h2 className="mb-1 text-lg font-bold text-mirai-text">{title}</h2>
+      <p className="mb-3 text-xs text-mirai-text-muted">{description}</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {items.map((item) => (
+          <Card
+            key={item.memberKey}
+            className={cn(
+              "flex flex-col gap-2 border-mirai-border p-4",
+              departed && "bg-muted/30"
+            )}
+          >
+            <Link
+              href={routes.memberDetail(item.memberKey) as Route}
+              className="flex items-start justify-between gap-2 hover:opacity-70"
+            >
+              <span className="flex flex-col">
+                <span className="text-xs text-mirai-text-muted">
+                  {item.caption}
+                </span>
+                <span className="font-bold text-mirai-text">
+                  {item.fullName}
+                </span>
+              </span>
+              <ChevronRight className="mt-4 h-4 w-4 shrink-0 text-mirai-text-muted" />
+            </Link>
+            <dl className="flex flex-col gap-1">
+              {item.rows.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid grid-cols-[6.5rem_1fr] gap-2 text-xs leading-[1.7]"
+                >
+                  <dt className="font-medium text-mirai-text-muted">
+                    {row.label}
+                  </dt>
+                  <dd className="text-mirai-text-secondary">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Sources sources={item.sources} />
+          </Card>
+        ))}
+      </div>
+    </section>
   );
 }
 
-/**
- * 議員一覧の下に出す、今期の途中で就任した議員と退任した議員。
- * 就任した議員・退任した議員とも、議員ページへのリンクを付ける
- */
+/** 議員一覧の下に出す、今期の途中で就任した議員と退任した議員 */
 export function MemberMidTermChanges() {
-  const joins = MID_TERM_JOINS.flatMap((join) => {
+  const joins: MidTermChangeItem[] = MID_TERM_JOINS.flatMap((join) => {
     const profile = getMemberProfile(join.memberKey);
-    return profile ? [{ join, profile }] : [];
+    return profile
+      ? [
+          {
+            memberKey: join.memberKey,
+            caption: `議席${profile.seat}番・${profile.reading}`,
+            fullName: profile.fullName,
+            rows: [
+              { label: "補欠選挙の投票日", value: join.byElectionDay },
+              { label: "経緯", value: join.how },
+            ],
+            sources: join.sources,
+          },
+        ]
+      : [];
   });
+
+  const departures: MidTermChangeItem[] = DEPARTED_MEMBERS.map((member) => ({
+    memberKey: toMemberKey(member.fullName),
+    caption: `退任時の議席${member.seat}番・${member.reading}`,
+    fullName: member.fullName,
+    rows: [
+      { label: "党派・会派", value: affiliationOf(member) ?? NO_FACTION_LABEL },
+      ...(member.roles.length > 0
+        ? [{ label: "主な役職", value: member.roles.join("、") }]
+        : []),
+      { label: "退任した日", value: member.leftOn },
+      { label: "経緯", value: member.how },
+      ...(member.afterward
+        ? [{ label: "その後", value: member.afterward }]
+        : []),
+    ],
+    sources: member.sources,
+  }));
 
   return (
     <>
-      {joins.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-1 text-lg font-bold text-mirai-text">
-            期の途中で就任した議員
-          </h2>
-          <p className="mb-3 text-xs text-mirai-text-muted">
-            補欠選挙で今期の途中から議員になった人です（上の一覧にも載っています）。
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {joins.map(({ join, profile }) => (
-              <Card
-                key={join.memberKey}
-                className="flex flex-col gap-2 border-mirai-border p-4"
-              >
-                <Link
-                  href={routes.memberDetail(join.memberKey) as Route}
-                  className="flex items-start justify-between gap-2 hover:opacity-70"
-                >
-                  <span className="flex flex-col">
-                    <span className="text-xs text-mirai-text-muted">
-                      議席{profile.seat}番・{profile.reading}
-                    </span>
-                    <span className="font-bold text-mirai-text">
-                      {profile.fullName}
-                    </span>
-                  </span>
-                  <ChevronRight className="mt-4 h-4 w-4 shrink-0 text-mirai-text-muted" />
-                </Link>
-                <dl className="flex flex-col gap-1">
-                  <Row label="補欠選挙の投票日">{join.byElectionDay}</Row>
-                  <Row label="経緯">{join.how}</Row>
-                </dl>
-                <Sources sources={join.sources} />
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
+      <MidTermChangeSection
+        title="期の途中で就任した議員"
+        description="補欠選挙で今期の途中から議員になった人です（上の一覧にも載っています）。"
+        items={joins}
+      />
+      <MidTermChangeSection
+        title="期の途中で退任した議員"
+        description="今期の途中で議員ではなくなった人です。退任した順に並べています。"
+        items={departures}
+        departed
+      />
+    </>
+  );
+}
 
-      {DEPARTED_MEMBERS.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-1 text-lg font-bold text-mirai-text">
-            期の途中で退任した議員
-          </h2>
-          <p className="mb-3 text-xs text-mirai-text-muted">
-            今期の途中で議員ではなくなった人です。退任した順に並べています。
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {DEPARTED_MEMBERS.map((member) => (
-              <Card
-                key={member.fullName}
-                className="flex flex-col gap-2 border-mirai-border bg-muted/30 p-4"
-              >
-                <Link
-                  href={
-                    routes.memberDetail(toMemberKey(member.fullName)) as Route
-                  }
-                  className="flex items-start justify-between gap-2 hover:opacity-70"
-                >
-                  <span className="flex flex-col">
-                    <span className="text-xs text-mirai-text-muted">
-                      退任時の議席{member.seat}番・{member.reading}
-                    </span>
-                    <span className="font-bold text-mirai-text">
-                      {member.fullName}
-                    </span>
-                  </span>
-                  <ChevronRight className="mt-4 h-4 w-4 shrink-0 text-mirai-text-muted" />
-                </Link>
-                <dl className="flex flex-col gap-1">
-                  <Row label="党派・会派">
-                    {affiliationOf(member) ?? NO_FACTION_LABEL}
-                  </Row>
-                  {member.roles.length > 0 && (
-                    <Row label="主な役職">{member.roles.join("、")}</Row>
-                  )}
-                  <Row label="退任した日">{member.leftOn}</Row>
-                  <Row label="経緯">{member.how}</Row>
-                  {member.afterward && (
-                    <Row label="その後">{member.afterward}</Row>
-                  )}
-                </dl>
-                <Sources sources={member.sources} />
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
+/** 「議席3番・ふりがな」の形（ふりがなの資料が無い人は議席だけ） */
+function seatCaption(
+  prefix: string,
+  seat: number | null,
+  member: TermMember
+): string {
+  const seatText = seat === null ? NO_RECORD : `${seat}番`;
+  return `${prefix}${seatText}${member.reading ? `・${member.reading}` : ""}`;
+}
+
+/** 出典の名前（前の期のデータは名前だけ持つ） */
+const toSources = (labels: readonly string[]): ChangeSource[] =>
+  labels.map((label) => ({ label }));
+
+/**
+ * 前の期の議員一覧の下に出す、その期の途中で就任した議員と退任した議員。
+ * 途中の出入りが無い欄は出さない
+ */
+export function PastTermMidTermChanges({ term }: { term: CouncilTerm }) {
+  const joins: MidTermChangeItem[] = midTermJoins(term).flatMap((member) =>
+    member.joined
+      ? [
+          {
+            memberKey: member.key,
+            caption: seatCaption("議席", member.joined.seat, member),
+            fullName: member.fullName,
+            rows: [
+              {
+                label: "補欠選挙の投票日",
+                value: member.joined.byElectionDay,
+              },
+              { label: "経緯", value: member.joined.how },
+            ],
+            sources: toSources(member.joined.sources),
+          },
+        ]
+      : []
+  );
+
+  const departures: MidTermChangeItem[] = midTermDepartures(term).flatMap(
+    (member) =>
+      member.left
+        ? [
+            {
+              memberKey: member.key,
+              caption: seatCaption(
+                "退任時の議席",
+                seatWhenLeft(member),
+                member
+              ),
+              fullName: member.fullName,
+              rows: [
+                // 退任の日が資料に無い人も、表示用の文（辞職願の日など）をそのまま出す
+                { label: "退任した日", value: member.left.on },
+                { label: "経緯", value: member.left.how },
+              ],
+              sources: toSources(member.left.sources),
+            },
+          ]
+        : []
+  );
+
+  return (
+    <>
+      <MidTermChangeSection
+        title="期の途中で就任した議員"
+        description="補欠選挙でこの期の途中から議員になった人です（上の一覧にも載っています）。"
+        items={joins}
+      />
+      <MidTermChangeSection
+        title="期の途中で退任した議員"
+        description="この期の途中で議員ではなくなった人です。退任した順に並べています。"
+        items={departures}
+        departed
+      />
     </>
   );
 }

@@ -1,4 +1,7 @@
-import { formatJapaneseEraDate } from "@/lib/utils/japanese-era";
+import {
+  formatJapaneseEraDate,
+  parseJapaneseEraDate,
+} from "@/lib/utils/japanese-era";
 import type {
   Affiliation,
   CouncilTerm,
@@ -105,6 +108,58 @@ export function sortBySeat(members: readonly TermMember[]): TermMember[] {
       (firstSeat(a) ?? Number.MAX_SAFE_INTEGER) -
         (firstSeat(b) ?? Number.MAX_SAFE_INTEGER)
   );
+}
+
+/** 並べ替えのための日付。読めなければいちばん後ろ */
+const LAST = "9999-12-31";
+
+/** 期の途中で就任した議員。補欠選挙の投票日の順、同じ日なら議席の順 */
+export function midTermJoins(term: CouncilTerm): TermMember[] {
+  const dayOf = (m: TermMember) =>
+    (m.joined && parseJapaneseEraDate(m.joined.byElectionDay)) ?? LAST;
+  return sortBySeat(term.members.filter((m) => m.joined)).sort((a, b) =>
+    dayOf(a).localeCompare(dayOf(b))
+  );
+}
+
+/**
+ * 期の途中で退任した議員。退任した順、同じ日なら議席の順。
+ * 退任の日が資料に無い人（left.date が null）は、表示用の文（left.on）の最初の日付
+ * （辞職願の日など）で並べる
+ */
+export function midTermDepartures(term: CouncilTerm): TermMember[] {
+  const dayOf = (m: TermMember) =>
+    m.left?.date ?? (m.left && parseJapaneseEraDate(m.left.on)) ?? LAST;
+  return sortBySeat(term.members.filter((m) => m.left)).sort((a, b) =>
+    dayOf(a).localeCompare(dayOf(b))
+  );
+}
+
+/** 退任したときの議席（期の途中の議席の変更を反映）。無ければ null */
+export function seatWhenLeft(member: TermMember): number | null {
+  const leftOn = member.left?.date ?? null;
+  const changes = member.seatChanges.filter(
+    (c) => leftOn === null || c.date <= leftOn
+  );
+  return changes.at(-1)?.seat ?? firstSeat(member);
+}
+
+/**
+ * 前の期の議員一覧のリード文。一覧の並び（途中で就任した人は最後）と、
+ * 一覧の下の「期の途中で就任・退任した議員」の欄に合わせる
+ */
+export function pastTermListLead(joined: number, left: number): string {
+  const order =
+    joined > 0
+      ? "（議席は期の初めのもの。期の途中で就任した議員は一覧の最後に並べています）"
+      : "（議席は期の初めのもの）";
+  const changes = [joined > 0 && "就任", left > 0 && "退任"]
+    .filter(Boolean)
+    .join("・");
+  const below = changes
+    ? `期の途中で${changes}した議員の経緯は、一覧の下にまとめています。`
+    : "";
+  return `前の任期の議員を議席番号の順に並べています${order}。${below}名前を選ぶと、その議員が出ていた任期・議席・会派・役職・委員会と一般質問をまとめた議員ごとのページを開きます。`;
 }
 
 export interface PastFactionGroup {

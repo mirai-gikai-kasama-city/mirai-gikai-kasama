@@ -101,7 +101,7 @@ export function buildBillMetaDescription(bill: BillWithContent): string {
   const summary = bill.bill_content?.summary;
   const prefix = `笠間市議会に提出された「${bill.name}」の解説。`;
   if (!summary) {
-    return `${prefix}提出日・審議状況・議決結果をやさしくまとめています。`;
+    return `${prefix}提出日・審議状況・議決結果をまとめています。`;
   }
   const remaining = MAX_DESCRIPTION_LENGTH - Array.from(prefix).length;
   return `${prefix}${truncateForSnippet(summary, remaining)}`;

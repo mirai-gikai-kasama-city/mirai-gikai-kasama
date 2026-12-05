@@ -165,7 +165,7 @@ export function describeSessionBills({
   const range = formatDateRange(startDate, endDate);
   const bills = billCount > 0 ? `議案${billCount}件` : "議案";
   return fitDescription(
-    `笠間市議会 ${name}（${range}）に提出された${bills}の一覧。議案ごとのやさしい解説と、可決・否決などの議決結果、議決日を確認できます。`
+    `笠間市議会 ${name}（${range}）に提出された${bills}の一覧。議案ごとの解説と、可決・否決などの議決結果、議決日を確認できます。`
   );
 }
 
@@ -181,7 +181,7 @@ export function describeTagBills({
 }): string {
   const note = description?.trim().replace(/。$/, "");
   return fitDescription(
-    `笠間市議会に提出された議案のうち、「${label}」${note ? `（${note}）` : ""}に関するもの${billCount}件の一覧です。会期をまたいで、議案ごとのやさしい解説と、可決・否決などの議決結果、議決日を確認できます。`
+    `笠間市議会に提出された議案のうち、「${label}」${note ? `（${note}）` : ""}に関するもの${billCount}件の一覧です。会期をまたいで、議案ごとの解説と、可決・否決などの議決結果、議決日を確認できます。`
   );
 }
 

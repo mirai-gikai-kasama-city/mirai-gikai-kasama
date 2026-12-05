@@ -78,7 +78,7 @@ export function buildBillSourceRefs(
       {
         kind: "transcript",
         detail: BROADCAST_DETAIL,
-        scope: "解説（質疑・討論・採決のようす）",
+        scope: "解説（質疑・討論・採決の様子）",
       }
     );
   }

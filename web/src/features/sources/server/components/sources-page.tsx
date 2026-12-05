@@ -45,7 +45,7 @@ export function SourcesPage() {
 
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-bold text-mirai-text-secondary">
-                このサイトでの使いみち
+                このサイトでの使い道
               </h3>
               <ul className="flex flex-col divide-y divide-mirai-border-muted border-y border-mirai-border-muted">
                 {SOURCE_USAGES.map((usage) => (
@@ -89,7 +89,7 @@ export function SourcesPage() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <SectionHeading>資料どうしが食い違うとき</SectionHeading>
+            <SectionHeading>資料同士が食い違うとき</SectionHeading>
             <p className="text-sm leading-relaxed text-mirai-text">
               議会だよりと会議録の内容が食い違うときは、発言や採決をそのまま記録した会議録を優先します。
             </p>

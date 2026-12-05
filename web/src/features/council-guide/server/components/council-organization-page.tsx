@@ -12,7 +12,7 @@ export function CouncilOrganizationPage() {
   return (
     <CouncilGuideLayout
       pageKey="organization"
-      lead="市議会には、だれがいて、どんな役目をしているのか。議員・議長と副議長・議会事務局についてまとめました。"
+      lead="市議会には、誰がいて、どんな役目をしているのか。議員・議長と副議長・議会事務局についてまとめました。"
     >
       <section className="flex flex-col gap-4">
         <SectionHeading>議員</SectionHeading>
@@ -49,7 +49,7 @@ export function CouncilOrganizationPage() {
           </tbody>
         </table>
         <p className={GUIDE_SUB_TEXT}>
-          合併したあとの最初の8か月は、旧笠間市・友部町・岩間町の議員がそのまま議員を続けました（在任特例。かっこ内は定数ではなく、在任した人数です）。
+          合併した後の最初の8か月は、旧笠間市・友部町・岩間町の議員がそのまま議員を続けました（在任特例。かっこ内は定数ではなく、在任した人数です）。
           20人にする条例の改正は、令和7年12月12日の本会議で可決されました（賛成13人・反対8人）。
         </p>
         <TextLink href={routes.memberArchive() as Route} className="text-sm">

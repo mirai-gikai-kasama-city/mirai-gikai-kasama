@@ -35,7 +35,7 @@ const KIND_NOTES: Record<KasamaCommitteeKind, string> = {
     "分野ごとに議案や請願・陳情を審査します。委員の任期は2年です。",
   steering: "議会の進め方を決める委員会です。",
   forum:
-    "会議規則で置かれている、協議や調整のための場です。本会議から議案をまかされる（付託される）委員会ではありません。",
+    "会議規則で置かれている、協議や調整のための場です。本会議から議案を任される（付託される）委員会ではありません。",
 };
 
 const KIND_ORDER: readonly KasamaCommitteeKind[] = [

@@ -163,7 +163,7 @@ export async function BillDetailLayout({
             <div className="mt-8">
               <GlossarySection
                 entries={glossaryEntries}
-                title="この議案に出てくることば"
+                title="この議案に出てくる言葉"
               />
             </div>
           )}

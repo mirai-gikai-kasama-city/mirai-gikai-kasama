@@ -287,7 +287,7 @@ export function ChatWindow({
                 ref={textareaRef}
                 onChange={handleInputChange}
                 value={input}
-                placeholder="わからないことをAIに質問する"
+                placeholder="分からないことをAIに質問する"
                 rows={1}
                 // サーバーの上限を超える長さは入力させない（超えると送信が拒否され、
                 // 会話の履歴に残ったメッセージのせいで以降の送信も失敗してしまう）

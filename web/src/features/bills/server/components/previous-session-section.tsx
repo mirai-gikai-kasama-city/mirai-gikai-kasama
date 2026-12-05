@@ -44,7 +44,7 @@ export function PreviousSessionSection({
             href={routes.archive() as Route}
             className="group flex items-center gap-0.5 text-xs font-bold text-primary shrink-0"
           >
-            すべての会期を見る
+            全ての会期を見る
             <ChevronRight className="h-4 w-4 text-primary group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>

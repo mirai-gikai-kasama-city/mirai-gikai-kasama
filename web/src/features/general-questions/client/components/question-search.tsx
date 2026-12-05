@@ -121,7 +121,7 @@ export function QuestionSearch({
         </div>
         {!isFiltering && (
           <p className="text-xs text-mirai-text-secondary">
-            のべ{items.length}
+            延べ{items.length}
             人分の一般質問から、質問事項・議員名・会期名に含まれる言葉で検索できます。
           </p>
         )}

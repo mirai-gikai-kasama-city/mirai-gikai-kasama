@@ -16,7 +16,7 @@ export function LongPressSection() {
         <div className="flex flex-col gap-0">
           {/* 1行目 */}
           <p className="text-mirai-text text-base font-medium leading-[1.2] font-noto-sans !mt-0 !mb-0">
-            <span className="inline-block px-1">わからない言葉を</span>
+            <span className="inline-block px-1">分からない言葉を</span>
             <br className="pc:hidden" />
             <span className="inline-block bg-mirai-info-blue px-1">
               <span className="pc:hidden">

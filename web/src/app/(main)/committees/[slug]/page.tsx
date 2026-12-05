@@ -34,7 +34,7 @@ export async function generateMetadata({
 
   const path = routes.committeeDetail(committee.slug);
   const title = `${committee.name}（笠間市議会）の役割と委員`;
-  const description = `${committee.role}受け持つ分野、いまの委員長・副委員長と委員の名簿をまとめています。`;
+  const description = `${committee.role}受け持つ分野、今の委員長・副委員長と委員の名簿をまとめています。`;
 
   return {
     title,

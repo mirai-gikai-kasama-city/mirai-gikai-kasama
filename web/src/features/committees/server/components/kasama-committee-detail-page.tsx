@@ -50,7 +50,7 @@ function RosterSection({ committee }: { committee: KasamaCommittee }) {
   return (
     <section className="flex flex-col gap-4">
       <SectionHeading>
-        いまの委員
+        今の委員
         {members.length > 0 && (
           <span className="ml-2 text-sm font-medium text-mirai-text-muted">
             {members.length}人
@@ -191,9 +191,9 @@ function ReferralSection({ committee }: { committee: KasamaCommittee }) {
   );
   return (
     <section className="flex flex-col gap-4">
-      <SectionHeading>まかされた議案など</SectionHeading>
+      <SectionHeading>任された議案など</SectionHeading>
       <p className={SUB_TEXT}>
-        本会議でこの委員会に審査をまかされた（付託された）議案や請願・陳情です。会議録の「委員会付託」などをもとにしています。会期を押すと開きます。
+        本会議でこの委員会に審査を任された（付託された）議案や請願・陳情です。会議録の「委員会付託」などをもとにしています。会期を押すと開きます。
       </p>
       {COMMITTEE_REFERRALS.length === 0 ? (
         <p className={NOTE_BOX}>
@@ -201,7 +201,7 @@ function ReferralSection({ committee }: { committee: KasamaCommittee }) {
         </p>
       ) : sessions.length === 0 ? (
         <p className={NOTE_BOX}>
-          いま載せている範囲には、この委員会に付託された議案はありません。
+          今載せている範囲には、この委員会に付託された議案はありません。
         </p>
       ) : (
         // 会期が多く、全部開くと長くなりすぎるので、会期ごとに畳む（いちばん新しい会期だけ開く）

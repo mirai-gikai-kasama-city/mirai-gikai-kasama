@@ -45,7 +45,7 @@ export function describeQuestionCountNote(
     return `議長だった${count.chairSkipped}回の定例会は除いています（議長は一般質問をしない）`;
   }
   if (count.member.isChairNow) {
-    return "今の議長です（議長は一般質問をしない）。議長になった日の資料が無いため、在任中の定例会をすべて数えています";
+    return "今の議長です（議長は一般質問をしない）。議長になった日の資料が無いため、在任中の定例会を全て数えています";
   }
   return null;
 }

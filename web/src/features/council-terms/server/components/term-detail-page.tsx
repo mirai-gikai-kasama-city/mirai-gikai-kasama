@@ -88,7 +88,7 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
           <div className="flex flex-col gap-3">
             <SessionSummaryStats
               summary={summary}
-              heading="数字でみるこの任期"
+              heading="数字で見るこの任期"
             />
             <p className="text-xs leading-[1.8] text-mirai-text-muted">
               ※ 会期は{sessions.length}回（うち定例会{regularSessionCount}

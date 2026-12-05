@@ -37,7 +37,7 @@ export function GlossaryTerm({
           className="inline h-auto whitespace-normal rounded-none border-b border-dotted border-primary-accent p-0 align-baseline font-normal text-[length:inherit] leading-[inherit] text-inherit hover:bg-transparent hover:text-primary-accent"
         >
           {children}
-          <span className="sr-only">（ことばの説明）</span>
+          <span className="sr-only">（言葉の説明）</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

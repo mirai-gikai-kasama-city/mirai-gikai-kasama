@@ -33,7 +33,7 @@ export function TermListPage({ overviews }: TermListPageProps) {
               {SESSION_ARCHIVE_LABEL}
             </h1>
             <p className="text-sm font-medium text-mirai-text-muted">
-              市議会議員の任期（ふつうは4年）ごとに、その間に開かれた会期（定例会・臨時会）と議案の数、議員ごとの一般質問の回数をまとめています。任期を選ぶと、その任期のまとめと会期の一覧を開きます。
+              市議会議員の任期（普通は4年）ごとに、その間に開かれた会期（定例会・臨時会）と議案の数、議員ごとの一般質問の回数をまとめています。任期を選ぶと、その任期のまとめと会期の一覧を開きます。
             </p>
           </header>
 

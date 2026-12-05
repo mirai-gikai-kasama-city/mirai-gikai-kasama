@@ -241,7 +241,7 @@ export function SystemComparisonTable() {
       <thead>
         <tr className="text-xs text-mirai-text-secondary">
           <th scope="col" className="w-[28%] pb-2 text-left font-normal">
-            <span className="sr-only">くらべること</span>
+            <span className="sr-only">比べること</span>
           </th>
           {/* 地方（笠間市）を先、国を後に並べる（運営者の判断 2026-12-05） */}
           <th

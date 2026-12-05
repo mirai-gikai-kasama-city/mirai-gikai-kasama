@@ -27,7 +27,7 @@ interface SessionSummaryStatsProps {
  */
 export function SessionSummaryStats({
   summary,
-  heading = "数字でみるこの会期",
+  heading = "数字で見るこの会期",
 }: SessionSummaryStatsProps) {
   return (
     <section className="flex flex-col gap-3">

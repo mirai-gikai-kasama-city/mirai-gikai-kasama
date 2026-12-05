@@ -42,7 +42,7 @@ export function DesktopMenuLogo() {
             lineHeight: "2em",
           }}
         >
-          笠間市議会の議論をわかりやすく
+          笠間市議会の議論を分かりやすく
         </p>
       </div>
     </Link>

@@ -22,7 +22,7 @@ export function CouncilOperationPage() {
   return (
     <CouncilGuideLayout
       pageKey="operation"
-      lead="市議会はいつ開かれ、どんな会議で議案を話し合うのか。定例会と臨時会、本会議と委員会についてまとめました。"
+      lead="市議会はいつ開かれ、どんな種類の会議があるのか。定例会と臨時会、本会議と委員会についてまとめました。"
     >
       <section className="flex flex-col gap-4">
         <SectionHeading>定例会と臨時会</SectionHeading>

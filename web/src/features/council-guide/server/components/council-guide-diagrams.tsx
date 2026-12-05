@@ -217,7 +217,7 @@ export function NationalSystemDiagram() {
       <MiniArrow label="選挙" />
       <MiniBox icon={Landmark}>国会議員</MiniBox>
       <MiniArrow label="国会が指名" />
-      <MiniBox icon={UserRound}>総理大臣</MiniBox>
+      <MiniBox icon={UserRound}>内閣総理大臣</MiniBox>
     </figure>
   );
 }
@@ -232,13 +232,8 @@ export function SystemComparisonTable() {
     },
     {
       point: "トップの選ばれ方",
-      national: "国会が総理大臣を指名する",
+      national: "国会が内閣総理大臣を指名する",
       local: "市民が市長を直接選ぶ",
-    },
-    {
-      point: "議会とトップの関係",
-      national: "国会の多数派が内閣をつくり、一体で動く",
-      local: "それぞれ市民に選ばれ、独立してチェックし合う",
     },
   ];
   return (

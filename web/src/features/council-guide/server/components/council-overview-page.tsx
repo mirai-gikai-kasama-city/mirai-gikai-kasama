@@ -45,17 +45,17 @@ export function CouncilOverviewPage() {
           国民が選挙で選ぶのは国会議員だけで、内閣総理大臣はその国会議員が選びます（国会が指名というかたち）。
           これを<strong>議院内閣制</strong>といいます。
         </p>
-        <p className={GUIDE_TEXT}>
-          地方は<strong>二元代表制</strong>です。
-          市長も市議会議員も市民が直接選ぶので、
-          おたがいに独立した立場で、ほどよい緊張感をもってチェックし合うことが期待されています。
-        </p>
         <NationalSystemDiagram />
       </section>
 
       <section className="flex flex-col gap-4">
         <SectionHeading>まとめ</SectionHeading>
         <SystemComparisonTable />
+        <p className={GUIDE_TEXT}>
+          地方は<strong>二元代表制</strong>です。
+          市長も市議会議員も市民が直接選ぶので、
+          おたがいに独立した立場で、ほどよい緊張感をもってチェックし合うことが期待されています。
+        </p>
       </section>
     </CouncilGuideLayout>
   );

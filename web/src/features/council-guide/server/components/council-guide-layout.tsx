@@ -122,14 +122,16 @@ export function CouncilGuideLayout({
     <div>
       <div className="bg-mirai-surface-key md:rounded-lg">
         <Container className="flex flex-col gap-4 py-8">
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold text-primary-accent">
-              {COUNCIL_GUIDE_SERIES_LABEL}
-            </span>
-            <h1 className="text-2xl font-bold text-mirai-text">{page.title}</h1>
-            <p className={SUB_TEXT}>{lead}</p>
-          </div>
+          {/*
+            ページ名は目次の「いまのページ」と重なるので画面には出さない（運営者の判断 2026-12-05）。
+            読み上げと検索のために h1 は見えない形で残す。紹介文は目次の下に置く
+          */}
+          <span className="text-xs font-bold text-primary-accent">
+            {COUNCIL_GUIDE_SERIES_LABEL}
+          </span>
+          <h1 className="sr-only">{page.title}</h1>
           <SeriesTabs current={pageKey} />
+          <p className={SUB_TEXT}>{lead}</p>
         </Container>
       </div>
 

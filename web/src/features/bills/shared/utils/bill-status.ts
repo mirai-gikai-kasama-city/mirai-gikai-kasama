@@ -5,7 +5,9 @@ import { getBillResultLabel } from "./bill-result-label";
  * カード用の簡略化されたステータスラベルを取得。
  * 議決済みの議案は、議決の種類に合った語（認定・同意・承認・不認定など）を
  * bills.status_note から決める（bill-result-label.ts）。
- * 審議中の議案は status_note に委員会の結論などが入るので使わない
+ * 結果がまだ無い議案は status_note に委員会の結論などが入るので使わない。
+ * 笠間市の結果は議会だより・会議録から入れるので、会期が終わっていても
+ * それが出るまでは「結果未判定」（議会だよりの発行を待って判断。12/5 運営者の判断）
  */
 export function getCardStatusLabel(
   status: BillStatusEnum,
@@ -15,7 +17,7 @@ export function getCardStatusLabel(
     case "introduced":
     case "in_originating_house":
     case "in_receiving_house":
-      return "笠間市議会審議中";
+      return "結果未判定";
     case "enacted":
     case "rejected":
       return getBillResultLabel(status, statusNote);

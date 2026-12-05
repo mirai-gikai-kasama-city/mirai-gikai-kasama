@@ -8,6 +8,7 @@ import type {
 /**
  * 前の期（member-terms.ts）の議員を一覧・議員ページに出すときの表示の決まり。
  * 資料に無い項目（null・空）は空欄にせず「記録なし」と出す（運営者の判断 2026-12-05）。
+ * ただし役職は、無ければ行そのものを出さない（roleLines）。
  * データそのものは書き換えず、表示の側で扱う
  */
 
@@ -69,6 +70,14 @@ export function chairRoles(member: TermMember): string[] {
 export function formatRole(role: TermMember["roles"][number]): string {
   if (!role.from && !role.to) return role.role;
   return `${role.role}（${role.from ?? ""}〜${role.to ?? ""}）`;
+}
+
+/**
+ * 議員ページの「出ていた任期」の役職の行。役職が無い人は空で、そのときは行そのものを出さない
+ * （「記録なし」とは出さない。運営者の判断 2026-12-05。会派・議席などの「記録なし」はそのまま）
+ */
+export function roleLines(member: TermMember): string[] {
+  return member.roles.map(formatRole);
 }
 
 /** 期の初めの議席（途中で就任した人は指定された議席） */

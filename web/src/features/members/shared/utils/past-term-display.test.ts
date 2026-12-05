@@ -14,6 +14,7 @@ import {
   groupPastMembersByFaction,
   hasFactionView,
   NO_RECORD,
+  roleLines,
   seatText,
   sortBySeat,
 } from "./past-term-display";
@@ -88,5 +89,13 @@ describe("議席と役職", () => {
   it("議長・副議長だけをカードの役職にする", () => {
     expect(chairRoles(member("2006-12", "石﨑勝三"))).toEqual(["議長"]);
     expect(chairRoles(member("2006-12", "常井好美"))).toEqual([]);
+  });
+
+  it("役職の行は期間つきで出し、役職が無い人は空（行を出さない。「記録なし」にしない）", () => {
+    expect(roleLines(member("2006-12", "石﨑勝三"))[0]).toMatch(
+      /^議長（平成19年1月5日〜平成20年12月16日/
+    );
+    expect(roleLines(member("2006-03", "鈴木努"))).toEqual([]);
+    expect(roleLines(member("2006-03", "鈴木努"))).not.toContain(NO_RECORD);
   });
 });

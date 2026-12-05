@@ -18,8 +18,8 @@ import { memberListHref } from "../../shared/utils/member-list-href";
 import {
   affiliationNote,
   affiliationText,
-  formatRole,
   NO_RECORD,
+  roleLines,
   seatText,
 } from "../../shared/utils/past-term-display";
 import { listMemberTerms } from "../../shared/utils/term-rosters";
@@ -58,9 +58,11 @@ function CurrentTermRows({ memberKey }: { memberKey: string }) {
       <Row label="党派・会派">
         {affiliationOf(departed) ?? NO_FACTION_LABEL}
       </Row>
-      <Row label="役職">
-        <Lines lines={[...departed.roles]} />
-      </Row>
+      {departed.roles.length > 0 && (
+        <Row label="役職">
+          <Lines lines={[...departed.roles]} />
+        </Row>
+      )}
       <Row label="退任">
         {departed.leftOn}。{departed.how}
       </Row>
@@ -72,6 +74,7 @@ function CurrentTermRows({ memberKey }: { memberKey: string }) {
 /**
  * 議員ページの「出ていた任期」。何期も出ている議員は1つのページにまとめ、任期ごとに
  * 議席・会派・役職・委員会・期の途中の出入りを載せる。資料に無い項目は「記録なし」と出す
+ * （役職だけは、無ければ行そのものを出さない）
  */
 export function MemberTermHistory({ memberKey }: { memberKey: string }) {
   const entries = listMemberTerms(memberKey);
@@ -118,9 +121,12 @@ export function MemberTermHistory({ memberKey }: { memberKey: string }) {
                         </span>
                       )}
                     </Row>
-                    <Row label="役職">
-                      <Lines lines={member.roles.map(formatRole)} />
-                    </Row>
+                    {/* 役職が無い人は行ごと出さない（「記録なし」にしない） */}
+                    {member.roles.length > 0 && (
+                      <Row label="役職">
+                        <Lines lines={roleLines(member)} />
+                      </Row>
+                    )}
                     <Row label="委員会">
                       <Lines
                         lines={committeesOf(past, memberKey).map(

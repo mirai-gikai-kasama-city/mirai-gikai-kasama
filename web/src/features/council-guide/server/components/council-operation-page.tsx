@@ -15,6 +15,42 @@ import {
 const REGULAR_SESSION_MONTHS = ["3月", "6月", "9月", "12月"] as const;
 
 /**
+ * 定例会・臨時会のどちらの中にも、本会議と委員会がある、という図。
+ * 塗りの色は上の月の枠とそろえる（定例会は薄い緑、臨時会は薄いベージュ）
+ */
+function SessionMeetingsDiagram() {
+  const sessions = [
+    { name: "定例会", fill: "bg-mirai-surface-key" },
+    { name: "臨時会", fill: "bg-mirai-surface" },
+  ] as const;
+  return (
+    <figure className="grid grid-cols-2 gap-3">
+      <figcaption className="sr-only">
+        定例会にも臨時会にも、本会議と委員会があります
+      </figcaption>
+      {sessions.map((session) => (
+        <div
+          key={session.name}
+          className={`flex flex-col gap-2 rounded-xl px-3 py-3 ${session.fill}`}
+        >
+          <span className="text-center text-base font-bold text-mirai-text">
+            {session.name}
+          </span>
+          {["本会議", "委員会"].map((meeting) => (
+            <span
+              key={meeting}
+              className="rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold text-mirai-text"
+            >
+              {meeting}
+            </span>
+          ))}
+        </div>
+      ))}
+    </figure>
+  );
+}
+
+/**
  * 「市議会の運営」ページ（/council/operation）。
  * 見出しの順は運営者の判断（2026-12-05）: 定例会と臨時会 → 本会議 → 委員会（常任・特別・議会運営）→ 会議の流れ
  */
@@ -58,6 +94,7 @@ export function CouncilOperationPage() {
         <p className={SUB_TEXT}>
           会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
         </p>
+        <SessionMeetingsDiagram />
       </section>
 
       <section className="flex flex-col gap-4">

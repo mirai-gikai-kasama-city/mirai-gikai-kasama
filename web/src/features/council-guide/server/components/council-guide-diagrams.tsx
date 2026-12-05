@@ -1,6 +1,6 @@
 /** 「そもそもを知るページ」の図（二元代表制の図、国と地方のくらべ） */
 import type { LucideIcon } from "lucide-react";
-import { Landmark, UserRound, UsersRound } from "lucide-react";
+import { ArrowDown, Landmark, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
@@ -87,7 +87,11 @@ function RoleCard({
       <span className="text-lg font-bold leading-tight text-mirai-text">
         {name}
       </span>
-      <span className="text-xs text-mirai-text-secondary">{members}</span>
+      {/* 「市長がトップの組織が ↓ 執行機関」のように、説明の文から下の札へ矢印でつなぐ */}
+      <span className="flex flex-col items-center text-xs text-mirai-text-secondary">
+        {members}
+        <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
+      </span>
       <span
         className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${highlight ? "bg-mirai-surface-key text-mirai-text" : "bg-mirai-surface text-mirai-text"}`}
       >
@@ -130,13 +134,13 @@ export function TwoRepresentativesDiagram() {
         <RoleCard
           icon={UserRound}
           name="市長"
-          members="1人"
+          members="市長がトップの組織が"
           kind="執行機関"
         />
         <RoleCard
           icon={Landmark}
-          name="市議会"
-          members="議員の集まり"
+          name="市議会議員"
+          members="議員が集まった議会を"
           kind="議決機関"
           highlight
         />

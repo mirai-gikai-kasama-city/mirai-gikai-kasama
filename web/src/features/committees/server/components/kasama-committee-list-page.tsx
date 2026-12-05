@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -32,7 +33,7 @@ const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";
 /** 種類ごとの見出しの下の説明 */
 const KIND_NOTES: Record<KasamaCommitteeKind, string> = {
   standing:
-    "分野ごとに議案や請願・陳情をくわしく審査します。委員の任期は2年です。予算決算委員会は、議長をのぞく全議員で予算と決算を審査します。",
+    "分野ごとに議案や請願・陳情を審査します。委員の任期は2年です。予算決算委員会は、議長をのぞく全議員で予算と決算を審査します。",
   steering: "議会の進め方を決める委員会です。",
   forum:
     "会議規則で置かれている、協議や調整のための場です。本会議から議案をまかされる（付託される）委員会ではありません。",
@@ -118,17 +119,32 @@ export function KasamaCommitteeListPage() {
           {KIND_ORDER.map((kind) => {
             const committees = KASAMA_COMMITTEES.filter((c) => c.kind === kind);
             return (
-              <section key={kind} className="flex flex-col gap-4">
-                <SectionHeading>
-                  {KASAMA_COMMITTEE_KIND_LABELS[kind]}
-                </SectionHeading>
-                <p className={SUB_TEXT}>{KIND_NOTES[kind]}</p>
-                <ul className="flex flex-col gap-3">
-                  {committees.map((committee) => (
-                    <CommitteeCard key={committee.slug} committee={committee} />
-                  ))}
-                </ul>
-              </section>
+              <Fragment key={kind}>
+                <section className="flex flex-col gap-4">
+                  <SectionHeading>
+                    {KASAMA_COMMITTEE_KIND_LABELS[kind]}
+                  </SectionHeading>
+                  <p className={SUB_TEXT}>{KIND_NOTES[kind]}</p>
+                  <ul className="flex flex-col gap-3">
+                    {committees.map((committee) => (
+                      <CommitteeCard
+                        key={committee.slug}
+                        committee={committee}
+                      />
+                    ))}
+                  </ul>
+                </section>
+                {/* 特別委員会は常に置かれているものではないので、カードは無く説明だけ。
+                    常任委員会・議会運営委員会と並ぶ委員会の種類なので、その次に置く */}
+                {kind === "steering" && (
+                  <section className="flex flex-col gap-4">
+                    <SectionHeading>特別委員会</SectionHeading>
+                    <p className={SUB_TEXT}>
+                      特に大事な事がらなどを審査する必要があるときは、そのつど議会の議決で特別委員会が置かれ、審査が終わるとなくなります。
+                    </p>
+                  </section>
+                )}
+              </Fragment>
             );
           })}
 

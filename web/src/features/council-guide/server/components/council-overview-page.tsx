@@ -18,7 +18,7 @@ export function CouncilOverviewPage() {
           市のことは、市民みんなで話し合って決めるというのが理想だと思います。
           でも、全員が集まって話し合うことはできません。そこで、選挙で代表を選びます。
           その代表が、市長と市議会議員です。
-          市長と議員を、市民がそれぞれ別の選挙で選ぶこのしくみを
+          市長と議員を、市民がそれぞれ別の選挙で選ぶこの仕組みを
           <strong>二元代表制</strong>
           といいます（代表が2種類いる、という意味です）。
         </p>
@@ -32,9 +32,9 @@ export function CouncilOverviewPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionHeading>国のしくみ（議院内閣制）とのちがい</SectionHeading>
+        <SectionHeading>国の仕組み（議院内閣制）とのちがい</SectionHeading>
         <p className={GUIDE_TEXT}>
-          ところで、国の政治のしくみは地方とは違います。
+          ところで、国の政治の仕組みは地方とは違います。
           国民が選挙で選ぶのは国会議員だけで、内閣総理大臣はその国会議員が選びます（国会が指名というかたち）。
           これを<strong>議院内閣制</strong>といいます。
         </p>

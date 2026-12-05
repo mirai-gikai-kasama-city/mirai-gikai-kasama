@@ -91,7 +91,7 @@ export const COMMITTEE_TOPICS: CommitteeTopic[] = [
   },
   {
     id: "assembly",
-    label: "議会のしくみ",
+    label: "議会の仕組み",
     description:
       "会期や議席、委員会の構成、議員定数など、議会の運営そのものに関する議論です。",
   },

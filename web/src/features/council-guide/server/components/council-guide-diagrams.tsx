@@ -110,7 +110,7 @@ export function TwoRepresentativesDiagram() {
   return (
     <figure className="flex flex-col gap-1 rounded-xl bg-mirai-surface px-3 py-5 md:px-6">
       <span className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
-        地方のしくみ：二元代表制
+        地方の仕組み：二元代表制
       </span>
       {/* 市民から1本の線が下りて左右に分かれ、市長と市議会へ向かう。間を空けないよう gap の無い枠に入れる */}
       <div className="flex flex-col">

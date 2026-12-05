@@ -43,7 +43,10 @@ function SideArrow({
         {label}
       </span>
       <div className="flex items-center gap-2 text-[11px] text-mirai-text-secondary">
-        <span className="shrink-0">市長</span>
+        <span className="flex shrink-0 flex-col items-center leading-tight">
+          <span>市長</span>
+          <span>（執行機関）</span>
+        </span>
         <div className="relative flex flex-1 items-center">
           <div
             className={`h-1 flex-1 bg-mirai-text-secondary ${pointsRight ? "mr-2" : "ml-2"}`}
@@ -56,7 +59,10 @@ function SideArrow({
             <path d={head} fill="currentColor" />
           </svg>
         </div>
-        <span className="shrink-0">市議会</span>
+        <span className="flex shrink-0 flex-col items-center leading-tight">
+          <span>市議会</span>
+          <span>（議決機関）</span>
+        </span>
       </div>
     </div>
   );
@@ -140,7 +146,7 @@ export function TwoRepresentativesDiagram() {
         <RoleCard
           icon={Landmark}
           name="市議会議員"
-          members="議員が集まった議会が"
+          members="議員が集まった市議会が"
           kind="議決機関"
           highlight
         />

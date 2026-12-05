@@ -17,7 +17,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -354,18 +353,6 @@ export function HeaderClient({ sessions }: { sessions: HeaderSessionLink[] }) {
                 />
               ))}
             </nav>
-
-            {/* モバイル用検索アイコン（lg未満のみ表示） */}
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 lg:hidden"
-            >
-              <Link href={routes.search()} aria-label="議案を検索">
-                <Search className="h-5 w-5" />
-              </Link>
-            </Button>
 
             {showInterviewActions && <InterviewHeaderActions />}
             <HamburgerMenu />

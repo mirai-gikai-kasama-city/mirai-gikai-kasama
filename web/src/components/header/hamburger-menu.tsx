@@ -31,30 +31,59 @@ type NavLinkItem = {
   icon: LucideIcon;
 };
 
-const NAV_LINKS: NavLinkItem[] = [
-  { label: "ホーム", href: routes.home(), icon: Home },
-  { label: "議案を検索", href: routes.search(), icon: FileText },
+type NavGroup = {
+  /** 見出し（無ければ出さない） */
+  heading: string | null;
+  links: NavLinkItem[];
+};
+
+/**
+ * ヘッダーのメニューと同じ順（そもそもを知るページ → くわしく調べるページ）に並べる。
+ * ホームとかさま議会ノートとはは、見出し無しで最初と最後に置く（2026-12-06 運営者の依頼）
+ */
+const NAV_GROUPS: NavGroup[] = [
   {
-    label: "一般質問を検索",
-    href: routes.questions(),
-    icon: MessageSquareText,
-  },
-  { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
-  { label: "委員会一覧", href: routes.committees(), icon: Network },
-  {
-    label: SESSION_ARCHIVE_LABEL,
-    href: routes.sessionArchive(),
-    icon: Landmark,
+    heading: null,
+    links: [{ label: "ホーム", href: routes.home(), icon: Home }],
   },
   {
-    label: "過去の会期から議案を見る",
-    href: routes.archive(),
-    icon: History,
+    heading: "そもそもを知るページ",
+    links: COUNCIL_GUIDE_NAV_LINKS,
   },
-  // 「そもそもを知るページ」の4ページ
-  ...COUNCIL_GUIDE_NAV_LINKS,
-  // トップページのAboutセクション（id="about"）へのアンカーリンク
-  { label: "かさま議会ノートとは", href: `${routes.home()}#about`, icon: Info },
+  {
+    heading: "くわしく調べるページ",
+    links: [
+      { label: "議案を検索", href: routes.search(), icon: FileText },
+      {
+        label: "一般質問を検索",
+        href: routes.questions(),
+        icon: MessageSquareText,
+      },
+      { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
+      { label: "委員会一覧", href: routes.committees(), icon: Network },
+      {
+        label: SESSION_ARCHIVE_LABEL,
+        href: routes.sessionArchive(),
+        icon: Landmark,
+      },
+      {
+        label: "過去の会期から議案を見る",
+        href: routes.archive(),
+        icon: History,
+      },
+    ],
+  },
+  {
+    heading: null,
+    // トップページのAboutセクション（id="about"）へのアンカーリンク
+    links: [
+      {
+        label: "かさま議会ノートとは",
+        href: `${routes.home()}#about`,
+        icon: Info,
+      },
+    ],
+  },
 ];
 
 type InfoLinkItem = {
@@ -82,17 +111,29 @@ export function HamburgerMenu() {
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-2" align="end">
-        <nav className="flex flex-col" aria-label="メインナビゲーション">
-          {NAV_LINKS.map(({ label, href, icon: Icon }) => (
-            <PopoverClose key={href} asChild>
-              <Link
-                href={href as Route}
-                className="flex items-center gap-3 rounded-md px-2 py-2 text-sm font-medium text-mirai-text transition-colors hover:bg-muted/50"
-              >
-                <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
-                {label}
-              </Link>
-            </PopoverClose>
+        <nav className="flex flex-col gap-1" aria-label="メインナビゲーション">
+          {NAV_GROUPS.map((group) => (
+            <div
+              key={group.heading ?? group.links[0].href}
+              className="flex flex-col"
+            >
+              {group.heading && (
+                <span className="px-2 pt-2 pb-1 text-xs font-bold text-mirai-text-muted">
+                  {group.heading}
+                </span>
+              )}
+              {group.links.map(({ label, href, icon: Icon }) => (
+                <PopoverClose key={href} asChild>
+                  <Link
+                    href={href as Route}
+                    className="flex items-center gap-3 rounded-md px-2 py-2 text-sm font-medium text-mirai-text transition-colors hover:bg-muted/50"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
+                    {label}
+                  </Link>
+                </PopoverClose>
+              ))}
+            </div>
           ))}
         </nav>
 

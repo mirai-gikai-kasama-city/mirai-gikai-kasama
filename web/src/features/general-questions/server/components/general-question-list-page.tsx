@@ -53,7 +53,7 @@ export function GeneralQuestionListPage({
       <div className="bg-mirai-surface-key md:rounded-lg">
         <Container className="py-8">
           <h1 className="text-2xl font-bold text-mirai-text">
-            一般質問（議員が市に問うこと）
+            一般質問を検索
           </h1>
           <div className="mt-2">
             <QuestionIntro withSearchGuide />

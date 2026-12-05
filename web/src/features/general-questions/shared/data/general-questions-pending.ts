@@ -7,9 +7,10 @@
  * そのときはここから消す。
  *
  * 令和8年第4回定例会（11月の定例会）:
- * - 出典は通告一覧（発言順・9人）の PDF。ほかに1〜5番目・6〜9番目の5人分・4人分の PDF があり、
- *   一般質問の1日目・2日目の分と見られるが、PDF に日付が無いので questionDate は null にした
- *   （会期日程では一般質問は11月13日・16日・17日）
+ * - 出典は通告一覧（発言順・9人）の PDF。ほかに1〜5番目・6〜9番目の5人分・4人分の PDF がある。
+ *   市の会期日程のページ（page000017.html、11月9日更新「会期日程の変更あり」）では、
+ *   その2つが「一般質問通告一覧（11月13日）」「（11月16日）」と書かれているので、
+ *   1日目＝11月13日、2日目＝11月16日とした（12/5。当初の日程案は13日・16日・17日）
  * - 質問事項（items）は通告一覧の「大項目」。
  * - 「小項目」も下の outline に書き起こしてあるが、サイトには出さない（outline: null）。
  *   会議録検索システムの通告は大項目だけで、過去の会期の通告一覧PDFは市のサイトから消えていて
@@ -25,6 +26,9 @@ const R8_4_LIST_PDF =
 
 type Outline = { title: string; points: (string | [string, string[]])[] };
 
+/** 一般質問の日（市の会期日程のページの通告一覧の名前による） */
+const R8_4_QUESTION_DATES = { 1: "2026-11-13", 2: "2026-11-16" } as const;
+
 function r84(input: {
   order: number;
   dayIndex: 1 | 2;
@@ -35,7 +39,7 @@ function r84(input: {
     id: `kasama-r8-4-teirei-${input.order}`,
     sessionKey: "kasama-r8-4-teirei",
     sessionName: "令和8年第4回定例会",
-    questionDate: null,
+    questionDate: R8_4_QUESTION_DATES[input.dayIndex],
     dayIndex: input.dayIndex,
     order: input.order,
     memberName: input.memberName,

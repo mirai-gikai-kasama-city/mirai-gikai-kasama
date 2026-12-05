@@ -119,15 +119,10 @@ export function GeneralQuestionListPage({
 }
 
 function SessionRow({ group }: { group: QuestionSessionGroup }) {
-  const members = group.records.map((record) => record.familyName);
-  const memberLabel =
-    members.length > 5
-      ? `${members.slice(0, 5).join("・")} ほか${members.length - 5}人`
-      : members.join("・");
   return (
     <Link
       href={routes.questionSession(group.sessionKey) as Route}
-      className="flex flex-col gap-1 rounded-lg border border-mirai-border bg-white px-4 py-3 transition-colors hover:bg-muted/50"
+      className="flex flex-col rounded-lg border border-mirai-border bg-white px-4 py-3 transition-colors hover:bg-muted/50"
     >
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-[15px] font-bold text-mirai-text">
@@ -138,7 +133,6 @@ function SessionRow({ group }: { group: QuestionSessionGroup }) {
           {formatQuestionPeriod(group)}・{group.records.length}人
         </span>
       </span>
-      <span className="text-xs text-mirai-text-secondary">{memberLabel}</span>
     </Link>
   );
 }

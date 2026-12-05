@@ -25,7 +25,7 @@ import {
 } from "../../shared/utils/kasama-committee-view";
 import { KasamaCommitteeSources } from "./kasama-committee-sources";
 
-const PAGE_TITLE = "笠間市議会の委員会";
+const PAGE_TITLE = "委員会一覧";
 
 const TEXT = "text-sm leading-relaxed text-mirai-text";
 const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";

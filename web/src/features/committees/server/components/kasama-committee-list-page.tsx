@@ -116,8 +116,11 @@ export function KasamaCommitteeListPage() {
               <strong>特別委員会</strong>
               が置かれ、審査が終わるとなくなります。
             </p>
-            <TextLink href={routes.council() as Route} className="text-sm">
-              笠間市議会のしくみを見る
+            <TextLink
+              href={routes.councilOperation() as Route}
+              className="text-sm"
+            >
+              市議会の運営（本会議と委員会）を見る
             </TextLink>
           </section>
 

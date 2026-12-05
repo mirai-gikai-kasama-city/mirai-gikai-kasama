@@ -1,0 +1,262 @@
+/** 「そもそもを知るシリーズ」の図（二元代表制の図、国と地方のくらべ） */
+import type { LucideIcon } from "lucide-react";
+import { Landmark, UserRound, UsersRound } from "lucide-react";
+import type { ReactNode } from "react";
+
+/** 下向きの太い矢印（選挙で選ぶ）。線と三角は SVG で描く */
+function DownArrow({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1 py-1">
+      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary-accent">
+        {label}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 40"
+        className="h-10 w-6 text-primary-accent"
+      >
+        <path d="M12 0v28" stroke="currentColor" strokeWidth="4" />
+        <path d="M2 24l10 14 10-14z" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
+/** 市議会と市長のあいだの横向きの矢印。左端が市議会、右端が市長 */
+function SideArrow({
+  label,
+  toward,
+}: {
+  label: string;
+  toward: "council" | "mayor";
+}) {
+  const head = toward === "mayor" ? "M28 0l12 8-12 8z" : "M12 0L0 8l12 8z";
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-center text-xs font-bold text-mirai-text">
+        {label}
+      </span>
+      <div className="flex items-center gap-2 text-[11px] text-mirai-text-secondary">
+        <span className="shrink-0">市議会</span>
+        <div className="relative flex flex-1 items-center">
+          <div
+            className={`h-1 flex-1 bg-mirai-text-secondary ${toward === "mayor" ? "mr-2" : "ml-2"}`}
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 40 16"
+            className={`absolute h-4 w-10 text-mirai-text-secondary ${toward === "mayor" ? "right-0" : "left-0"}`}
+          >
+            <path d={head} fill="currentColor" />
+          </svg>
+        </div>
+        <span className="shrink-0">市長</span>
+      </div>
+    </div>
+  );
+}
+
+/** 図の中の、市議会・市長の箱 */
+function RoleCard({
+  icon: Icon,
+  name,
+  members,
+  kind,
+  duty,
+  highlight,
+}: {
+  icon: LucideIcon;
+  name: string;
+  members: string;
+  kind: string;
+  duty: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col items-center gap-1.5 rounded-xl border-2 bg-white px-2 py-4 text-center ${highlight ? "border-primary-accent" : "border-mirai-border"}`}
+    >
+      <Icon
+        aria-hidden="true"
+        className={`h-8 w-8 ${highlight ? "text-primary-accent" : "text-mirai-text-secondary"}`}
+      />
+      <span className="text-lg font-bold leading-tight text-mirai-text">
+        {name}
+      </span>
+      <span className="text-xs text-mirai-text-secondary">{members}</span>
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${highlight ? "bg-mirai-surface-key text-mirai-text" : "bg-mirai-surface text-mirai-text"}`}
+      >
+        {kind}
+      </span>
+      <span className="text-sm font-bold text-mirai-text">{duty}</span>
+    </div>
+  );
+}
+
+/**
+ * 市民が議員と市長をそれぞれ選挙で選び（二元代表制）、議会が決めて市長が実行する、という関係の図。
+ * スマホ幅（約340px）でも2列のまま読めるよう、文字は短くしている
+ */
+export function TwoRepresentativesDiagram() {
+  return (
+    <figure className="flex flex-col gap-1 rounded-xl bg-mirai-surface px-3 py-5 md:px-6">
+      <span className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+        地方のしくみ：二元代表制
+      </span>
+      <div className="mx-auto flex items-center gap-2 rounded-full border-2 border-mirai-border bg-white px-6 py-2">
+        <UsersRound aria-hidden="true" className="h-6 w-6 text-mirai-text" />
+        <span className="text-lg font-bold text-mirai-text">市民</span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <DownArrow label="選挙で選ぶ" />
+        <DownArrow label="選挙で選ぶ" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <RoleCard
+          icon={Landmark}
+          name="市議会"
+          members="議員22人"
+          kind="議決機関"
+          duty="決める"
+          highlight
+        />
+        <RoleCard
+          icon={UserRound}
+          name="市長"
+          members="1人"
+          kind="執行機関"
+          duty="実行する"
+        />
+      </div>
+
+      <div className="mt-3 flex flex-col gap-3 rounded-xl bg-white px-3 py-3">
+        <SideArrow label="議案（予算・条例など）を出す" toward="council" />
+        <SideArrow label="議決する・一般質問でただす" toward="mayor" />
+      </div>
+
+      <figcaption className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
+        市長と議員は、どちらも市民が選挙で選ぶ代表です。
+        <br />
+        教育委員会なども、市長と同じく「実行する側」（執行機関）です。
+      </figcaption>
+    </figure>
+  );
+}
+
+/** 小さな図の中の箱 */
+function MiniBox({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold leading-tight text-mirai-text">
+      {children}
+    </div>
+  );
+}
+
+/** 小さな図の中の下向き矢印と、その横の言葉 */
+function MiniArrow({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center gap-1 py-1 text-xs font-bold text-primary-accent">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 24"
+        className="h-5 w-3.5 text-primary-accent"
+      >
+        <path d="M8 0v15" stroke="currentColor" strokeWidth="3" />
+        <path d="M1 13l7 10 7-10z" fill="currentColor" />
+      </svg>
+      {label}
+    </div>
+  );
+}
+
+/** 国（議院内閣制）と地方（二元代表制）の、選ばれ方の図と、ちがいの表 */
+export function SystemComparison() {
+  const rows = [
+    {
+      point: "選挙で選ぶ人",
+      national: "国会議員だけ",
+      local: "議員と市長の両方",
+    },
+    {
+      point: "トップの選ばれ方",
+      national: "国会が総理大臣を指名する",
+      local: "市民が市長を直接選ぶ",
+    },
+    {
+      point: "議会とトップの関係",
+      national: "国会の多数派が内閣をつくり、一体で動く",
+      local: "それぞれ市民に選ばれ、独立してチェックし合う",
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3">
+        <figure className="flex flex-col rounded-xl bg-mirai-surface px-3 py-4">
+          <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+            国：議院内閣制
+          </figcaption>
+          <MiniBox>国民</MiniBox>
+          <MiniArrow label="選挙" />
+          <MiniBox>国会議員</MiniBox>
+          <MiniArrow label="国会が指名" />
+          <MiniBox>総理大臣</MiniBox>
+        </figure>
+        <figure className="flex flex-col rounded-xl border-2 border-primary-accent bg-mirai-surface px-3 py-4">
+          <figcaption className="pb-3 text-center text-sm font-bold text-primary-accent">
+            地方：二元代表制
+          </figcaption>
+          <MiniBox>市民</MiniBox>
+          <div className="grid grid-cols-2 gap-1.5">
+            <MiniArrow label="選挙" />
+            <MiniArrow label="選挙" />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <MiniBox>議員</MiniBox>
+            <MiniBox>市長</MiniBox>
+          </div>
+          <p className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
+            どちらも直接選ぶ
+          </p>
+        </figure>
+      </div>
+
+      <table className="w-full table-fixed border-collapse text-sm leading-relaxed">
+        <thead>
+          <tr className="text-xs text-mirai-text-secondary">
+            <th scope="col" className="w-[28%] pb-2 text-left font-normal">
+              <span className="sr-only">くらべること</span>
+            </th>
+            <th scope="col" className="pb-2 text-left font-bold">
+              国
+            </th>
+            <th
+              scope="col"
+              className="pb-2 text-left font-bold text-primary-accent"
+            >
+              地方（笠間市）
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.point} className="border-t border-mirai-border-muted">
+              <th
+                scope="row"
+                className="py-2.5 pr-2 text-left align-top text-xs font-bold text-mirai-text-secondary"
+              >
+                {row.point}
+              </th>
+              <td className="py-2.5 pr-2 align-top text-mirai-text">
+                {row.national}
+              </td>
+              <td className="py-2.5 align-top text-mirai-text">{row.local}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { councilGuideNavItems } from "@/features/council-guide/shared/utils/council-guide-nav";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
 
 type FooterLink = {
@@ -34,10 +35,11 @@ export const primaryLinks: FooterLink[] = [
     label: "過去の会期",
     href: routes.archive(),
   },
-  {
-    label: "笠間市議会とは",
-    href: routes.council(),
-  },
+  // 「そもそもを知るシリーズ」の4ページ
+  ...councilGuideNavItems().map((item) => ({
+    label: item.title,
+    href: item.href,
+  })),
   {
     label: "情報のもと（出典）",
     href: routes.sources(),

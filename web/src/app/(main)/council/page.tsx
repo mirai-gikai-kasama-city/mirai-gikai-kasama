@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CouncilGuidePage } from "@/features/council-guide/server/components/council-guide-page";
+import { CouncilOverviewPage } from "@/features/council-guide/server/components/council-overview-page";
 import { routes } from "@/lib/routes";
 import { PAGE_COPY } from "@/lib/seo/page-copy";
 import { buildPageShareMetadata } from "@/lib/seo/share-metadata";
@@ -19,5 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function CouncilRoute() {
-  return <CouncilGuidePage />;
+  return <CouncilOverviewPage />;
 }

@@ -339,12 +339,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
-    // 「笠間市議会とは」（議会のしくみの説明）。固定の説明なので月次の扱い
-    {
-      url: `${baseUrl}${routes.council()}`,
+    // 「そもそもを知るシリーズ」の4ページ（議会のしくみの説明）。固定の説明なので月次の扱い
+    ...[
+      routes.council(),
+      routes.councilOrganization(),
+      routes.councilOperation(),
+      routes.councilPowers(),
+    ].map((path) => ({
+      url: `${baseUrl}${path}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
-    },
+    })),
     // 出典の説明ページ。中の件数は委員会記録に連動するが、説明が主なので月次の扱い
     {
       url: `${baseUrl}${routes.sources()}`,

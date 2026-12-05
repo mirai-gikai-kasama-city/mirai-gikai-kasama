@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BookOpen,
   FileText,
   History,
   Home,
@@ -24,6 +23,7 @@ import {
 } from "@/components/ui/popover";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
 import { RubyToggle } from "@/lib/rubyful";
+import { COUNCIL_GUIDE_NAV_LINKS } from "./council-guide-nav-links";
 
 type NavLinkItem = {
   label: string;
@@ -51,7 +51,8 @@ const NAV_LINKS: NavLinkItem[] = [
     href: routes.archive(),
     icon: History,
   },
-  { label: "笠間市議会とは", href: routes.council(), icon: BookOpen },
+  // 「そもそもを知るシリーズ」の4ページ
+  ...COUNCIL_GUIDE_NAV_LINKS,
   // トップページのAboutセクション（id="about"）へのアンカーリンク
   { label: "かさま議会ノートとは", href: `${routes.home()}#about`, icon: Info },
 ];

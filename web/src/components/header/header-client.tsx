@@ -30,6 +30,7 @@ import { isInterviewPage } from "@/lib/page-layout-utils";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/seo/share-metadata";
 import { cn } from "@/lib/utils";
+import { COUNCIL_GUIDE_NAV_LINKS } from "./council-guide-nav-links";
 import { HamburgerMenu } from "./hamburger-menu";
 import { useHideOnScroll } from "./use-hide-on-scroll";
 
@@ -73,9 +74,7 @@ const NAV_CATEGORIES: NavCategory[] = [
   {
     label: "そもそもを知るシリーズ",
     icon: BookOpen,
-    items: [
-      { label: "笠間市議会とは", href: routes.council(), icon: BookOpen },
-    ],
+    items: COUNCIL_GUIDE_NAV_LINKS,
   },
   {
     label: "くわしく調べるシリーズ",

@@ -11,9 +11,9 @@ import {
   ROSTER_AS_OF,
   ROSTER_LATER_UPDATES,
 } from "@/features/members/shared/data/member-profiles";
-import { PAST_TERMS } from "@/features/members/shared/data/member-terms";
 import { NO_FACTION_LABEL } from "@/features/members/shared/utils/group-members";
 import { routes } from "@/lib/routes";
+import { formatJapaneseEraDate } from "@/lib/utils/japanese-era";
 import { COMMITTEE_REFERRALS } from "../../shared/data/kasama-committee-referrals";
 import {
   COMMITTEE_NAME_HISTORY,
@@ -25,7 +25,17 @@ import {
   groupReferralsForCommittee,
   listCommitteeMembers,
 } from "../../shared/utils/kasama-committee-view";
-import { listPastCommitteeRosters } from "../../shared/utils/past-committee-rosters";
+import {
+  type CommitteeRosterView,
+  listBudgetSpecialCommittees,
+  listPastCommitteeRosters,
+} from "../../shared/utils/past-committee-rosters";
+import {
+  RosterDetails,
+  RosterNote,
+  RosterRowList,
+  RosterSourceLine,
+} from "./committee-roster-blocks";
 import { KasamaCommitteeSources } from "./kasama-committee-sources";
 
 const TEXT = "text-sm leading-relaxed text-mirai-text";
@@ -100,30 +110,50 @@ function RosterSection({ committee }: { committee: KasamaCommittee }) {
   );
 }
 
-/** 前の期の委員の名簿（期ごと・選任や改選の時点ごと）。名簿が1つも無ければ出さない */
+/** 1つの時点の名簿（見出し・いきさつ・名前・補足・出典） */
+function RosterSnapshotBlock({
+  view,
+  heading,
+}: {
+  view: CommitteeRosterView;
+  heading: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-sm font-bold text-mirai-text">{heading}</h3>
+        <p className="text-xs leading-[1.7] text-mirai-text-secondary">
+          {view.occasion}
+        </p>
+      </div>
+      <RosterRowList rows={view.rows} />
+      {view.note && <RosterNote>{view.note}</RosterNote>}
+      <RosterSourceLine source={view.source} />
+    </div>
+  );
+}
+
+/**
+ * これまでの委員の名簿（任期ごと・選任や改選の時点ごと）。歴代名簿のデータから引く。
+ * 今の委員と同じ顔ぶれの最新の名簿は出さない。名簿が1つも無ければ節ごと出さない
+ */
 function PastRosterSection({ committee }: { committee: KasamaCommittee }) {
-  const terms = listPastCommitteeRosters(PAST_TERMS, committee.slug);
+  const terms = listPastCommitteeRosters(committee.slug);
   if (terms.length === 0) return null;
   return (
     <section className="flex flex-col gap-4">
-      <SectionHeading>前の期の委員</SectionHeading>
+      <SectionHeading>これまでの委員</SectionHeading>
       <p className={SUB_TEXT}>
-        前の任期の委員会の名簿を、選任・改選などの時点ごとに、資料の並びのまま載せています。期を押すと開きます。
+        これまでの委員会の名簿を、選任・改選などの時点ごとに、資料の並びのまま載せています。任期を押すと開きます。
       </p>
-      {/* 期が多く、全部開くと長くなりすぎるので、期ごとに畳む（いちばん新しい期だけ開く） */}
+      {/* 任期が多く、全部開くと長くなりすぎるので、任期ごとに畳む（いちばん新しい任期だけ開く） */}
       <div className="flex flex-col gap-2">
         {terms.map((term, index) => (
-          <details
+          <RosterDetails
             key={term.termId}
             open={index === 0}
-            className="group rounded-md border border-mirai-border bg-white"
-          >
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <ChevronRight
-                aria-hidden
-                className="h-4 w-4 shrink-0 text-mirai-text-muted transition-transform group-open:rotate-90"
-              />
-              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            summary={
+              <>
                 <span className="text-sm font-bold text-mirai-text">
                   {term.termLabel}
                 </span>
@@ -132,51 +162,59 @@ function PastRosterSection({ committee }: { committee: KasamaCommittee }) {
                     当時の名前：{term.formerNames.join("・")}
                   </span>
                 )}
-              </span>
-            </summary>
-            <div className="flex flex-col gap-4 border-t border-mirai-border px-4 py-4">
-              {term.snapshots.map((snapshot) => (
-                <div
-                  key={`${snapshot.date}-${snapshot.label}`}
-                  className="flex flex-col gap-2"
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <h3 className="text-sm font-bold text-mirai-text">
-                      {snapshot.label}
-                    </h3>
-                    {snapshot.note && (
-                      <p className="text-xs leading-[1.7] text-mirai-text-muted">
-                        ※{snapshot.note}
-                      </p>
-                    )}
-                  </div>
-                  <ul className="grid grid-cols-1 overflow-hidden rounded-md border border-mirai-border bg-white sm:grid-cols-2">
-                    {snapshot.rows.map(({ key, fullName, position }) => (
-                      <li key={key} className="border-b border-mirai-border">
-                        <Link
-                          href={routes.memberDetail(key) as Route}
-                          className="flex items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/50"
-                        >
-                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-bold text-mirai-text">
-                            {fullName}
-                            {position && (
-                              <span className="rounded bg-mirai-surface-key px-1.5 py-0.5 text-xs font-medium">
-                                {position}
-                              </span>
-                            )}
-                          </span>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-mirai-text-muted" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <p className="border-t border-mirai-border-muted px-4 py-2 text-xs text-mirai-text-note">
-              出典：{term.sources.join("、")}
-            </p>
-          </details>
+              </>
+            }
+          >
+            {term.snapshots.map((view) => (
+              <RosterSnapshotBlock
+                key={`${view.selectedOn}-${view.committee}`}
+                view={view}
+                heading={view.heading}
+              />
+            ))}
+          </RosterDetails>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** 予算決算委員会ができる前に、当初予算と決算を審査した特別委員会（予算決算委員会のページだけ） */
+function BudgetSpecialSection() {
+  const committees = listBudgetSpecialCommittees();
+  if (committees.length === 0) return null;
+  return (
+    <section
+      id="budget-special-committees"
+      className="flex scroll-mt-20 flex-col gap-4"
+    >
+      <SectionHeading>
+        予算決算委員会ができる前の審査（予算特別委員会・決算特別委員会）
+      </SectionHeading>
+      <p className={SUB_TEXT}>
+        予算決算委員会が置かれる前に、当初予算と決算を審査するため、その都度置かれた特別委員会の委員です。新しい順に並べています。押すと開きます。
+      </p>
+      <div className="flex flex-col gap-2">
+        {committees.map((view, index) => (
+          <RosterDetails
+            key={`${view.selectedOn}-${view.committee}`}
+            open={index === 0}
+            summary={
+              <>
+                <span className="text-sm font-bold text-mirai-text">
+                  {view.subject}
+                </span>
+                <span className="text-xs text-mirai-text-secondary">
+                  {view.committee}
+                </span>
+              </>
+            }
+          >
+            <RosterSnapshotBlock
+              view={view}
+              heading={`${formatJapaneseEraDate(view.selectedOn) ?? view.selectedOn}の選任（${view.sessionLabel}）`}
+            />
+          </RosterDetails>
         ))}
       </div>
     </section>
@@ -326,6 +364,8 @@ export function KasamaCommitteeDetailPage({
           <RosterSection committee={committee} />
 
           <PastRosterSection committee={committee} />
+
+          {committee.slug === "yosan-kessan" && <BudgetSpecialSection />}
 
           {committee.receivesReferrals && (
             <ReferralSection committee={committee} />

@@ -8,7 +8,7 @@
  * - 市の「市議会の運営」のページ（委員会の仕組み・任期）
  * - 会議録（委員会の名前の移り変わり）
  * 今の委員の名簿は member-profiles.ts の MEMBER_PROFILES（公式名簿）から作るので、ここには持たない。
- * 前の期の委員の名簿は member-terms.ts から utils/past-committee-rosters.ts で引く（ここでは import しない）。
+ * これまでの委員の名簿は packages/shared の歴代名簿（kasama-committee-rosters.ts）から utils/past-committee-rosters.ts で引く（ここでは import しない）。
  */
 
 /** 出典 */

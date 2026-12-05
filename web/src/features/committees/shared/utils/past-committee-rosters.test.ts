@@ -1,189 +1,196 @@
+import type {
+  CommitteeRoster,
+  RosterSnapshot,
+} from "@mirai-gikai/shared/council/kasama-committee-rosters";
 import { describe, expect, it } from "vitest";
 import {
-  type CommitteeSelection,
-  type CouncilTerm,
-  PAST_TERMS,
-  type TermMember,
-} from "@/features/members/shared/data/member-terms";
-import { listPastCommitteeRosters } from "./past-committee-rosters";
+  listBudgetSpecialCommittees,
+  listPastCommitteeRosters,
+  listSpecialCommittees,
+  type RosterTermPeriod,
+  rosterHeading,
+  withJapaneseEraDates,
+} from "./past-committee-rosters";
 
-function termMember(key: string, fullName: string): TermMember {
+const PERIODS: RosterTermPeriod[] = [
+  { id: "new", label: "新しい任期", startsOn: "2014-12-24" },
+  { id: "old", label: "古い任期", startsOn: "2010-12-24" },
+];
+
+function roster(
+  committee: string,
+  kind: CommitteeRoster["kind"],
+  extra: Partial<CommitteeRoster> = {}
+): CommitteeRoster {
   return {
-    key,
-    fullName,
-    reading: null,
-    readingSource: null,
-    initialSeat: 1,
-    seatChanges: [],
-    affiliations: [],
-    roles: [],
-    joined: null,
-    left: null,
+    committee,
+    kind,
+    chair: "甲一",
+    viceChair: "乙二",
+    members: ["丙三"],
+    ...extra,
   };
 }
 
-function term(
-  id: string,
-  startsOn: string,
-  committeeSelections: CommitteeSelection[]
-): CouncilTerm {
+function snapshot(
+  selectedOn: string,
+  occasion: string,
+  committees: CommitteeRoster[]
+): RosterSnapshot {
   return {
-    id,
-    label: `${id}の期`,
-    startsOn,
-    endsOn: "2099-12-31",
-    periodNote: "",
-    electionOn: null,
-    electionNote: "",
-    seats: null,
-    seatsNote: "",
-    firstSittingOn: startsOn,
-    sources: [],
-    members: [termMember("甲一", "甲 一"), termMember("乙二", "乙 二")],
-    committeeSelections,
+    selectedOn,
+    sessionKey: "h26-1-rinji",
+    occasion,
+    source: { kind: "会議録", note: `${selectedOn} の本会議` },
+    committees,
   };
 }
 
-const OLD = term("old", "2010-12-01", [
-  {
-    date: "2011-01-05",
-    label: "古い期の選任",
-    kind: "選任",
-    committees: [
-      { name: "総務委員会", chair: "甲一", viceChair: null, members: [] },
-      {
-        name: "議会運営委員会",
-        chair: "乙二",
-        viceChair: null,
-        members: ["甲一"],
-      },
-    ],
-    sources: ["出典A"],
-  },
-]);
-
-const NEW = term("new", "2014-12-01", [
-  {
-    date: "2014-12-25",
-    label: "新しい期の選任",
-    kind: "選任",
-    committees: [
-      {
-        name: "総務産業委員会",
-        chair: "甲一",
-        viceChair: "乙二",
-        members: ["丙三"],
-      },
-    ],
-    sources: ["出典B", "出典C"],
-    note: "名簿は第36号。",
-  },
-  {
-    date: "2016-12-15",
-    label: "新しい期の改選",
-    kind: "改選",
-    committees: [
-      {
-        name: "総務産業委員会",
-        chair: "乙二",
-        viceChair: null,
-        members: ["甲一"],
-      },
-    ],
-    sources: ["出典C", "出典D"],
-  },
-]);
+const DATA: RosterSnapshot[] = [
+  snapshot("2011-01-05", "一般選挙の後、最初の議会", [
+    roster("総務委員会", "常任委員会"),
+    roster("議会運営委員会", "議会運営委員会"),
+  ]),
+  snapshot("2014-12-25", "一般選挙の後、最初の議会", [
+    roster("総務産業委員会", "常任委員会", { note: "名前が変わった" }),
+    roster("議会運営委員会", "議会運営委員会"),
+  ]),
+  snapshot("2016-12-15", "議長・副議長の交代", [
+    roster("総務産業委員会", "常任委員会", { viceChair: null }),
+  ]),
+  snapshot("2015-03-05", "平成27年度の当初予算の審査のため（第1回定例会）", [
+    roster("予算特別委員会", "特別委員会", { viceChair: null }),
+  ]),
+  snapshot("2013-03-18", "調べるため", [
+    roster("議会改革活性化特別委員会", "特別委員会", { chair: null }),
+  ]),
+  // いちばん新しい名簿（今の委員と同じ顔ぶれ）
+  snapshot("2026-10-01", "今の顔ぶれ", [
+    roster("総務企画委員会", "常任委員会"),
+    roster("議会運営委員会", "議会運営委員会"),
+  ]),
+];
 
 describe("listPastCommitteeRosters", () => {
   it("確かめられた昔の名前（総務産業委員会）の名簿を今の総務企画委員会につなぐ", () => {
-    const result = listPastCommitteeRosters([OLD, NEW], "somu-kikaku");
+    const result = listPastCommitteeRosters("somu-kikaku", DATA, PERIODS);
     expect(result.map((t) => t.termId)).toEqual(["new"]);
     expect(result[0].formerNames).toEqual(["総務産業委員会"]);
     expect(result[0].snapshots[1]).toMatchObject({
-      label: "新しい期の選任",
+      heading: "平成26年12月25日の選任",
       formerName: "総務産業委員会",
-      note: "名簿は第36号。",
-      rows: [
-        { key: "甲一", fullName: "甲 一", position: "委員長" },
-        { key: "乙二", fullName: "乙 二", position: "副委員長" },
-        // 期の議員に無いキーはキーのまま
-        { key: "丙三", fullName: "丙三", position: null },
-      ],
+      note: "名前が変わった",
+      source: { label: "会議録", note: "平成26年12月25日の本会議" },
     });
+    expect(
+      result[0].snapshots[1].rows.map((r) => [r.name, r.position])
+    ).toEqual([
+      ["甲一", "委員長"],
+      ["乙二", "副委員長"],
+      ["丙三", null],
+    ]);
+  });
+
+  it("副委員長が null なら印の行を作らない", () => {
+    const [term] = listPastCommitteeRosters("somu-kikaku", DATA, PERIODS);
+    expect(term.snapshots[0].rows.map((r) => r.position)).toEqual([
+      "委員長",
+      null,
+    ]);
   });
 
   it("対応を確かめられていない名前（総務委員会）はつながない", () => {
-    const result = listPastCommitteeRosters([OLD, NEW], "somu-kikaku");
-    const labels = result.flatMap((t) => t.snapshots.map((s) => s.label));
-    expect(labels).not.toContain("古い期の選任");
-  });
-
-  it("今と同じ名前はそのままつなぎ、当時の名前は出さない", () => {
-    const result = listPastCommitteeRosters([OLD, NEW], "gikai-unei");
-    expect(result).toHaveLength(1);
-    expect(result[0].formerNames).toEqual([]);
-    expect(result[0].snapshots[0].formerName).toBeNull();
-    expect(result[0].sources).toEqual(["出典A"]);
-  });
-
-  it("期は新しい順、期の中の時点も新しい順。出典は重複を除く", () => {
-    const result = listPastCommitteeRosters([OLD, NEW], "somu-kikaku");
-    expect(result[0].snapshots.map((s) => s.label)).toEqual([
-      "新しい期の改選",
-      "新しい期の選任",
-    ]);
-    expect(result[0].sources).toEqual(["出典B", "出典C", "出典D"]);
-
-    const steering = listPastCommitteeRosters(
-      [
-        OLD,
-        term("newer", "2018-12-01", [
-          {
-            date: "2018-12-27",
-            label: "もっと新しい期の選任",
-            kind: "選任",
-            committees: [
-              {
-                name: "議会運営委員会",
-                chair: null,
-                viceChair: null,
-                members: ["甲一"],
-              },
-            ],
-            sources: [],
-          },
-        ]),
-      ],
-      "gikai-unei"
+    const result = listPastCommitteeRosters("somu-kikaku", DATA, PERIODS);
+    const committees = result.flatMap((t) =>
+      t.snapshots.map((s) => s.committee)
     );
-    expect(steering.map((t) => t.termId)).toEqual(["newer", "old"]);
+    expect(committees).not.toContain("総務委員会");
   });
 
-  it("名簿が1つも無い委員会は空", () => {
-    expect(listPastCommitteeRosters([OLD, NEW], "yosan-kessan")).toEqual([]);
+  it("いちばん新しい名簿（今の委員と同じ顔ぶれ）は入れない", () => {
+    const result = listPastCommitteeRosters("gikai-unei", DATA, PERIODS);
+    const dates = result.flatMap((t) => t.snapshots.map((s) => s.selectedOn));
+    expect(dates).not.toContain("2026-10-01");
+    expect(dates).toEqual(["2014-12-25", "2011-01-05"]);
   });
 
-  it("実データ：平成18〜26年の4委員会はどこにもつながらない", () => {
-    // 3つの常任委員会は、平成26年12月〜の2期の名簿だけがつながる
+  it("任期は新しい順、任期の中は選任の日の新しい順", () => {
+    const result = listPastCommitteeRosters("somu-kikaku", DATA, PERIODS);
+    expect(result[0].snapshots.map((s) => s.heading)).toEqual([
+      "平成28年12月15日の改選",
+      "平成26年12月25日の選任",
+    ]);
+    const steering = listPastCommitteeRosters("gikai-unei", DATA, PERIODS);
+    expect(steering.map((t) => t.termLabel)).toEqual(["新しい任期", "古い任期"]);
+    expect(steering[0].formerNames).toEqual([]);
+  });
+
+  it("予算特別委員会は予算決算委員会の「これまでの委員」に入れない", () => {
+    expect(listPastCommitteeRosters("yosan-kessan", DATA, PERIODS)).toEqual(
+      []
+    );
+  });
+
+  it("実データ：平成18〜26年の4委員会はつながらず、議会だより編集委員会は広報委員会につながる", () => {
     for (const slug of ["somu-kikaku", "kyoiku-fukushi", "kensetsu-sangyo"]) {
-      expect(
-        listPastCommitteeRosters(PAST_TERMS, slug).map((t) => t.termId)
-      ).toEqual(["2018-12", "2014-12"]);
+      const ids = listPastCommitteeRosters(slug).map((t) => t.termId);
+      expect(ids).toEqual(["2022-12", "2018-12", "2014-12"]);
     }
-    // 議会だより編集委員会は広報委員会の昔の名前としてつながる
-    const koho = listPastCommitteeRosters(PAST_TERMS, "koho");
+    const koho = listPastCommitteeRosters("koho");
     expect(koho.flatMap((t) => t.formerNames)).toContain(
       "議会だより編集委員会"
     );
+    expect(koho[0].termLabel).toBe("今の任期（令和4年12月〜）");
   });
 
-  it("髙野聖也議員の注記（令和4年6月2日の市の名簿）は教育福祉委員会のページにだけ出す", () => {
+  it("実データ：髙野聖也議員の注記（令和4年6月2日の市の名簿）は教育福祉委員会にだけ付く", () => {
     const noteOf = (slug: string) =>
-      listPastCommitteeRosters(PAST_TERMS, slug)
+      listPastCommitteeRosters(slug)
         .flatMap((t) => t.snapshots)
-        .find((s) => s.label === "令和4年6月2日現在の市の名簿")?.note;
+        .find((s) => s.heading === "令和4年6月2日現在の市の名簿")?.note;
     expect(noteOf("kyoiku-fukushi")).toContain("髙野聖也");
     expect(noteOf("somu-kikaku")).toBeNull();
     expect(noteOf("kensetsu-sangyo")).toBeNull();
+  });
+});
+
+describe("listSpecialCommittees / listBudgetSpecialCommittees", () => {
+  it("予算・決算を除いた特別委員会と、予算・決算の特別委員会に分ける", () => {
+    expect(listSpecialCommittees(DATA).map((v) => v.committee)).toEqual([
+      "議会改革活性化特別委員会",
+    ]);
+    const budget = listBudgetSpecialCommittees(DATA);
+    expect(budget.map((v) => v.subject)).toEqual(["平成27年度の当初予算"]);
+  });
+
+  it("実データ：同じ名前の特別委員会は日付で区別でき、新しい順に並ぶ", () => {
+    const list = listSpecialCommittees();
+    const dates = list.map((v) => v.selectedOn);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(
+      list
+        .filter((v) => v.committee === "議員定数等調査特別委員会")
+        .map((v) => v.selectedOn)
+    ).toEqual(["2007-03-09", "2006-09-08"]);
+    expect(list.map((v) => v.committee)).not.toContain("予算特別委員会");
+  });
+});
+
+describe("rosterHeading / withJapaneseEraDates", () => {
+  it("occasion の書き方から見出しを選ぶ", () => {
+    expect(rosterHeading(snapshot("2026-02-25", "委員を補充した", []))).toBe(
+      "令和8年2月25日の補充"
+    );
+    expect(
+      rosterHeading(
+        snapshot("2014-04-13", "補欠選挙で当選した甲・乙が委員会に入った", [])
+      )
+    ).toBe("平成26年4月13日の補欠選挙の後");
+  });
+
+  it("文の中の日付を和暦にする", () => {
+    expect(withJapaneseEraDates("委員長は 2011-03-18 の本会議")).toBe(
+      "委員長は平成23年3月18日の本会議"
+    );
   });
 });

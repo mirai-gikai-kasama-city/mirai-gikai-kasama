@@ -14,7 +14,7 @@ export function About() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <h3 className="text-2xl font-bold leading-[43.2px]">
-              笠間市議会での議論を
+              笠間市議会でのことを
               <br />
               できる限り分かりやすく
             </h3>

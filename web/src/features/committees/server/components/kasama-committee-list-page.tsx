@@ -27,7 +27,6 @@ import { KasamaCommitteeSources } from "./kasama-committee-sources";
 
 const PAGE_TITLE = "委員会一覧";
 
-const TEXT = "text-sm leading-relaxed text-mirai-text";
 const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";
 
 /** 種類ごとの見出しの下の説明 */
@@ -100,22 +99,7 @@ export function KasamaCommitteeListPage() {
 
       <Container className="py-8">
         <div className="flex flex-col gap-12">
-          <section className="flex flex-col gap-4">
-            <SectionHeading>委員会とは</SectionHeading>
-            <p className={TEXT}>
-              議案などは、最終的には全議員がそろう<strong>本会議</strong>
-              で決めます。でも、市の仕事ははば広く、内容も複雑なので、本会議だけでくわしく話し合うのは難しくなっています。
-              そこで、本会議の前に、分野ごとに少人数で議案を審査する場として
-              <strong>委員会</strong>が置かれています。
-            </p>
-            <TextLink
-              href={routes.councilOperation() as Route}
-              className="text-sm"
-            >
-              市議会の運営（本会議と委員会）を見る
-            </TextLink>
-          </section>
-
+          {/* 「委員会とは」の節は、協議等の場などの説明と合わないので外した（12/5 運営者の判断） */}
           {KIND_ORDER.map((kind) => {
             const committees = KASAMA_COMMITTEES.filter((c) => c.kind === kind);
             return (

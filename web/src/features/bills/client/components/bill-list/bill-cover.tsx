@@ -9,6 +9,7 @@ import {
   Megaphone,
   Network,
   PieChart,
+  Route,
   Scale,
   Send,
   Users,
@@ -40,7 +41,7 @@ type CoverFamily =
   | "brown"
   | "beige";
 
-// カテゴリ（bill.tags[0].label）→ 背景系統・アイコンの対応表
+// カテゴリ（bill.tags[0].label = 主のタグ。追加のタグ「専決処分」は orderBillTags() で後ろに回る）→ 背景系統・アイコンの対応表
 // カテゴリ判定は packages/seed/kasama/csv-rows.ts の categorizeBill()（田川市分は tagawa/build-csv.ts）と揃える
 const CATEGORY_STYLE: Record<
   string,
@@ -56,8 +57,10 @@ const CATEGORY_STYLE: Record<
   "契約・工事": { family: "brown", icon: HardHat },
   指定管理者: { family: "brown", icon: Building2 },
   "財産処分・取得": { family: "brown", icon: Building2 },
+  市道: { family: "brown", icon: Route },
   一部事務組合: { family: "beige", icon: Network },
   専決処分承認: { family: "beige", icon: Zap },
+  専決処分: { family: "beige", icon: Zap },
   "計画・構想": { family: "beige", icon: MapIcon },
   "請願・陳情": { family: "beige", icon: HandHeart },
   その他: { family: "beige", icon: FileText },

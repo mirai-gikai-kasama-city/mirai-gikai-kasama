@@ -4,6 +4,8 @@ import {
   buildCsvRows,
   buildMemberVotes,
   categorizeBill,
+  seedId,
+  tagsOfBill,
 } from "./csv-rows";
 import { R8_2_BILLS } from "./r8-2-teirei";
 import { KASAMA_SESSIONS } from "./sessions";
@@ -31,13 +33,37 @@ describe("categorizeBill", () => {
     ["審査請求に関する諮問について", "その他"],
     ["笠間市国民健康保険税条例の一部を改正する条例について", "条例"],
     ["動産購入契約の締結について（高規格救急自動車購入）", "契約・工事"],
-    ["市道路線の認定について", "その他"],
+    ["市道路線の認定について", "市道"],
+    ["市道路線の廃止及び認定について", "市道"],
+    // 市道を含んでも、条例・請願は先に決まったタグのまま
+    [
+      "笠間市道に設置する道路標識の寸法等に関する条例について",
+      "条例",
+    ],
+    ["市道整備改良に関する請願書", "請願・陳情"],
     ["令和６年度笠間市一般会計歳入歳出決算の認定について", "決算"],
     ["笠間市民体育館の指定管理者の指定について", "指定管理者"],
     ["子どもの医療費助成条例の拡充を求める陳情", "請願・陳情"],
     ["地方財政の充実・強化を求める意見書について", "意見書・決議"],
   ])("%s は %s", (title, expected) => {
     expect(categorizeBill(title)).toBe(expected);
+  });
+});
+
+describe("tagsOfBill", () => {
+  it.each([
+    [
+      "専決処分の承認を求めることについて（令和７年度笠間市一般会計補正予算（第７号））",
+      ["予算", "専決処分"],
+    ],
+    [
+      "専決処分の承認を求めることについて（笠間市税条例等の一部を改正する条例）",
+      ["条例", "専決処分"],
+    ],
+    ["令和８年度笠間市一般会計補正予算（第１号）", ["予算"]],
+    ["市道路線の認定について", ["市道"]],
+  ])("%s は %j", (title, expected) => {
+    expect(tagsOfBill(title)).toEqual(expected);
   });
 });
 
@@ -101,10 +127,31 @@ describe("buildMemberVotes", () => {
 describe("buildCsvRows", () => {
   const rows = buildCsvRows(KASAMA_SESSIONS);
 
-  it("議案ごとに本文とタグの行を作る", () => {
+  it("議案ごとに本文とタグの行を作る（専決処分の議案はタグが2つ）", () => {
     expect(rows.billRows).toHaveLength(allBills.length);
     expect(rows.contentRows).toHaveLength(allBills.length);
-    expect(rows.billTagRows).toHaveLength(allBills.length);
+    const extraCount = allBills.filter((b) =>
+      b.title.includes("専決処分")
+    ).length;
+    expect(extraCount).toBeGreaterThan(0);
+    expect(rows.billTagRows).toHaveLength(allBills.length + extraCount);
+  });
+
+  it("タグのIDはラベルから決まり、既存のタグのIDは変わらない", () => {
+    const idOf = (label: string) =>
+      rows.tagRows.find((row) => row.label === label)?.id;
+    expect(idOf("予算")).toBe("5c2599f1-711b-5430-8ea0-b90c7cb9d222");
+    expect(idOf("その他")).toBe("2fe181ef-593f-58ab-93ee-7c06c2e7d9df");
+    expect(idOf("専決処分")).toBe(seedId("tag:専決処分"));
+    expect(idOf("市道")).toBe(seedId("tag:市道"));
+  });
+
+  it("サムネイルは主のタグで決まる（専決処分の補正予算は予算の画像）", () => {
+    const row = rows.billRows.find(
+      (r) =>
+        String(r.name).includes("専決処分") && String(r.name).includes("補正予算")
+    );
+    expect(row?.thumbnail_url).toBe("/img/bill-thumbnails/budget.webp");
   });
 
   it("IDが重複しない（会期が違えば同じ番号でも別の議案になる）", () => {

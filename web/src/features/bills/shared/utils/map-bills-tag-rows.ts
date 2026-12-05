@@ -1,4 +1,5 @@
 import type { Bill, BillContent, BillTag } from "../types";
+import { orderBillTags } from "./order-bill-tags";
 
 type BillsTagRow = {
   bills:
@@ -46,9 +47,11 @@ export function mapBillsTagRowsToBills(rows: BillsTagRow[]) {
         : (bill_contents ?? undefined);
 
       const tags = Array.isArray(bills_tags)
-        ? bills_tags
-            .map((bt) => bt.tags)
-            .filter((t): t is BillTag => t !== null)
+        ? orderBillTags(
+            bills_tags
+              .map((bt) => bt.tags)
+              .filter((t): t is BillTag => t !== null)
+          )
         : [];
 
       return {

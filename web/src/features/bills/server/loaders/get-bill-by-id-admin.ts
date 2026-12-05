@@ -1,5 +1,6 @@
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import type { BillWithContent } from "../../shared/types";
+import { orderBillTags } from "../../shared/utils/order-bill-tags";
 import {
   findBillById,
   findMiraiStanceByBillId,
@@ -31,11 +32,12 @@ export async function getBillByIdAdmin(
     return null;
   }
 
-  const tags =
+  // 主のタグが先頭
+  const tags = orderBillTags(
     billTags
       ?.map((bt) => bt.tags)
-      .filter((tag): tag is { id: string; label: string } => tag !== null) ??
-    [];
+      .filter((tag): tag is { id: string; label: string } => tag !== null) ?? []
+  );
 
   return {
     ...bill,

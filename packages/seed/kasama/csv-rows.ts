@@ -31,9 +31,15 @@ export type KasamaCategory =
   | "契約・工事"
   | "請願・陳情"
   | "意見書・決議"
+  | "市道"
   | "その他";
 
-/** 件名に含まれる言葉で議案を1つのタグに振り分ける（上から順に判定） */
+/** 主のタグ（categorizeBill）とは別に、件名の言葉で追加で付けるタグ */
+export type KasamaExtraTag = "専決処分";
+
+export type KasamaTag = KasamaCategory | KasamaExtraTag;
+
+/** 件名に含まれる言葉で議案を1つの主のタグに振り分ける（上から順に判定）。サムネイルはこのタグで決める */
 export function categorizeBill(title: string): KasamaCategory {
   // 陳情・請願・意見書は件名に「条例」「予算」を含むことがある（例: 〇〇条例の制定を求める陳情）ので先に判定する
   if (/陳情|請願/.test(title)) return "請願・陳情";
@@ -45,7 +51,19 @@ export function categorizeBill(title: string): KasamaCategory {
   if (/選任|任命|推薦|選挙/.test(title)) return "人事";
   if (title.includes("指定管理者")) return "指定管理者";
   if (/契約|工事/.test(title)) return "契約・工事";
+  // 市道路線の認定・廃止・変更など。条例・陳情など上で決まった市道の議案はそちらのまま
+  if (title.includes("市道")) return "市道";
   return "その他";
+}
+
+/** 主のタグに加えて付けるタグ（例: 専決処分の補正予算は「予算」＋「専決処分」） */
+export function extraTagsOf(title: string): KasamaExtraTag[] {
+  return title.includes("専決処分") ? ["専決処分"] : [];
+}
+
+/** 議案に付けるタグをすべて返す。先頭が主のタグ */
+export function tagsOfBill(title: string): KasamaTag[] {
+  return [categorizeBill(title), ...extraTagsOf(title)];
 }
 
 const CATEGORY_THUMBNAIL: Record<KasamaCategory, string> = {
@@ -57,12 +75,14 @@ const CATEGORY_THUMBNAIL: Record<KasamaCategory, string> = {
   "契約・工事": "/img/bill-thumbnails/contract.webp",
   "請願・陳情": "/img/bill-thumbnails/petition.webp",
   "意見書・決議": "/img/bill-thumbnails/opinion.webp",
+  // 専用の画像は無いので、道路の工事に近い「契約・工事」の画像を使う
+  市道: "/img/bill-thumbnails/contract.webp",
   その他: "/img/bill-thumbnails/other.webp",
 };
 
 /** トップページのタグ別セクションに出すもの（小さいほど上） */
 const FEATURED_TAGS: Partial<
-  Record<KasamaCategory, { priority: number; description: string }>
+  Record<KasamaTag, { priority: number; description: string }>
 > = {
   予算: { priority: 1, description: "市のお金の使いみちを決める予算案" },
   条例: { priority: 2, description: "市民生活に関わるルールを定める条例案" },
@@ -148,7 +168,7 @@ export function buildCsvRows(sessions: readonly KasamaSession[]) {
   const billRows: Record<string, unknown>[] = [];
   const contentRows: Record<string, unknown>[] = [];
   const billTagRows: Record<string, unknown>[] = [];
-  const tagRows = new Map<KasamaCategory, Record<string, unknown>>();
+  const tagRows = new Map<KasamaTag, Record<string, unknown>>();
 
   for (const session of sessions) {
     const sessionId = seedId(`session:${session.slug}`);
@@ -211,23 +231,25 @@ export function buildCsvRows(sessions: readonly KasamaSession[]) {
         updated_at: decidedAt,
       });
 
-      const tagId = seedId(`tag:${category}`);
-      if (!tagRows.has(category)) {
-        const featured = FEATURED_TAGS[category];
-        tagRows.set(category, {
-          id: tagId,
-          label: category,
-          created_at: sessionAt,
-          updated_at: sessionAt,
-          featured_priority: featured?.priority ?? null,
-          description: featured?.description ?? null,
+      for (const tag of tagsOfBill(bill.title)) {
+        const tagId = seedId(`tag:${tag}`);
+        if (!tagRows.has(tag)) {
+          const featured = FEATURED_TAGS[tag];
+          tagRows.set(tag, {
+            id: tagId,
+            label: tag,
+            created_at: sessionAt,
+            updated_at: sessionAt,
+            featured_priority: featured?.priority ?? null,
+            description: featured?.description ?? null,
+          });
+        }
+        billTagRows.push({
+          bill_id: billId,
+          tag_id: tagId,
+          created_at: decidedAt,
         });
       }
-      billTagRows.push({
-        bill_id: billId,
-        tag_id: tagId,
-        created_at: decidedAt,
-      });
     }
   }
 

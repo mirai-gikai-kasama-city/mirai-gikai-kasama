@@ -36,7 +36,7 @@ export function CouncilOverviewPage() {
         <p className={GUIDE_TEXT}>
           ところで、国の政治の仕組みは地方とは違います。
           国民が選挙で選ぶのは国会議員だけで、内閣総理大臣はその国会議員が選びます（国会が指名というかたち）。
-          そのため、国会で多数をとった政党が内閣をつくり、国会と内閣は一体になって動きます。
+          これを<strong>議院内閣制</strong>といいます。
         </p>
         <p className={GUIDE_TEXT}>
           地方は<strong>二元代表制</strong>です。

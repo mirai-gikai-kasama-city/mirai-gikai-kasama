@@ -123,7 +123,7 @@ export function KasamaCommitteeListPage() {
                   <section className="flex flex-col gap-4">
                     <SectionHeading>特別委員会</SectionHeading>
                     <p className={SUB_TEXT}>
-                      特に大事な事がらなどを審査する必要があるときは、そのつど議会の議決で特別委員会が置かれ、審査が終わるとなくなります。
+                      特に大事な事柄などを審査する必要があるときは、その都度、議会の議決で特別委員会が置かれ、審査が終わるとなくなります。
                     </p>
                   </section>
                 )}

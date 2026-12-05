@@ -20,7 +20,7 @@ export function CouncilPowersPage() {
   return (
     <CouncilGuideLayout
       pageKey="powers"
-      lead="議会が市の考えを決める場としてしっかり働けるよう、地方自治法でいくつかの権限が与えられています。"
+      lead="議会が市の考えを決める場（議決機関）としてしっかり働けるよう、地方自治法でいくつかの権限が与えられています。"
     >
       {COUNCIL_POWERS.map((power) => (
         <section key={power.name} className="flex flex-col gap-4">

@@ -37,17 +37,9 @@ export function CouncilOrganizationPage() {
                 key={row.period}
                 className="border-t border-mirai-border-muted"
               >
-                <td className="py-2 pr-2 align-top">
-                  {row.termId ? (
-                    <TextLink
-                      href={routes.sessionTerm(row.termId) as Route}
-                      className="text-sm"
-                    >
-                      {row.period}
-                    </TextLink>
-                  ) : (
-                    <span className="text-mirai-text">{row.period}</span>
-                  )}
+                {/* 任期ごとのまとめへのリンクは置かない（運営者の判断 2026-12-05） */}
+                <td className="py-2 pr-2 align-top text-mirai-text">
+                  {row.period}
                 </td>
                 <td className="py-2 text-right align-top font-bold text-mirai-text">
                   {row.seats}

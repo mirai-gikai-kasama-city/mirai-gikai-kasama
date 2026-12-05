@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
-import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
+import { routes } from "@/lib/routes";
 import {
   BILL_FLOW_STEPS,
   STANDING_COMMITTEES,
@@ -51,9 +51,6 @@ export function CouncilOperationPage() {
         <p className={SUB_TEXT}>
           会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
         </p>
-        <TextLink href={routes.sessionArchive() as Route} className="text-sm">
-          {SESSION_ARCHIVE_LABEL}を見る
-        </TextLink>
       </section>
 
       <section className="flex flex-col gap-4">

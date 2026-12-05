@@ -100,9 +100,6 @@ export function CouncilOperationPage() {
           定例会は条例で年4回と決まっていて、特別な場合をのぞき、3月・6月・9月・12月に開かれます。
           定例会や臨時会の期間を「会期」といいます。
         </p>
-        <p className={SUB_TEXT}>
-          会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
-        </p>
       </section>
 
       <section className="flex flex-col gap-4">
@@ -166,6 +163,10 @@ export function CouncilOperationPage() {
             委員会ごとの議員を見る
           </TextLink>
         </div>
+        {/* 本会議と委員会の説明のあとに置く（運営者の判断 2026-12-05） */}
+        <p className={SUB_TEXT}>
+          会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
+        </p>
       </section>
 
       <section className="flex flex-col gap-4">

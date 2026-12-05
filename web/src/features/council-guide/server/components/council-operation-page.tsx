@@ -2,10 +2,7 @@ import type { Route } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { routes } from "@/lib/routes";
-import {
-  BILL_FLOW_STEPS,
-  STANDING_COMMITTEES,
-} from "../../shared/data/council-guide";
+import { STANDING_COMMITTEES } from "../../shared/data/council-guide";
 import {
   CouncilGuideLayout,
   GUIDE_TEXT,
@@ -108,7 +105,8 @@ function SessionMeetingsDiagram() {
 
 /**
  * 「市議会の運営」ページ（/council/operation）。
- * 見出しの順は運営者の判断（2026-12-05）: 定例会と臨時会 → 本会議 → 委員会（常任・特別・議会運営）→ 会議の流れ
+ * 見出しの順は運営者の判断（2026-12-05）: 定例会と臨時会 → 本会議 → 委員会（常任・特別・議会運営）。
+ * 最後にあった「会議の流れ（議案の審議の一般的な例）」は運営者の判断で外した（2026-12-05 夜）
  */
 export function CouncilOperationPage() {
   return (
@@ -210,32 +208,6 @@ export function CouncilOperationPage() {
         <p className={SUB_TEXT}>
           会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
         </p>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <SectionHeading>会議の流れ（議案の審議の一般的な例）</SectionHeading>
-        <p className={GUIDE_TEXT}>
-          会期の中で、全議員がそろう<strong>本会議</strong>と、少人数の
-          <strong>委員会</strong>を開いて、議案を話し合います。
-        </p>
-        <ol className="flex flex-col gap-3">
-          {BILL_FLOW_STEPS.map((step, index) => (
-            <li key={step.title} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-accent text-sm font-bold text-white"
-              >
-                {index + 1}
-              </span>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-bold text-mirai-text">
-                  {step.title}
-                </span>
-                <span className={SUB_TEXT}>{step.body}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
       </section>
     </CouncilGuideLayout>
   );

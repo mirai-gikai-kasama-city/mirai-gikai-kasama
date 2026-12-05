@@ -8,7 +8,7 @@ export function BillDisclaimer() {
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-black">掲載コンテンツについて</h3>
         <p className="text-xs leading-relaxed text-mirai-text-note">
-          掲載されている議案情報は、笠間市議会の議会だより・本会議の会議録・委員会の記録などの公開情報を基に、かさま議会ノートの運営者がAIを活用しながら背景情報を整理したものです。この議案が何をもとにしているかは、ページ上部の「この議案の情報のもと」と本文末尾の「出典」に示しています。
+          掲載されている議案情報は、笠間市議会の議会だより・本会議の会議録・委員会の記録などの公開情報を基に、かさま議会ノートの運営者がAIを活用しながら背景情報を整理したものです。具体的に何をもとにしているかは、ページ上部の「この議案の情報のもと」と本文末尾の「出典」に示しています。
         </p>
         <TextLink href={routes.sources()} className="text-xs">
           出典の種類と読み方について

@@ -4,15 +4,9 @@ import { Container } from "@/components/layouts/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { About } from "@/components/top/about";
 import { Hero } from "@/components/top/hero";
-import {
-  SectionJumpNav,
-  TOP_SECTION_IDS,
-} from "@/components/top/section-jump-nav";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
-import { BillsByTagSection } from "@/features/bills/server/components/bills-by-tag-section";
 import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
-import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
 import type { BillWithContent } from "@/features/bills/shared/types";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
@@ -96,39 +90,18 @@ export default async function Home() {
       />
 
       {/* 議案一覧セクション */}
-      <Container className="">
-        <div className="py-10">
-          <main className="flex flex-col gap-16">
-            {/* セクションジャンプナビ（トップが長いため各カテゴリへ直接移動できる） */}
-            <SectionJumpNav
-              tagLabels={billsByTag.map(({ tag }) => tag.label)}
-              hasPreviousSession={previousSessionData != null}
-              hasFeaturedBills={featuredBills.length > 0}
-            />
-
-            {/* 注目の議案セクション */}
-            <FeaturedBillSection bills={featuredBills} />
-
-            {/* タグ別議案一覧セクション */}
-            <BillsByTagSection billsByTag={billsByTag} />
-          </main>
-        </div>
-      </Container>
-
-      {/* 前回の議会セクション（Archive） */}
-      {previousSessionData && (
-        <div
-          id={TOP_SECTION_IDS.previousSession}
-          className="bg-mirai-surface-muted py-10 scroll-mt-36"
-        >
-          <Container>
-            <PreviousSessionSection
-              session={previousSessionData.session}
-              bills={previousSessionData.bills}
-              totalBillCount={previousSessionData.totalBillCount}
-            />
-          </Container>
-        </div>
+      {/* 注目の議案が無いときは、空白が残らないように欄ごと出さない */}
+      {featuredBills.length > 0 && (
+        <Container className="">
+          <div className="py-10">
+            {/* タグ別（予算・条例など）の議案の欄・過去の会期の欄と、そこへ飛ぶジャンプナビは
+              運営者の判断で外した（2026-12-06）。billsByTag はチャットに渡す議案の一覧としてだけ使う */}
+            <main className="flex flex-col gap-16">
+              {/* 注目の議案セクション */}
+              <FeaturedBillSection bills={featuredBills} />
+            </main>
+          </div>
+        </Container>
       )}
 
       <Container>

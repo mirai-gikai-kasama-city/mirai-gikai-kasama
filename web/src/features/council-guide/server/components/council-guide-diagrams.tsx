@@ -149,8 +149,6 @@ export function TwoRepresentativesDiagram() {
 
       <figcaption className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
         市長と議員は、どちらも市民が選挙で選ぶ代表です。
-        <br />
-        教育委員会なども、市長と同じく執行機関です。
       </figcaption>
     </figure>
   );

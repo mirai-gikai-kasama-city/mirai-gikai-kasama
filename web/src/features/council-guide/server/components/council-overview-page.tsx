@@ -34,7 +34,7 @@ export function CouncilOverviewPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>国のしくみ（議院内閣制）とのちがい</SectionHeading>
         <p className={GUIDE_TEXT}>
-          ところで、国の政治の仕組みは地方とは違います。
+          ところで、国の政治のしくみは地方とは違います。
           国民が選挙で選ぶのは国会議員だけで、内閣総理大臣はその国会議員が選びます（国会が指名というかたち）。
           これを<strong>議院内閣制</strong>といいます。
         </p>

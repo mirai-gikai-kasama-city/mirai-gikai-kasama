@@ -8,7 +8,7 @@ export function QuestionIntro() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm leading-relaxed text-mirai-text-secondary">
-        一般質問は、定例会ごとに議員が市長や市の担当部署に対して市政全般について質問する場です。
+        一般質問は、定例会ごとに設けられている場で、議員が市長や市の担当部署に対して市政全般について質問できます。
         質問する内容は事前に「通告」されます。
         ここでは笠間市議会が公開している通告の内容を、そのまま載せ、公式の会議録と録画へのリンクを添えています。
         通告が公開されていない平成26年8月までの分は、議会だよりの見出し（無ければ会議録の題）を載せています。

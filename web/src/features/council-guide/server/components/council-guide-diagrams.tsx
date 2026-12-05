@@ -116,7 +116,7 @@ export function TwoRepresentativesDiagram() {
   return (
     <figure className="flex flex-col gap-1 rounded-xl bg-mirai-surface px-3 py-5 md:px-6">
       <span className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
-        地方の仕組み：二元代表制
+        市（地方）の仕組み：二元代表制
       </span>
       {/* 市民から1本の線が下りて左右に分かれ、市長と市議会へ向かう。間を空けないよう gap の無い枠に入れる */}
       <div className="flex flex-col">
@@ -151,8 +151,18 @@ export function TwoRepresentativesDiagram() {
           highlight
         />
       </div>
+    </figure>
+  );
+}
 
-      <div className="mt-3 flex flex-col gap-3 rounded-xl bg-white px-3 py-3">
+/**
+ * 市長と市議会のやりとりの図（議案を出す・議決する／一般質問でただす）。
+ * 二元代表制の図とは分け、あいだに見出し「市議会とは」を挟む（運営者の判断 2026-12-05）
+ */
+export function CouncilMayorRelationDiagram() {
+  return (
+    <figure className="rounded-xl bg-mirai-surface px-3 py-3 md:px-6">
+      <div className="flex flex-col gap-3 rounded-xl bg-white px-3 py-3">
         <SideArrow label="議案（予算・条例など）を出す" toward="council" />
         <SideArrow label="議決する・一般質問でただす" toward="mayor" />
       </div>
@@ -221,9 +231,9 @@ export function SystemComparison() {
         </figcaption>
         <MiniBox icon={UsersRound}>国民</MiniBox>
         <MiniArrow label="選挙" />
-        <MiniBox>国会議員</MiniBox>
+        <MiniBox icon={Landmark}>国会議員</MiniBox>
         <MiniArrow label="国会が指名" />
-        <MiniBox>総理大臣</MiniBox>
+        <MiniBox icon={UserRound}>総理大臣</MiniBox>
       </figure>
 
       <table className="w-full table-fixed border-collapse text-sm leading-relaxed">

@@ -1,5 +1,6 @@
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
+  CouncilMayorRelationDiagram,
   SystemComparison,
   TwoRepresentativesDiagram,
 } from "./council-guide-diagrams";
@@ -23,6 +24,11 @@ export function CouncilOverviewPage() {
           といいます（代表が2種類いる、という意味です）。
         </p>
         <TwoRepresentativesDiagram />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <SectionHeading>市議会とは</SectionHeading>
+        <CouncilMayorRelationDiagram />
         <p className={GUIDE_TEXT}>
           市議会は、選挙で選ばれた議員が集まり、市民の考えを代表して話し合い、
           多数決（議決）で市としての考えを決めるところです。そのため「議決機関」と呼ばれます。

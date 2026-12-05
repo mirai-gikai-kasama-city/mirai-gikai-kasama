@@ -103,7 +103,7 @@ function PrevNext({ current }: { current: CouncilGuidePageKey }) {
 }
 
 /**
- * 「そもそもを知るシリーズ」の各ページの枠。
+ * 「そもそもを知るページ」の各ページの枠。
  * 見出し・シリーズの目次・本文・このページのもと（対応する市のページ）・前へ次へ・パンくずを並べる
  */
 export function CouncilGuideLayout({

@@ -1,5 +1,5 @@
 /**
- * 「そもそもを知るシリーズ」（/council 以下の4ページ）の中身。
+ * 「そもそもを知るページ」（/council 以下の4ページ）の中身。
  * 笠間市公式サイトの「議会の役割としくみ」の4ページ（市政と市議会・市議会の組織・市議会の運営・市議会の権限）に
  * 1ページずつ対応させ、運営者がまとめ直したもの。
  * 数字（定数・任期・委員会の数など）は市のページの記載のまま。市のページが変わったら合わせる。
@@ -50,7 +50,7 @@ export const COUNCIL_GUIDE_PAGES = [
 export type CouncilGuidePageKey = (typeof COUNCIL_GUIDE_PAGES)[number]["key"];
 
 /** シリーズの名前（ナビの大分類と同じ） */
-export const COUNCIL_GUIDE_SERIES_LABEL = "そもそもを知るシリーズ";
+export const COUNCIL_GUIDE_SERIES_LABEL = "そもそもを知るページ";
 
 /** 議案が決まるまでの流れ（市の「市議会の運営」の説明を順に並べたもの） */
 export const BILL_FLOW_STEPS = [

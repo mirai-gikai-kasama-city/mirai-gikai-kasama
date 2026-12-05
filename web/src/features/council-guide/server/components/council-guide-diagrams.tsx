@@ -1,4 +1,4 @@
-/** 「そもそもを知るシリーズ」の図（二元代表制の図、国と地方のくらべ） */
+/** 「そもそもを知るページ」の図（二元代表制の図、国と地方のくらべ） */
 import type { LucideIcon } from "lucide-react";
 import { Landmark, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";

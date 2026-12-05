@@ -15,7 +15,7 @@ const ICONS: Record<CouncilGuidePageKey, LucideIcon> = {
   powers: Gavel,
 };
 
-/** 「そもそもを知るシリーズ」の4ページへのリンク（ヘッダーとハンバーガーメニューで共通） */
+/** 「そもそもを知るページ」の4ページへのリンク（ヘッダーとハンバーガーメニューで共通） */
 export const COUNCIL_GUIDE_NAV_LINKS: {
   label: string;
   href: string;

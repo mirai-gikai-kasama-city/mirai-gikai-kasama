@@ -339,7 +339,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
-    // 「そもそもを知るシリーズ」の4ページ（議会のしくみの説明）。固定の説明なので月次の扱い
+    // 「そもそもを知るページ」の4ページ（議会のしくみの説明）。固定の説明なので月次の扱い
     ...[
       routes.council(),
       routes.councilOrganization(),

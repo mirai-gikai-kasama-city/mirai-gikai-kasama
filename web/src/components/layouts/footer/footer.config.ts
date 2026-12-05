@@ -35,7 +35,7 @@ export const primaryLinks: FooterLink[] = [
     label: "過去の会期",
     href: routes.archive(),
   },
-  // 「そもそもを知るシリーズ」の4ページ
+  // 「そもそもを知るページ」の4ページ
   ...councilGuideNavItems().map((item) => ({
     label: item.title,
     href: item.href,

@@ -45,7 +45,7 @@ type NavLinkItem = {
 /** ナビの「任期ごとのまとめ」の下に並べる任期（id は "2018-12" のような任期の id） */
 export type HeaderSessionLink = { id: string; name: string };
 
-// 「くわしく調べるシリーズ」の中分類。PCとスマホで同じ並び
+// 「くわしく調べるページ」の中分類。PCとスマホで同じ並び
 const MAIN_NAV_LINKS: NavLinkItem[] = [
   { label: "議案を検索", href: routes.search(), icon: FileText },
   {
@@ -72,12 +72,12 @@ type NavCategory = {
 // 大分類2つ。PCはカーソルを合わせると、スマホは押すと中分類が開く
 const NAV_CATEGORIES: NavCategory[] = [
   {
-    label: "そもそもを知るシリーズ",
+    label: "そもそもを知るページ",
     icon: BookOpen,
     items: COUNCIL_GUIDE_NAV_LINKS,
   },
   {
-    label: "くわしく調べるシリーズ",
+    label: "くわしく調べるページ",
     icon: Search,
     items: MAIN_NAV_LINKS,
   },

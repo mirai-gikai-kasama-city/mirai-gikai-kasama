@@ -51,7 +51,7 @@ const NAV_LINKS: NavLinkItem[] = [
     href: routes.archive(),
     icon: History,
   },
-  // 「そもそもを知るシリーズ」の4ページ
+  // 「そもそもを知るページ」の4ページ
   ...COUNCIL_GUIDE_NAV_LINKS,
   // トップページのAboutセクション（id="about"）へのアンカーリンク
   { label: "かさま議会ノートとは", href: `${routes.home()}#about`, icon: Info },

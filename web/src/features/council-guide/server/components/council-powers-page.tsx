@@ -1,7 +1,4 @@
-import type { Route } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import { routes } from "@/lib/routes";
 import {
   COUNCIL_POWERS,
   OTHER_COUNCIL_POWERS,
@@ -41,9 +38,7 @@ export function CouncilPowersPage() {
             </li>
           ))}
         </ul>
-        <TextLink href={routes.petitions() as Route} className="text-sm">
-          請願・陳情を見る
-        </TextLink>
+        {/* 「請願・陳情を見る」は /petitions を公開してから戻す（いまは隠しているページ。作業進捗表「落ち着いたらやること」） */}
       </section>
     </CouncilGuideLayout>
   );

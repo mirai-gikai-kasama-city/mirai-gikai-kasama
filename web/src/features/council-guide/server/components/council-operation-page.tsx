@@ -94,6 +94,10 @@ export function CouncilOperationPage() {
         <p className={SUB_TEXT}>
           会議の一般的な進め方は「会議規則」に、委員会の置き方や運営は「委員会条例」に、それぞれ決められています。
         </p>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <SectionHeading>会期の中身「本会議」と「委員会」</SectionHeading>
         <SessionMeetingsDiagram />
       </section>
 

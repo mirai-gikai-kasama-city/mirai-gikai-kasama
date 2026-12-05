@@ -98,3 +98,32 @@ export function countTermQuestions(
 
   return { sessions, members };
 }
+
+/**
+ * 一般質問の回数が多い順に並べる。同じ回数なら分母（機会）が少ない人を先に、
+ * それも同じなら元の並び（名簿の順）のまま。
+ * 機会が無かった人（議長など）は最後に回す
+ */
+export function sortByQuestionCount(
+  members: readonly MemberQuestionCount[]
+): MemberQuestionCount[] {
+  return members
+    .map((count, index) => ({ count, index }))
+    .sort((a, b) => {
+      const noChanceA = a.count.possible === 0 ? 1 : 0;
+      const noChanceB = b.count.possible === 0 ? 1 : 0;
+      return (
+        noChanceA - noChanceB ||
+        b.count.asked - a.count.asked ||
+        a.count.possible - b.count.possible ||
+        a.index - b.index
+      );
+    })
+    .map(({ count }) => count);
+}
+
+/** ゲージの長さ（%）。「〇回中〇回」の割合。機会が無ければ 0 */
+export function questionGaugePercent(count: MemberQuestionCount): number {
+  if (count.possible === 0) return 0;
+  return Math.min(100, Math.round((count.asked / count.possible) * 100));
+}

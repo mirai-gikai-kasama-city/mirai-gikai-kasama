@@ -19,7 +19,11 @@ import {
   formatQuestionCount,
   formatTermPeriod,
 } from "../../shared/utils/term-labels";
-import { countTermQuestions } from "../../shared/utils/term-question-stats";
+import {
+  countTermQuestions,
+  questionGaugePercent,
+  sortByQuestionCount,
+} from "../../shared/utils/term-question-stats";
 import type { TermOverview } from "../loaders/get-term-overviews";
 
 interface TermDetailPageProps {
@@ -124,12 +128,12 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
             <SectionHeading>議員ごとの一般質問の回数</SectionHeading>
             <p className="text-xs leading-[1.8] text-mirai-text-secondary">
               この任期に一般質問があった定例会は{questions.sessions.length}
-              回です。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
+              回です。一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
               {roster.id === "2010-12" &&
                 "平成23年第1回定例会は東日本大震災のため一般質問が中止になったので、数に入れていません。"}
             </p>
             <ul className="overflow-hidden rounded-md border border-mirai-border bg-white">
-              {questions.members.map((count) => {
+              {sortByQuestionCount(questions.members).map((count) => {
                 const served = describeServedPeriod(count.member);
                 const note = describeQuestionCountNote(count);
                 return (
@@ -156,8 +160,23 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
                           </span>
                         )}
                       </span>
-                      <span className="shrink-0 text-right text-sm font-bold text-mirai-text">
-                        {formatQuestionCount(count)}
+                      <span className="flex w-28 shrink-0 flex-col items-end gap-1 sm:w-44">
+                        <span className="text-right text-sm font-bold tabular-nums text-mirai-text">
+                          {formatQuestionCount(count)}
+                        </span>
+                        {count.possible > 0 && (
+                          <span
+                            aria-hidden
+                            className="h-2 w-full overflow-hidden rounded-full bg-mirai-progress-track"
+                          >
+                            <span
+                              className="block h-full rounded-full bg-primary"
+                              style={{
+                                width: `${questionGaugePercent(count)}%`,
+                              }}
+                            />
+                          </span>
+                        )}
                       </span>
                       <ChevronRight className="h-4 w-4 shrink-0 text-mirai-text-muted" />
                     </Link>

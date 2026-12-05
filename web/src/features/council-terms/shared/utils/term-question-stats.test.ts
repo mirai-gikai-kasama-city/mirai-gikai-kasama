@@ -8,7 +8,12 @@ import {
   TERM_ROSTERS,
   type TermRoster,
 } from "@/features/members/shared/utils/term-rosters";
-import { countTermQuestions } from "./term-question-stats";
+import {
+  countTermQuestions,
+  type MemberQuestionCount,
+  questionGaugePercent,
+  sortByQuestionCount,
+} from "./term-question-stats";
 
 // 読み込み側（get-general-questions.ts）と同じ合わせ方。同じ会期が自動生成のほうにあればそちらを使う
 const scraped = new Set(GENERAL_QUESTIONS.map((r) => r.sessionKey));
@@ -107,5 +112,55 @@ describe("countTermQuestions", () => {
   it("途中で退任した人は、退任の日までの定例会だけを分母にする", () => {
     // 内桶克之: 令和8年1月31日に辞職 → 令和5年第1回〜令和7年第4回の12回
     expect(countOf("2022-12", "内桶克之").possible).toBe(12);
+  });
+});
+
+describe("sortByQuestionCount と questionGaugePercent", () => {
+  const count = (
+    key: string,
+    asked: number,
+    possible: number,
+    chairSkipped = 0
+  ): MemberQuestionCount =>
+    ({
+      member: { key } as MemberQuestionCount["member"],
+      asked,
+      possible,
+      chairSkipped,
+    }) as MemberQuestionCount;
+
+  it("回数の多い順。同じ回数なら機会の少ない人、それも同じなら元の並び。機会の無い人は最後", () => {
+    const sorted = sortByQuestionCount([
+      count("議長", 0, 0, 16),
+      count("a", 10, 16),
+      count("b", 12, 16),
+      count("c", 10, 12),
+      count("d", 10, 16),
+      count("e", 0, 16),
+    ]);
+    expect(sorted.map((c) => c.member.key)).toEqual([
+      "b",
+      "c",
+      "a",
+      "d",
+      "e",
+      "議長",
+    ]);
+  });
+
+  it("ゲージは「〇回中〇回」の割合。機会が無ければ 0", () => {
+    expect(questionGaugePercent(count("a", 8, 16))).toBe(50);
+    expect(questionGaugePercent(count("b", 16, 16))).toBe(100);
+    expect(questionGaugePercent(count("c", 0, 0, 16))).toBe(0);
+  });
+
+  it("実データでも元の人数のまま並べ替わる", () => {
+    const stats = countTermQuestions(roster("2022-12"), ALL);
+    const sorted = sortByQuestionCount(stats.members);
+    expect(sorted).toHaveLength(stats.members.length);
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].possible === 0) continue;
+      expect(sorted[i - 1].asked).toBeGreaterThanOrEqual(sorted[i].asked);
+    }
   });
 });

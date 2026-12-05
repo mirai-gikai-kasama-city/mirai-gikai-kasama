@@ -159,14 +159,6 @@ export function CouncilOperationPage() {
         <p className={GUIDE_TEXT}>
           議員全員がそろう会議です。議員一人ひとりの賛否によって、議会としての最終的な結論（議決）を出します。
         </p>
-        <h3 className="text-sm font-bold text-mirai-text-secondary">
-          一般質問
-        </h3>
-        <p className={GUIDE_TEXT}>
-          議員が、市長や市の担当部署に、市の仕事全般について考えを聞いたり、疑問をただしたりするのが
-          <strong>一般質問</strong>
-          です。本会議で行い、定例会のときだけ認められています（臨時会ではできません）。
-        </p>
         <TextLink href={routes.questions() as Route} className="text-sm">
           一般質問を検索する
         </TextLink>

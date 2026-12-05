@@ -2,7 +2,9 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
+  BookOpen,
   ChevronDown,
+  ChevronLeft,
   FileText,
   Landmark,
   MessageSquareText,
@@ -57,8 +59,27 @@ const MAIN_NAV_LINKS: NavLinkItem[] = [
   },
 ];
 
-// lg以上（デスクトップ）
-const DESKTOP_NAV_LINKS = MAIN_NAV_LINKS;
+type NavCategory = {
+  label: string;
+  icon: LucideIcon;
+  items: NavLinkItem[];
+};
+
+// lg以上（デスクトップ）: 大分類2つを並べ、カーソルを合わせると中分類が開く
+const DESKTOP_NAV_CATEGORIES: NavCategory[] = [
+  {
+    label: "そもそもを知るシリーズ",
+    icon: BookOpen,
+    items: [
+      { label: "笠間市議会とは", href: routes.council(), icon: BookOpen },
+    ],
+  },
+  {
+    label: "くわしく調べるシリーズ",
+    icon: Search,
+    items: MAIN_NAV_LINKS,
+  },
+];
 
 // lg未満（モバイル）
 const MOBILE_QUICK_LINKS = MAIN_NAV_LINKS;
@@ -78,9 +99,54 @@ const SESSION_ALL_CLASS = cn(
 );
 const SESSION_ALL_TEXT = "一覧で見る";
 
+const DESKTOP_ITEM_CLASS =
+  "flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-mirai-text transition-colors hover:bg-muted/50 focus-visible:bg-muted/50";
+
 /**
- * PC版: カーソルを合わせる（キーボードならフォーカスする）と会期を縦に並べて出す。
- * 見出し自体も一覧ページへのリンクのまま残す。CSS だけで開閉するので JS の状態を持たない。
+ * PC版の大分類: カーソルを合わせる（キーボードならフォーカスする）と中分類を縦に並べて出す。
+ * CSS だけで開閉するので JS の状態を持たない。ヘッダーの右端に近いので右揃えで開く
+ */
+function DesktopCategoryMenu({
+  category: { label, icon: Icon, items },
+  sessions,
+}: {
+  category: NavCategory;
+  sessions: HeaderSessionLink[];
+}) {
+  return (
+    <div className="group/cat relative">
+      <button type="button" className={DESKTOP_LINK_CLASS}>
+        <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent xl:block" />
+        {label}
+        <ChevronDown
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0 text-mirai-text-muted transition-transform group-hover/cat:rotate-180 group-focus-within/cat:rotate-180"
+        />
+      </button>
+      {/* pt で見出しとの隙間を埋め、カーソルを下へ動かしても閉じないようにする */}
+      <div className="invisible absolute top-full right-0 z-50 pt-1 opacity-0 transition-opacity group-hover/cat:visible group-hover/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:opacity-100">
+        <ul className="min-w-56 rounded-md border border-mirai-border bg-white p-1 shadow-md">
+          {items.map((item) => (
+            <li key={item.label}>
+              {item.withSessionMenu && sessions.length > 0 ? (
+                <DesktopSessionMenu item={item} sessions={sessions} />
+              ) : (
+                <Link href={item.href as Route} className={DESKTOP_ITEM_CLASS}>
+                  <item.icon className="h-4 w-4 shrink-0 text-primary-accent" />
+                  {item.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * PC版の「会期ごとのまとめ」: 大分類の中で、カーソルを合わせると会期の一覧を左側に出す。
+ * 見出し自体も一覧ページへのリンクのまま残す。
  * 一覧は見えていなくても DOM にあるので、ページを開くたびに全会期を先読みしないよう prefetch を切る
  */
 function DesktopSessionMenu({
@@ -91,17 +157,17 @@ function DesktopSessionMenu({
   sessions: HeaderSessionLink[];
 }) {
   return (
-    <div className="group relative">
-      <Link href={href as Route} className={DESKTOP_LINK_CLASS}>
-        <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent xl:block" />
-        {label}
-        <ChevronDown
+    <div className="group/sess relative">
+      <Link href={href as Route} className={DESKTOP_ITEM_CLASS}>
+        <ChevronLeft
           aria-hidden="true"
-          className="h-3.5 w-3.5 shrink-0 text-mirai-text-muted transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
+          className="-ml-1 h-3.5 w-3.5 shrink-0 text-mirai-text-muted"
         />
+        <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
+        {label}
       </Link>
-      {/* pt で見出しとの隙間を埋め、カーソルを下へ動かしても閉じないようにする */}
-      <div className="invisible absolute top-full left-0 z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+      {/* pr で隙間を埋め、カーソルを左へ動かしても閉じないようにする */}
+      <div className="invisible absolute top-0 right-full z-50 pr-1 opacity-0 transition-opacity group-hover/sess:visible group-hover/sess:opacity-100 group-focus-within/sess:visible group-focus-within/sess:opacity-100">
         <ul className="max-h-[70vh] min-w-56 overflow-y-auto rounded-md border border-mirai-border bg-white p-1 shadow-md">
           {sessions.map((session) => (
             <li key={session.id}>
@@ -236,29 +302,14 @@ export function HeaderClient({ sessions }: { sessions: HeaderSessionLink[] }) {
               className="hidden items-center gap-1 lg:flex"
               aria-label="主要ナビゲーション"
             >
-              {/* lg（1024px）では7項目が収まらないため、アイコンは xl 以上でだけ出し、余白も詰める */}
-              {DESKTOP_NAV_LINKS.map((item) => {
-                const { label, href, icon: Icon } = item;
-                if (item.withSessionMenu && sessions.length > 0) {
-                  return (
-                    <DesktopSessionMenu
-                      key={label}
-                      item={item}
-                      sessions={sessions}
-                    />
-                  );
-                }
-                return (
-                  <Link
-                    key={label}
-                    href={href as Route}
-                    className={DESKTOP_LINK_CLASS}
-                  >
-                    <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent xl:block" />
-                    {label}
-                  </Link>
-                );
-              })}
+              {/* アイコンは xl 以上でだけ出し、lg（1024px）では余白も詰める */}
+              {DESKTOP_NAV_CATEGORIES.map((category) => (
+                <DesktopCategoryMenu
+                  key={category.label}
+                  category={category}
+                  sessions={sessions}
+                />
+              ))}
             </nav>
 
             {/* モバイル用検索アイコン（lg未満のみ表示） */}

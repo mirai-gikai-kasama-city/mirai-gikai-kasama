@@ -15,6 +15,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,8 +42,7 @@ type NavLinkItem = {
 
 export type HeaderSessionLink = { id: string; name: string };
 
-// lg以上（デスクトップ）: ロゴ右側に主要ページへのテキストリンクを並べる
-// 主要ページへのリンク。PC（ロゴ右側のテキストリンク）とスマホ（2段目の横スクロール）で同じ並び
+// 「くわしく調べるシリーズ」の中分類。PCとスマホで同じ並び
 const MAIN_NAV_LINKS: NavLinkItem[] = [
   { label: "議案を検索", href: routes.search(), icon: FileText },
   {
@@ -65,8 +65,8 @@ type NavCategory = {
   items: NavLinkItem[];
 };
 
-// lg以上（デスクトップ）: 大分類2つを並べ、カーソルを合わせると中分類が開く
-const DESKTOP_NAV_CATEGORIES: NavCategory[] = [
+// 大分類2つ。PCはカーソルを合わせると、スマホは押すと中分類が開く
+const NAV_CATEGORIES: NavCategory[] = [
   {
     label: "そもそもを知るシリーズ",
     icon: BookOpen,
@@ -81,14 +81,12 @@ const DESKTOP_NAV_CATEGORIES: NavCategory[] = [
   },
 ];
 
-// lg未満（モバイル）
-const MOBILE_QUICK_LINKS = MAIN_NAV_LINKS;
-
 const DESKTOP_LINK_CLASS =
   "flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-mirai-text transition-colors hover:bg-muted/50 xl:px-3 xl:text-sm";
 
+// 幅375pxでも大分類2つが横に並ぶよう、sm未満は文字を詰めてアイコンを省く
 const MOBILE_LINK_CLASS =
-  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-mirai-border bg-white px-3 py-1.5 text-sm font-medium text-mirai-text transition-all hover:bg-mirai-surface-key active:scale-95";
+  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-mirai-border bg-white px-2.5 py-1.5 text-[13px] font-medium text-mirai-text transition-all hover:bg-mirai-surface-key active:scale-95 sm:gap-1.5 sm:px-3 sm:text-sm";
 
 const MENU_ITEM_BASE_CLASS =
   "block whitespace-nowrap rounded-md px-3 py-2 transition-colors hover:bg-muted/50 focus:bg-muted/50 focus-visible:bg-muted/50";
@@ -191,21 +189,31 @@ function DesktopSessionMenu({
   );
 }
 
+const MOBILE_ITEM_CLASS =
+  "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-mirai-text";
+
 /**
- * スマホ版: カーソルを合わせる操作が無いので、押すと会期の一覧が下に開く。
- * 一覧ページへは、開いた一覧の最後の「一覧で見る」から移る
+ * スマホ版の大分類: 押すと中分類が下に開く。横に開く場所が無いので、
+ * 「会期ごとのまとめ」は押すと会期の一覧がメニューの中で下に広がる（メニューは閉じない）。
+ * 一覧ページへは、広がった一覧の最後の「一覧で見る」から移る
  */
-function MobileSessionMenu({
-  item: { label, href, icon: Icon },
+function MobileCategoryMenu({
+  category: { label, icon: Icon, items },
   sessions,
 }: {
-  item: NavLinkItem;
+  category: NavCategory;
   sessions: HeaderSessionLink[];
 }) {
+  const [sessionsOpen, setSessionsOpen] = useState(false);
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu
+      modal={false}
+      onOpenChange={(open) => {
+        if (!open) setSessionsOpen(false);
+      }}
+    >
       <DropdownMenuTrigger className={cn("group", MOBILE_LINK_CLASS)}>
-        <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
+        <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent sm:block" />
         {label}
         <ChevronDown
           aria-hidden="true"
@@ -216,44 +224,77 @@ function MobileSessionMenu({
         align="start"
         className="max-h-[70vh] min-w-56 border-mirai-border bg-white"
       >
-        {sessions.map((session) => (
-          <DropdownMenuItem key={session.id} asChild>
-            <Link
-              href={routes.sessionSummary(session.id) as Route}
-              className={SESSION_ITEM_CLASS}
-            >
-              {session.name}
-            </Link>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator className="bg-mirai-border" />
-        <DropdownMenuItem asChild>
-          <Link href={href as Route} className={SESSION_ALL_CLASS}>
-            {SESSION_ALL_TEXT}
-          </Link>
-        </DropdownMenuItem>
+        {items.map((item) =>
+          item.withSessionMenu && sessions.length > 0 ? (
+            <Fragment key={item.label}>
+              <DropdownMenuItem
+                aria-expanded={sessionsOpen}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setSessionsOpen((v) => !v);
+                }}
+                className={MOBILE_ITEM_CLASS}
+              >
+                <item.icon className="h-4 w-4 shrink-0 text-primary-accent" />
+                {item.label}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "ml-auto h-3.5 w-3.5 shrink-0 text-mirai-text-muted transition-transform",
+                    sessionsOpen && "rotate-180"
+                  )}
+                />
+              </DropdownMenuItem>
+              {sessionsOpen && (
+                <div className="ml-5 border-l border-mirai-border pl-1">
+                  {sessions.map((session) => (
+                    <DropdownMenuItem key={session.id} asChild>
+                      <Link
+                        href={routes.sessionSummary(session.id) as Route}
+                        className={SESSION_ITEM_CLASS}
+                      >
+                        {session.name}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator className="bg-mirai-border" />
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={item.href as Route}
+                      className={SESSION_ALL_CLASS}
+                    >
+                      {SESSION_ALL_TEXT}
+                    </Link>
+                  </DropdownMenuItem>
+                </div>
+              )}
+            </Fragment>
+          ) : (
+            <DropdownMenuItem key={item.label} asChild>
+              <Link href={item.href as Route} className={MOBILE_ITEM_CLASS}>
+                <item.icon className="h-4 w-4 shrink-0 text-primary-accent" />
+                {item.label}
+              </Link>
+            </DropdownMenuItem>
+          )
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 /**
- * スマホ・タブレット（lg未満）用の主要ページへのボタン。ヘッダー2段目と、
+ * スマホ・タブレット（lg未満）用の大分類ボタン。ヘッダー2段目と、
  * TOPのヒーロー（見出しの下）で同じものを使う
  */
 export function QuickNavLinks({ sessions }: { sessions: HeaderSessionLink[] }) {
-  return MOBILE_QUICK_LINKS.map((item) => {
-    const { label, href, icon: Icon } = item;
-    if (item.withSessionMenu && sessions.length > 0) {
-      return <MobileSessionMenu key={label} item={item} sessions={sessions} />;
-    }
-    return (
-      <Link key={label} href={href as Route} className={MOBILE_LINK_CLASS}>
-        <Icon className="h-4 w-4 shrink-0 text-primary-accent" />
-        {label}
-      </Link>
-    );
-  });
+  return NAV_CATEGORIES.map((category) => (
+    <MobileCategoryMenu
+      key={category.label}
+      category={category}
+      sessions={sessions}
+    />
+  ));
 }
 
 // 難易度切り替え（説明をもっと詳しく）は、田川市版では hard 難易度の
@@ -303,7 +344,7 @@ export function HeaderClient({ sessions }: { sessions: HeaderSessionLink[] }) {
               aria-label="主要ナビゲーション"
             >
               {/* アイコンは xl 以上でだけ出し、lg（1024px）では余白も詰める */}
-              {DESKTOP_NAV_CATEGORIES.map((category) => (
+              {NAV_CATEGORIES.map((category) => (
                 <DesktopCategoryMenu
                   key={category.label}
                   category={category}

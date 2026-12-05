@@ -156,10 +156,6 @@ export function TwoRepresentativesDiagram() {
         <SideArrow label="議案（予算・条例など）を出す" toward="council" />
         <SideArrow label="議決する・一般質問でただす" toward="mayor" />
       </div>
-
-      <figcaption className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
-        市長と議員は、どちらも市民が選挙で選ぶ代表です。
-      </figcaption>
     </figure>
   );
 }

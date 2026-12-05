@@ -2,7 +2,6 @@
 
 import {
   FileText,
-  History,
   Home,
   Info,
   Landmark,
@@ -65,11 +64,6 @@ const NAV_GROUPS: NavGroup[] = [
         label: SESSION_ARCHIVE_LABEL,
         href: routes.sessionArchive(),
         icon: Landmark,
-      },
-      {
-        label: "過去の会期から議案を見る",
-        href: routes.archive(),
-        icon: History,
       },
     ],
   },

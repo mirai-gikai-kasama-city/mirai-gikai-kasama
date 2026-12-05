@@ -18,10 +18,6 @@ const links: FooterLinkItem[] = [
     href: routes.sessionArchive(),
   },
   {
-    label: "過去の会期",
-    href: routes.archive(),
-  },
-  {
     label: "利用規約",
     href: routes.terms(),
   },

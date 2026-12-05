@@ -38,10 +38,6 @@ export const primaryLinks: FooterLink[] = [
     href: routes.sessionArchive(),
   },
   {
-    label: "過去の会期",
-    href: routes.archive(),
-  },
-  {
     label: "情報のもと（出典）",
     href: routes.sources(),
   },

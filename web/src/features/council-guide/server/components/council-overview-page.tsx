@@ -15,7 +15,7 @@ export function CouncilOverviewPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>市議会は何をするところ？</SectionHeading>
         <p className={GUIDE_TEXT}>
-          市のことは、本来は市民みんなで話し合って決めるのが基本です。
+          市のことは、市民みんなで話し合って決めるというのが理想だと思います。
           でも、全員が集まって話し合うことはできません。そこで、選挙で代表を選びます。
           その代表が、市長と市議会議員です。
           市長と議員を、市民がそれぞれ別の選挙で選ぶこのしくみを

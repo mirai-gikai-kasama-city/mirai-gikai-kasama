@@ -316,10 +316,11 @@ export interface PresidingOfficerTerm {
 }
 
 const R4_1_RINJI: ChangeSource = {
-  label: "令和4年第1回臨時会 会議録（12月27日、議長・副議長の選挙）",
+  // 書き方は前の期（member-terms.ts）の出典とそろえる: 「〇〇 会議録（年月日）」
+  label: "令和4年第1回臨時会 会議録（令和4年12月27日）",
 };
 const R6_4_TEIREI_LAST_DAY: ChangeSource = {
-  label: "令和6年第4回定例会 会議録（12月13日、議長・副議長の辞職と選挙）",
+  label: "令和6年第4回定例会 会議録（令和6年12月13日）",
 };
 
 /** 今期の議長・副議長。就任の順 */

@@ -13,7 +13,7 @@ export function CouncilOverviewPage() {
       lead="市議会は何をするところで、市長とはどんな関係なのか。そもそもの部分をまとめました。"
     >
       <section className="flex flex-col gap-4">
-        <SectionHeading>市議会は何をするところ？</SectionHeading>
+        <SectionHeading>市の政治の仕組み</SectionHeading>
         <p className={GUIDE_TEXT}>
           市のことは、市民みんなで話し合って決めるというのが理想だと思います。
           でも、全員が集まって話し合うことはできません。そこで、選挙で代表を選びます。

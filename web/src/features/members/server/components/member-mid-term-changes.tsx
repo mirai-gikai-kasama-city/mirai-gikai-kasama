@@ -66,7 +66,7 @@ export function MemberMidTermChanges() {
             期の途中で就任した議員
           </h2>
           <p className="mb-3 text-xs text-mirai-text-muted">
-            補欠選挙などで今期の途中から議員になった人です（上の一覧にも載っています）。
+            補欠選挙で今期の途中から議員になった人です（上の一覧にも載っています）。
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {joins.map(({ join, profile }) => (
@@ -105,7 +105,7 @@ export function MemberMidTermChanges() {
             期の途中で退任した議員
           </h2>
           <p className="mb-3 text-xs text-mirai-text-muted">
-            今期の途中で議員でなくなった人です。退任した順に並べています。
+            今期の途中で議員ではなくなった人です。退任した順に並べています。
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {DEPARTED_MEMBERS.map((member) => (

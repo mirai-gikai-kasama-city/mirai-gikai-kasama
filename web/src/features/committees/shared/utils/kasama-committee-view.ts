@@ -68,13 +68,20 @@ export function formatSessionKey(sessionKey: string): string {
 
 /**
  * 会期を新しい順に並べるための数（西暦×100＋回）。形が違うキーは -1（最後に回す）。
- * 定例会と臨時会は同じ年の中で通し番号ではないので、同じ回なら定例会を先にする
+ * 定例会と臨時会は同じ年の中で通し番号ではないので、同じ回なら定例会を先にする。
+ * 2019年は平成31年（4月まで）の会期を令和元年の会期より前にする
  */
 function sessionOrder(sessionKey: string): number {
   const m = sessionKey.match(SESSION_KEY_PATTERN);
   if (!m) return -1;
-  const westernYear = Number(m[2]) + (m[1] === "h" ? 1988 : 2018);
-  return westernYear * 1000 + Number(m[3]) * 10 + (m[4] === "teirei" ? 1 : 0);
+  const isReiwa = m[1] === "r";
+  const westernYear = Number(m[2]) + (isReiwa ? 2018 : 1988);
+  return (
+    westernYear * 1000 +
+    (isReiwa ? 500 : 0) +
+    Number(m[3]) * 10 +
+    (m[4] === "teirei" ? 1 : 0)
+  );
 }
 
 /** 委員会のページに出す、付託された議案1件 */

@@ -150,6 +150,22 @@ describe("groupReferralsForCommittee", () => {
     ]);
   });
 
+  it("平成31年第1回定例会は令和元年第1回臨時会より前に置く", () => {
+    const sessions = groupReferralsForCommittee(
+      [
+        referral("a", "kasama-r1-1-rinji", "教育福祉委員会"),
+        referral("b", "kasama-h31-1-teirei", "教育福祉委員会"),
+        referral("c", "kasama-r1-2-teirei", "教育福祉委員会"),
+      ],
+      "kyoiku-fukushi"
+    );
+    expect(sessions.map((s) => s.sessionKey)).toEqual([
+      "kasama-r1-2-teirei",
+      "kasama-r1-1-rinji",
+      "kasama-h31-1-teirei",
+    ]);
+  });
+
   it("付託が無ければ空の配列", () => {
     expect(groupReferralsForCommittee([], "somu-kikaku")).toEqual([]);
   });

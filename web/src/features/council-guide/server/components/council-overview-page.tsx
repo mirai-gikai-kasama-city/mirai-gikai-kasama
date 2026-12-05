@@ -40,7 +40,7 @@ export function CouncilOverviewPage() {
         </p>
         <p className={GUIDE_TEXT}>
           地方は<strong>二元代表制</strong>です。
-          市長も議員も市民が直接選ぶので、市長と議会はどちらも市民に対して責任を負い、
+          市長も議員も市民が直接選ぶので、
           おたがいに独立した立場で、ほどよい緊張感をもってチェックし合うことが期待されています。
         </p>
         <SystemComparison />

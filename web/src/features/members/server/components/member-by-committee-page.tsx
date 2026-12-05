@@ -51,7 +51,7 @@ export function MemberByCommitteePage() {
     <MemberListShell
       view="committee"
       title="所属委員会ごとの議員"
-      lead="笠間市議会の現職の議員を、公式名簿の所属委員会ごとにまとめています。議員は複数の委員会に入るため、同じ議員が複数の委員会に出ます。委員会の中は委員長・副委員長・議席番号の順です。"
+      lead="議員は複数の委員会に入るため、同じ議員が複数の委員会に出ます。委員会の中は委員長・副委員長・議席番号の順です。"
     >
       <nav aria-label="委員会" className="mb-8 rounded-md bg-white px-4 py-3">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">

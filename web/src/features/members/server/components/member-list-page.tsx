@@ -21,7 +21,7 @@ export function MemberListPage() {
     <MemberListShell
       view="seat"
       title="議員一覧"
-      lead="笠間市議会の今の任期の議員を、議席番号の順に並べています。任期の途中で就任・退任した議員は、ページの下にまとめています。"
+      lead="任期の途中で就任・退任した議員は、ページの下にまとめています。"
     >
       <p className="mb-3 text-sm text-mirai-text-secondary">
         現職 {members.length}人

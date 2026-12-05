@@ -164,12 +164,12 @@ export function MemberMidTermChanges() {
     <>
       <MidTermChangeSection
         title="任期の途中で就任した議員"
-        description="補欠選挙で今期の途中から議員になった人です（上の一覧にも載っています）。"
+        description="補欠選挙で今の任期の途中から議員になった人です（上の一覧にも載っています）。"
         items={joins}
       />
       <MidTermChangeSection
         title="任期の途中で退任した議員"
-        description="今期の途中で議員ではなくなった人です。退任した順に並べています。"
+        description="今の任期の途中で議員ではなくなった人です。退任した順に並べています。"
         items={departures}
         departed
       />
@@ -243,12 +243,12 @@ export function PastTermMidTermChanges({ term }: { term: CouncilTerm }) {
     <>
       <MidTermChangeSection
         title="任期の途中で就任した議員"
-        description="補欠選挙でこの期の途中から議員になった人です（上の一覧にも載っています）。"
+        description="補欠選挙でこの任期の途中から議員になった人です（上の一覧にも載っています）。"
         items={joins}
       />
       <MidTermChangeSection
         title="任期の途中で退任した議員"
-        description="この期の途中で議員ではなくなった人です。退任した順に並べています。"
+        description="この任期の途中で議員ではなくなった人です。退任した順に並べています。"
         items={departures}
         departed
       />

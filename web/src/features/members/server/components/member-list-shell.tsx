@@ -24,10 +24,10 @@ import { CURRENT_TERM_ID } from "../../shared/utils/term-rosters";
 
 export type { MemberListView };
 
-const VIEWS: { view: MemberListView; label: string }[] = [
-  { view: "seat", label: "議席番号順" },
-  { view: "faction", label: "党派・会派ごと" },
-  { view: "committee", label: "所属委員会ごと" },
+const VIEWS: { view: MemberListView; label: string; verb: string }[] = [
+  { view: "seat", label: "議席番号順", verb: "並べています" },
+  { view: "faction", label: "党派・会派ごと", verb: "まとめています" },
+  { view: "committee", label: "所属委員会ごと", verb: "まとめています" },
 ];
 
 const CHIP_CLASS =
@@ -38,8 +38,10 @@ const CHIP_OTHER =
 
 interface MemberListShellProps {
   view: MemberListView;
+  /** パンくずの最後に出す名前（見出しはどの見せ方でも「議員一覧」） */
   title: string;
-  lead: string;
+  /** 冒頭の文の出だし（任期と並べ方）に続ける文。無ければ出だしだけ */
+  lead?: string;
   /** 任期の id（既定は今の任期） */
   termId?: string;
   children: ReactNode;
@@ -56,6 +58,9 @@ export function MemberListShell({
   const isCurrent = termId === CURRENT_TERM_ID;
   const isTop = view === "seat" && isCurrent;
   const views = availableViews(termId);
+  const termLabel =
+    COUNCIL_TERMS.find((term) => term.id === termId)?.shortLabel ?? "";
+  const viewItem = VIEWS.find((item) => item.view === view) ?? VIEWS[0];
   // 任期を切り替えるときは、その任期で出せる見せ方なら同じ見せ方のまま移る
   const hrefForTerm = (id: string) =>
     memberListHref(availableViews(id).includes(view) ? view : "seat", id);
@@ -65,9 +70,13 @@ export function MemberListShell({
       <Container className="py-8">
         <div className="flex flex-col gap-1.5 pb-4">
           <h1 className="text-[22px] font-bold text-black leading-[1.48]">
-            {title}
+            議員一覧
           </h1>
-          <p className="text-xs text-mirai-text-secondary">{lead}</p>
+          {/* 出だしは、選んでいる任期と並べ方のタブの文字に合わせる */}
+          <p className="text-xs text-mirai-text-secondary">
+            笠間市議会の<strong>「{termLabel}」</strong>の議員を、
+            <strong>「{viewItem.label}」</strong>に{viewItem.verb}。{lead}
+          </p>
         </div>
 
         <nav aria-label="任期" className="mb-3">

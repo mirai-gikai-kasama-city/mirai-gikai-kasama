@@ -126,7 +126,7 @@ export function PastTermByFactionPage({ term }: { term: CouncilTerm }) {
       view="faction"
       termId={term.id}
       title={`${termTitle(term)}の党派・会派ごとの議員`}
-      lead="前の任期の議員を、会派別名簿や会議録の名乗りで確かめた党派・会派ごとにまとめています。会派はそれぞれの資料の時点のもので、期の途中で会派が変わった議員もいます。"
+      lead="会派はそれぞれの資料の時点のもので、任期の途中で会派が変わった議員もいます。"
     >
       <AffiliationNote term={term} />
       <div className="flex flex-col gap-8">
@@ -158,7 +158,7 @@ export function PastTermByCommitteePage({ term }: { term: CouncilTerm }) {
       view="committee"
       termId={term.id}
       title={`${termTitle(term)}の所属委員会ごとの議員`}
-      lead="前の任期の委員会の名簿を、選任・改選・補充のたびに、資料の並びのまま載せています。委員会の顔ぶれは期の途中の改選で変わります。"
+      lead="委員会の名簿を、選任・改選・補充のたびに、資料の並びのまま載せています。委員会の顔ぶれは任期の途中の改選で変わります。"
     >
       <div className="flex flex-col gap-10">
         {term.committeeSelections.map((selection) => (

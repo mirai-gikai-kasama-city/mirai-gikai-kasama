@@ -145,7 +145,7 @@ export function seatWhenLeft(member: TermMember): number | null {
 }
 
 /**
- * 前の期の議員一覧のリード文。一覧の並び（途中で就任した人は最後）と、
+ * 前の期の議員一覧のリード文（出だしの後ろ）。一覧の並び（途中で就任した人は最後）と、
  * 一覧の下の「期の途中で就任・退任した議員」の欄に合わせる
  */
 export function pastTermListLead(joined: number, left: number): string {
@@ -163,7 +163,8 @@ export function pastTermListLead(joined: number, left: number): string {
       : left > 0
         ? "任期の途中で退任した議員の経緯は、ページの下にまとめています。"
         : "";
-  return `議席番号の順に並べています。${order}${below}`;
+  // 「議席番号順に並べています」の出だしは MemberListShell が付ける
+  return `${order}${below}`;
 }
 
 export interface PastFactionGroup {

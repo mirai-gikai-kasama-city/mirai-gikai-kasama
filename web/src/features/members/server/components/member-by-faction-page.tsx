@@ -19,7 +19,7 @@ export function MemberByFactionPage() {
     <MemberListShell
       view="faction"
       title="党派・会派ごとの議員"
-      lead="笠間市議会の現職の議員を、公式名簿の党派・会派ごとにまとめています。会派に入っている議員は会派で、会派に入っていない議員は党派でまとめ、人数の多い順に並べています。"
+      lead="会派に入っている議員は会派で、会派に入っていない議員は党派でまとめ、人数の多い順に並べています。"
     >
       <div className="mb-8 rounded-md bg-white px-4 py-3">
         <p className="text-xs text-mirai-text-muted">党派・会派</p>

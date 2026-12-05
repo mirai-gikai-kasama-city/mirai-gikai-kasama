@@ -80,6 +80,9 @@ export function CouncilOrganizationPage() {
           は、議長が病気や出張などでいないときや、議長がいなくなったときに、議長の代わりを務めます。
           議長の仕事を手伝う役（補助）ではなく、議長に代わってその仕事を行う役（代理）です。
         </p>
+        <TextLink href={routes.memberChairs() as Route} className="text-sm">
+          議長・副議長一覧を見る
+        </TextLink>
       </section>
 
       <section className="flex flex-col gap-4">

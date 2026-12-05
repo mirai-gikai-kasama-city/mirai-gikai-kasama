@@ -111,6 +111,8 @@ export const routes = {
   memberArchive: () => "/members" as const,
   memberByFaction: () => "/members/by-faction" as const,
   memberByCommittee: () => "/members/by-committee" as const,
+  /** 議長・副議長一覧（合併からの歴代の議長・副議長を任期ごとに） */
+  memberChairs: () => "/members/chairs" as const,
   /** 前の任期の議員一覧（今の任期は memberArchive）。termId は "2018-12" のような任期の id */
   memberTermArchive: (termId: string) => `/members/terms/${termId}` as const,
   memberTermByFaction: (termId: string) =>

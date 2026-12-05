@@ -308,6 +308,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
+    // 議長・副議長一覧は静的データ（会議録から起こした名簿）なので lastModified を付けない
+    {
+      url: `${baseUrl}${routes.memberChairs()}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
     // 委員会の一覧と委員会ごとのページ。条例と名簿からなる固定の説明なので月次の扱い
     {
       url: `${baseUrl}${routes.committees()}`,

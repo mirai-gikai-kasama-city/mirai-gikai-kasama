@@ -19,14 +19,18 @@ const REGULAR_SESSION_MONTHS = ["3月", "6月", "9月", "12月"] as const;
  * 塗りの色は上の月の枠とそろえる（定例会は薄い緑、臨時会は薄いベージュ）
  */
 function SessionMeetingsDiagram() {
+  // 臨時会は委員会の付託を省略して本会議だけで決めることがある（会議録で確かめた: 令和4年第1回・令和5年第1回など）。
+  // そのため臨時会の委員会だけ点線にして「開かないこともある」と添える（運営者の判断 2026-12-05）
   const sessions = [
-    { name: "定例会", fill: "bg-mirai-surface-key" },
-    { name: "臨時会", fill: "bg-mirai-surface" },
+    { name: "定例会", fill: "bg-mirai-surface-key", committeeOptional: false },
+    { name: "臨時会", fill: "bg-mirai-surface", committeeOptional: true },
   ] as const;
+  const box =
+    "rounded-lg border-2 bg-white px-2 py-1.5 text-center text-sm font-bold text-mirai-text";
   return (
     <figure className="grid grid-cols-2 gap-3">
       <figcaption className="sr-only">
-        定例会にも臨時会にも、本会議と委員会があります
+        定例会にも臨時会にも本会議と委員会があります。臨時会では委員会を開かないこともあります
       </figcaption>
       {sessions.map((session) => (
         <div
@@ -36,14 +40,19 @@ function SessionMeetingsDiagram() {
           <span className="text-center text-base font-bold text-mirai-text">
             {session.name}
           </span>
-          {["本会議", "委員会"].map((meeting) => (
+          <span className={`${box} border-mirai-border`}>本会議</span>
+          {session.committeeOptional ? (
             <span
-              key={meeting}
-              className="rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold text-mirai-text"
+              className={`${box} flex flex-col border-dashed border-mirai-text-muted`}
             >
-              {meeting}
+              委員会
+              <span className="text-[11px] font-normal text-mirai-text-secondary">
+                開かないこともある
+              </span>
             </span>
-          ))}
+          ) : (
+            <span className={`${box} border-mirai-border`}>委員会</span>
+          )}
         </div>
       ))}
     </figure>

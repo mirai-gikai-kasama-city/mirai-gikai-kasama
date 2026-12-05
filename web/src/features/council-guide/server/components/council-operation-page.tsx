@@ -50,7 +50,7 @@ function SessionMeetingsDiagram() {
       fill: "bg-mirai-surface",
       committeeOptional: true,
       first: ["議案の説明・質疑"],
-      second: ["委員会からの報告", "議案の採決"],
+      second: ["委員会からの報告（開いたとき）", "議案の採決"],
     },
   ] as const;
   const box =

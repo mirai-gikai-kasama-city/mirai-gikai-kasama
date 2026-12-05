@@ -129,7 +129,7 @@ export function SearchClient({ items }: SearchClientProps) {
                 テーマで探す
               </h2>
               <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-                議案名と概要に含まれる言葉で、暮らしのテーマごとにまとめています。1つの議案が複数のテーマに入ることもあります。どのテーマにも当てはまらない議案は「その他」にまとめています。
+                議案名と概要に含まれる言葉で、テーマごとにまとめています。1つの議案が複数のテーマに入ることもあります。どのテーマにも当てはまらない議案は「その他」にまとめています。
               </p>
             </div>
             <ThemeGrid counts={themeCounts} onSelect={chooseTheme} unit="件" />

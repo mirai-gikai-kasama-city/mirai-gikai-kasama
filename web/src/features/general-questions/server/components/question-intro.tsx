@@ -3,12 +3,21 @@ import { TextLink } from "@/components/ui/text-link";
 import { SourceBadge } from "@/features/sources/shared/components/source-badge";
 import { routes } from "@/lib/routes";
 
-/** 一般質問とは何か（一覧・会期ページの冒頭で共通に使う説明）と、このページのもとの資料 */
-export function QuestionIntro() {
+/**
+ * 一般質問とは何か（一覧・会期ページの冒頭で共通に使う説明）と、このページのもとの資料。
+ * withSearchGuide は検索のある一覧ページだけで使う（会期ページには検索が無い）
+ */
+export function QuestionIntro({
+  withSearchGuide = false,
+}: {
+  withSearchGuide?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm leading-relaxed text-mirai-text-secondary">
         一般質問は、定例会ごとに設けられている場で、議員が市長や市の担当部署に対して市政全般について質問できます。
+        {withSearchGuide &&
+          "ここでは一般質問の検索ができます。キーワード、テーマ、議員で探すことができます。"}
       </p>
       <SourceBadge kind="official" detail="一般質問通告" className="bg-white" />
     </div>

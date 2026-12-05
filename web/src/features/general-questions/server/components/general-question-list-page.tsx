@@ -59,7 +59,7 @@ export function GeneralQuestionListPage({
             一般質問（議員が市に問うこと）
           </h1>
           <div className="mt-2">
-            <QuestionIntro />
+            <QuestionIntro withSearchGuide />
           </div>
         </Container>
       </div>

@@ -183,7 +183,7 @@ describe("createSourceResolver", () => {
         meetingDate: "2026-08-04",
       })
     ).toEqual({
-      href: "/committees/m2",
+      href: "/committees/meetings/m2",
       label: "議会運営委員会の記録",
       external: false,
     });

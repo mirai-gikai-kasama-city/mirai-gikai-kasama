@@ -83,7 +83,7 @@ export function CommitteeExplorer({ meetings }: CommitteeExplorerProps) {
     window.history.replaceState(
       null,
       "",
-      topic ? routes.committeesByTopic(topic) : routes.committees()
+      topic ? routes.committeesByTopic(topic) : routes.committeeMeetings()
     );
   };
 

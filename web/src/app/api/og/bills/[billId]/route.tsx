@@ -3,6 +3,7 @@ import { join } from "node:path";
 import {
   Building2,
   FileText,
+  HandCoins,
   HandHeart,
   HardHat,
   JapaneseYen,
@@ -10,6 +11,7 @@ import {
   Megaphone,
   Network,
   PieChart,
+  Route,
   Scale,
   Send,
   Users,
@@ -26,6 +28,8 @@ import {
   pickCoverVariant,
 } from "@/features/bills/shared/utils/bill-cover";
 import { getBillDateLabel } from "@/features/bills/shared/utils/bill-status";
+import { orderBillTags } from "@/features/bills/shared/utils/order-bill-tags";
+import { SITE_NAME } from "@/lib/seo/share-metadata";
 import {
   COVER_COLORS,
   type CoverFamily,
@@ -56,10 +60,15 @@ const CATEGORY_STYLE: Record<string, { family: CoverFamily; icon: string }> = {
   人事: { family: "sage", icon: Users },
   意見書: { family: "ochre", icon: Send },
   決議: { family: "ochre", icon: Megaphone },
+  "意見書・決議": { family: "ochre", icon: Send },
   "契約・工事": { family: "brown", icon: HardHat },
+  指定管理者: { family: "brown", icon: Building2 },
   "財産処分・取得": { family: "brown", icon: Building2 },
+  市道: { family: "brown", icon: Route },
+  損害賠償: { family: "ochre", icon: HandCoins },
   一部事務組合: { family: "beige", icon: Network },
   専決処分承認: { family: "beige", icon: Zap },
+  専決処分: { family: "beige", icon: Zap },
   "計画・構想": { family: "beige", icon: MapIcon },
   "請願・陳情": { family: "beige", icon: HandHeart },
   その他: { family: "beige", icon: FileText },
@@ -139,7 +148,10 @@ export async function GET(
     return new Response("Bill not found", { status: 404 });
   }
 
-  const categoryLabel = tags?.find((bt) => bt.tags !== null)?.tags?.label;
+  // 主のタグ（追加のタグ「専決処分」は後ろに回す）でカバーを決める
+  const categoryLabel = orderBillTags(
+    (tags ?? []).flatMap((bt) => (bt.tags ? [bt.tags] : []))
+  )[0]?.label;
   const categoryStyle =
     (categoryLabel && CATEGORY_STYLE[categoryLabel]) || DEFAULT_CATEGORY_STYLE;
   const variant = pickCoverVariant(bill.id, VARIANT_COUNT);
@@ -205,7 +217,7 @@ export async function GET(
           opacity: 0.7,
         }}
       >
-        みらい議会＠田川市
+        {SITE_NAME}
       </div>
 
       {/* メインテキスト */}

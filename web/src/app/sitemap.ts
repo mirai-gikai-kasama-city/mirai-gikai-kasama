@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
+import { isHiddenSectionPath } from "@/config/site-sections";
 import { getBillsLite } from "@/features/bills/server/loaders/get-bills";
 import { getCommitteeMeetings } from "@/features/committees/server/loaders/get-committee-meetings";
+import { KASAMA_COMMITTEES } from "@/features/committees/shared/data/kasama-committees";
 import { buildCommitteeGroups } from "@/features/committees/shared/utils/committee-groups";
 import { getCommitteeSlug } from "@/features/committees/shared/utils/committee-slug";
 import { getAllDietSessions } from "@/features/diet-sessions/server/loaders/get-all-diet-sessions";
@@ -12,9 +15,14 @@ import {
   getBillsWithMemberVotes,
   getBillsWithSponsors,
 } from "@/features/members/server/loaders/get-member-vote-data";
-import { aggregateMemberSummaries } from "@/features/members/shared/utils/aggregate-members";
+import { toMemberKey } from "@/features/members/shared/data/member-profiles";
+import { availableViews } from "@/features/members/shared/utils/member-list-href";
 import { PROPOSER_TYPES } from "@/features/members/shared/utils/proposer";
-import { extractFamilyName } from "@/features/members/shared/utils/sponsors";
+import {
+  ALL_MEMBER_KEYS,
+  CURRENT_TERM_ID,
+  TERM_ROSTERS,
+} from "@/features/members/shared/utils/term-rosters";
 import { getPublishedTopicPages } from "@/features/user-topic-analysis/server/loaders/get-published-topic-pages";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
@@ -97,7 +105,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     billsWithSponsors,
     ({ sponsors }) =>
       [...sponsors.proposers, ...sponsors.supporters].map((person) =>
-        extractFamilyName(person.name)
+        toMemberKey(person.name)
       ),
     ({ bill }) => bill.updated_at
   );
@@ -142,17 +150,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const memberUrls = aggregateMemberSummaries(billsWithMemberVotes).map(
-    (member) => ({
-      url: `${baseUrl}${routes.memberDetail(member.name)}`,
-      lastModified: latestOf([
-        latestBillByMemberVote.get(member.name),
-        latestBillByMemberSponsor.get(member.name),
-      ]),
+  // 議員ページは今の任期と前の任期のどれかにいた議員
+  const memberUrls = [...ALL_MEMBER_KEYS].map((key) => ({
+    url: `${baseUrl}${routes.memberDetail(key)}`,
+    lastModified: latestOf([
+      latestBillByMemberVote.get(key),
+      latestBillByMemberSponsor.get(key),
+    ]),
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
+  // 任期ごとのまとめと、前の任期の議員一覧（静的データなので lastModified を付けない）
+  const termUrls = TERM_ROSTERS.flatMap((term) => [
+    {
+      url: `${baseUrl}${routes.sessionTerm(term.id)}`,
       changeFrequency: "monthly" as const,
-      priority: 0.5,
-    })
-  );
+      priority: 0.6,
+    },
+    ...(term.id === CURRENT_TERM_ID
+      ? []
+      : [
+          routes.memberTermArchive(term.id),
+          ...(availableViews(term.id).includes("faction")
+            ? [routes.memberTermByFaction(term.id)]
+            : []),
+          routes.memberTermByCommittee(term.id),
+        ].map((path) => ({
+          url: `${baseUrl}${path}`,
+          changeFrequency: "yearly" as const,
+          priority: 0.4,
+        }))),
+  ]);
 
   // 会期別議案一覧（/archive/{slug}/bills）。slug未設定の会期は除外
   const archiveSessionUrls = sessions
@@ -213,12 +242,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publishedBillIds = new Set(bills.map((bill) => bill.id));
   const topicUrls = buildTopicSitemapEntries({
     baseUrl,
-    pages: topicPages,
+    pages: AI_FEATURES_ENABLED ? topicPages : [],
     publishedBillIds,
   });
-  const interviewUrls = buildInterviewSitemapEntries({ baseUrl, bills });
+  const interviewUrls = buildInterviewSitemapEntries({
+    baseUrl,
+    bills: AI_FEATURES_ENABLED ? bills : [],
+  });
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
       // トップも他の一覧系と同じく実データの更新に連動させる
@@ -263,15 +295,39 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
+    // 議員一覧の別の見せ方（中身は同じ名簿なので一覧より少し低くする）
+    ...[routes.memberByFaction(), routes.memberByCommittee()].map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: latestBillUpdatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
     {
       url: `${baseUrl}${routes.archive()}`,
       lastModified: latestOf([latestBillUpdatedAt, latestSessionUpdatedAt]),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
-    // 委員会の記録の一覧は、議案ではなく委員会記録の更新に連動させる
+    // 議長・副議長一覧は静的データ（会議録から起こした名簿）なので lastModified を付けない
+    {
+      url: `${baseUrl}${routes.memberChairs()}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
+    // 委員会の一覧と委員会ごとのページ。条例と名簿からなる固定の説明なので月次の扱い
     {
       url: `${baseUrl}${routes.committees()}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
+    ...KASAMA_COMMITTEES.map((committee) => ({
+      url: `${baseUrl}${routes.committeeDetail(committee.slug)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+    // 委員会の会議録の一覧（田川市版。笠間市では隠しているので最後の filter で外れる）
+    {
+      url: `${baseUrl}${routes.committeeMeetings()}`,
       lastModified: latestCommitteeUpdatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.7,
@@ -289,6 +345,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
+    // 「そもそもを知るページ」の4ページ（議会の仕組みの説明）。固定の説明なので月次の扱い
+    ...[
+      routes.council(),
+      routes.councilOrganization(),
+      routes.councilOperation(),
+      routes.councilPowers(),
+    ].map((path) => ({
+      url: `${baseUrl}${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     // 出典の説明ページ。中の件数は委員会記録に連動するが、説明が主なので月次の扱い
     {
       url: `${baseUrl}${routes.sources()}`,
@@ -312,6 +379,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...archiveSessionUrls,
     ...tagUrls,
     ...memberUrls,
+    ...termUrls,
     ...proposerUrls,
     ...committeeGroupUrls,
     ...committeeMeetingUrls,
@@ -319,4 +387,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...topicUrls,
     ...interviewUrls,
   ];
+
+  return entries.filter(
+    (entry) => !isHiddenSectionPath(new URL(entry.url).pathname)
+  );
 }

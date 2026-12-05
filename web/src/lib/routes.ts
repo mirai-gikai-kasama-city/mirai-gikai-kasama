@@ -9,6 +9,9 @@
 /** 委員会記録一覧でテーマ絞り込みを載せるクエリ名（routes.committeesByTopic と CommitteeExplorer が共有） */
 export const COMMITTEE_TOPIC_PARAM = "topic";
 
+/** 任期の一覧（routes.sessionArchive）のページ名。ナビ・パンくず・見出しで同じ名前を使う */
+export const SESSION_ARCHIVE_LABEL = "任期ごとのまとめ";
+
 export const routes = {
   // ── 静的ルート ──────────────────────────────────────
   home: () => "/" as const,
@@ -17,6 +20,15 @@ export const routes = {
   search: () => "/search" as const,
   /** 情報のもと（出典）の種類と読み方の説明 */
   sources: () => "/sources" as const,
+  // 「そもそもを知るページ」の4ページ（市の「議会の役割としくみ」の4ページに対応）
+  /** 市議会とは（市議会と市長の関係、二元代表制。市の「市政と市議会」に対応） */
+  council: () => "/council" as const,
+  /** 市議会の組織（議員・議長と副議長・議会事務局） */
+  councilOrganization: () => "/council/organization" as const,
+  /** 市議会の運営（定例会と臨時会・本会議・委員会） */
+  councilOperation: () => "/council/operation" as const,
+  /** 市議会の権限 */
+  councilPowers: () => "/council/powers" as const,
 
   // ── 議案 ──────────────────────────────────────────
   billDetail: (billId: string) => `/bills/${billId}` as const,
@@ -53,8 +65,11 @@ export const routes = {
   archive: () => "/archive" as const,
   archiveSessionBills: (slug: string) => `/archive/${slug}/bills` as const,
 
-  // ── 会期まとめ ────────────────────────────────────
+  // ── 任期・会期まとめ ──────────────────────────────
+  /** 任期の一覧（任期ごとのまとめ） */
   sessionArchive: () => "/sessions" as const,
+  /** 任期ごとのまとめ。termId は "2018-12" のような任期の id */
+  sessionTerm: (termId: string) => `/sessions/terms/${termId}` as const,
   sessionSummary: (id: string) => `/sessions/${id}` as const,
 
   // ── 市長・選挙 ────────────────────────────────────
@@ -69,11 +84,19 @@ export const routes = {
   petitions: () => "/petitions" as const,
 
   // ── 委員会 ────────────────────────────────────────
+  /** 委員会の一覧（笠間市議会の委員会の役割・委員長・人数） */
   committees: () => "/committees" as const,
+  /** 委員会ごとのページ（役割・委員の名簿・付託された議案）。slug は KASAMA_COMMITTEES の slug */
+  committeeDetail: (slug: string) => `/committees/${slug}` as const,
+  /**
+   * 委員会の会議録の一覧（フォーク元の田川市版の部品。笠間市では常任委員会の会議録が
+   * 公開されていないため site-sections.ts で隠している）
+   */
+  committeeMeetings: () => "/committees/meetings" as const,
   /** テーマで絞り込み済みの委員会記録一覧（CommitteeExplorer がクエリを読む） */
   committeesByTopic: (topicId: string) =>
-    `/committees?${COMMITTEE_TOPIC_PARAM}=${encodeURIComponent(topicId)}` as const,
-  committeeMeeting: (id: string) => `/committees/${id}` as const,
+    `/committees/meetings?${COMMITTEE_TOPIC_PARAM}=${encodeURIComponent(topicId)}` as const,
+  committeeMeeting: (id: string) => `/committees/meetings/${id}` as const,
   /**
    * 委員会ごとの記録ページ（その委員会の全会議を年ごとに並べる）。
    * slug は getCommitteeSlug の戻り値。未登録の委員会は委員会名そのものなのでエンコードする
@@ -86,6 +109,16 @@ export const routes = {
 
   // ── 議員・提出者 ──────────────────────────────────
   memberArchive: () => "/members" as const,
+  memberByFaction: () => "/members/by-faction" as const,
+  memberByCommittee: () => "/members/by-committee" as const,
+  /** 議長・副議長一覧（合併からの歴代の議長・副議長を任期ごとに） */
+  memberChairs: () => "/members/chairs" as const,
+  /** 前の任期の議員一覧（今の任期は memberArchive）。termId は "2018-12" のような任期の id */
+  memberTermArchive: (termId: string) => `/members/terms/${termId}` as const,
+  memberTermByFaction: (termId: string) =>
+    `/members/terms/${termId}/by-faction` as const,
+  memberTermByCommittee: (termId: string) =>
+    `/members/terms/${termId}/by-committee` as const,
   memberDetail: (name: string) =>
     `/members/${encodeURIComponent(name)}` as const,
   proposerBills: (proposer: string) => `/proposers/${proposer}` as const,

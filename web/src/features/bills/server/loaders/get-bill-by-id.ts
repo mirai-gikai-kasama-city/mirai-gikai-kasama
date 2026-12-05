@@ -3,6 +3,7 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { BillWithContent } from "../../shared/types";
+import { orderBillTags } from "../../shared/utils/order-bill-tags";
 import {
   findMiraiStanceByBillId,
   findPublishedBillById,
@@ -35,12 +36,13 @@ const _getCachedBillById = unstable_cache(
       return null;
     }
 
-    // タグデータを整形
-    const tags =
+    // タグデータを整形（主のタグが先頭）
+    const tags = orderBillTags(
       billTags
         ?.map((bt) => bt.tags)
         .filter((tag): tag is { id: string; label: string } => tag !== null) ||
-      [];
+        []
+    );
 
     return {
       ...bill,

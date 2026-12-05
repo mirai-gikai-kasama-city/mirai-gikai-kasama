@@ -55,7 +55,7 @@ export function BillsByTagSection({ billsByTag }: BillsByTagSectionProps) {
               className="h-12 w-full gap-2.5 text-[15px] font-medium"
             >
               <Link href={routes.tagBills(tag.id) as Route}>
-                {tag.label}の議案をすべて見る
+                {tag.label}の議案を全て見る
                 <ChevronRight className="size-[15px] shrink-0" />
               </Link>
             </Button>

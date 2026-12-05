@@ -87,7 +87,7 @@ function ChatMessages({
         {/* 初期メッセージ */}
         <div className="flex flex-col gap-1">
           <p className="text-sm font-bold leading-[1.8] text-mirai-text">
-            田川市議会や議案について、気になることをAIに質問してください。
+            笠間市議会や議案について、気になることをAIに質問してください。
           </p>
           {billContext && (
             <p className="text-sm font-bold leading-[1.8] text-mirai-text">
@@ -107,7 +107,7 @@ function ChatMessages({
             : [
                 "最近の議会で何が決まった？",
                 "暮らしに関係ある議案はどれ？",
-                "みらい議会って何？",
+                "かさま議会ノートって何？",
               ]
           ).map((question) => {
             return (
@@ -287,7 +287,7 @@ export function ChatWindow({
                 ref={textareaRef}
                 onChange={handleInputChange}
                 value={input}
-                placeholder="わからないことをAIに質問する"
+                placeholder="分からないことをAIに質問する"
                 rows={1}
                 // サーバーの上限を超える長さは入力させない（超えると送信が拒否され、
                 // 会話の履歴に残ったメッセージのせいで以降の送信も失敗してしまう）

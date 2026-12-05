@@ -91,7 +91,6 @@ export function KasamaCommitteeListPage() {
         <Container className="flex flex-col gap-2 py-8">
           <h1 className="text-2xl font-bold text-mirai-text">{PAGE_TITLE}</h1>
           <p className={SUB_TEXT}>
-            議案は、本会議で決める前に、委員会で審査されます。
             笠間市議会にどんな委員会があり、それぞれ何を受け持っているのかをまとめました。
           </p>
         </Container>

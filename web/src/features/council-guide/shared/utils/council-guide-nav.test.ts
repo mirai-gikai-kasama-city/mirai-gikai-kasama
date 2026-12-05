@@ -7,7 +7,7 @@ import {
 describe("councilGuideNavItems", () => {
   it("市のページと同じ並びで4ページを返す", () => {
     expect(councilGuideNavItems().map((item) => item.title)).toEqual([
-      "市政と市議会",
+      "市議会とは",
       "市議会の組織",
       "市議会の運営",
       "市議会の権限",

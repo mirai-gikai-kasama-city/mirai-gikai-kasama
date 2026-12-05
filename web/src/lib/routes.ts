@@ -21,7 +21,7 @@ export const routes = {
   /** 情報のもと（出典）の種類と読み方の説明 */
   sources: () => "/sources" as const,
   // 「そもそもを知るシリーズ」の4ページ（市の「議会の役割としくみ」の4ページに対応）
-  /** 市政と市議会（市議会と市長の関係、二元代表制） */
+  /** 市議会とは（市議会と市長の関係、二元代表制。市の「市政と市議会」に対応） */
   council: () => "/council" as const,
   /** 市議会の組織（議員・議長と副議長・議会事務局） */
   councilOrganization: () => "/council/organization" as const,

@@ -10,7 +10,8 @@
 export const COUNCIL_GUIDE_PAGES = [
   {
     key: "overview",
-    title: "市政と市議会",
+    // ページ名は運営者の判断で「市議会とは」（2026-12-05）。出典の市のページ名は「市政と市議会」のまま
+    title: "市議会とは",
     summary: "市議会と市長の関係、二元代表制",
     source: {
       label: "市政と市議会",

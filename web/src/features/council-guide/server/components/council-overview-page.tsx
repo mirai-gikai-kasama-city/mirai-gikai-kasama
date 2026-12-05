@@ -5,7 +5,7 @@ import {
 } from "./council-guide-diagrams";
 import { CouncilGuideLayout, GUIDE_TEXT } from "./council-guide-layout";
 
-/** 「市政と市議会」ページ（/council）。市議会と市長の関係、二元代表制 */
+/** 「市議会とは」ページ（/council。市の「市政と市議会」に対応）。市議会と市長の関係、二元代表制 */
 export function CouncilOverviewPage() {
   return (
     <CouncilGuideLayout

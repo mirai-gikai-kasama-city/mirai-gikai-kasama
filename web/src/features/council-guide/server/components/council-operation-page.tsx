@@ -35,12 +35,39 @@ function FlowArrow() {
 function SessionMeetingsDiagram() {
   // 臨時会は委員会の付託を省略して本会議だけで決めることがある（会議録で確かめた: 令和4年第1回・令和5年第1回など）。
   // そのため臨時会の委員会だけ点線にして「開かないこともある」と添える（運営者の判断 2026-12-05）
+  // 本会議で行うことは、笠間市の会期日程の順（令和6年第4回なら 初日・付託の日 → 委員会 → 一般質問の3日間 → 最終日に委員長報告と採決）。
+  // 臨時会は一般質問ができないので入れない（運営者と確かめた 2026-12-05）
   const sessions = [
-    { name: "定例会", fill: "bg-mirai-surface-key", committeeOptional: false },
-    { name: "臨時会", fill: "bg-mirai-surface", committeeOptional: true },
+    {
+      name: "定例会",
+      fill: "bg-mirai-surface-key",
+      committeeOptional: false,
+      first: ["議案の説明・質疑"],
+      second: ["一般質問", "委員会からの報告", "議案の採決"],
+    },
+    {
+      name: "臨時会",
+      fill: "bg-mirai-surface",
+      committeeOptional: true,
+      first: ["議案の説明・質疑"],
+      second: ["委員会からの報告", "議案の採決"],
+    },
   ] as const;
   const box =
     "rounded-lg border-2 bg-white px-2 py-1.5 text-center text-sm font-bold text-mirai-text";
+  const plenary = (items: readonly string[]) => (
+    <span className={`${box} flex flex-col gap-0.5 border-mirai-border`}>
+      本会議
+      {items.map((item) => (
+        <span
+          key={item}
+          className="text-[11px] font-normal leading-snug text-mirai-text-secondary"
+        >
+          {item}
+        </span>
+      ))}
+    </span>
+  );
   return (
     <figure className="grid grid-cols-2 gap-3">
       <figcaption className="sr-only">
@@ -56,7 +83,7 @@ function SessionMeetingsDiagram() {
           </span>
           {/* 本会議 → 委員会 → 本会議の順（議案を出す → 委員会で審査 → 本会議で採決） */}
           <div className="flex flex-col items-stretch">
-            <span className={`${box} border-mirai-border`}>本会議</span>
+            {plenary(session.first)}
             <FlowArrow />
             {session.committeeOptional ? (
               <span
@@ -71,7 +98,7 @@ function SessionMeetingsDiagram() {
               <span className={`${box} border-mirai-border`}>委員会</span>
             )}
             <FlowArrow />
-            <span className={`${box} border-mirai-border`}>本会議</span>
+            {plenary(session.second)}
           </div>
         </div>
       ))}

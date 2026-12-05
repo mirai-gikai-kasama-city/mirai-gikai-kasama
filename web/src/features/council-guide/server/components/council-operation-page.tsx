@@ -236,9 +236,6 @@ export function CouncilOperationPage() {
             </li>
           ))}
         </ol>
-        <TextLink href={routes.search() as Route} className="text-sm">
-          議案を検索する
-        </TextLink>
       </section>
     </CouncilGuideLayout>
   );

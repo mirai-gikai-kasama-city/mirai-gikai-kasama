@@ -160,6 +160,9 @@ export function CouncilOperationPage() {
           議員全員がそろう会議です。
           議案の説明・質疑や、一般質問（定例会のみ）、最終的な議案の採決を行います。
         </p>
+        <TextLink href={routes.search() as Route} className="text-sm">
+          議案を検索する
+        </TextLink>
         <TextLink href={routes.questions() as Route} className="text-sm">
           一般質問を検索する
         </TextLink>

@@ -9,7 +9,6 @@ import {
   Landmark,
   MessageSquareText,
   Network,
-  Search,
   UsersRound,
 } from "lucide-react";
 import type { Route } from "next";
@@ -64,7 +63,8 @@ const MAIN_NAV_LINKS: NavLinkItem[] = [
 
 type NavCategory = {
   label: string;
-  icon: LucideIcon;
+  /** 省略したときは見出しに絵を出さない */
+  icon?: LucideIcon;
   items: NavLinkItem[];
 };
 
@@ -77,7 +77,6 @@ const NAV_CATEGORIES: NavCategory[] = [
   },
   {
     label: "くわしく調べるページ",
-    icon: Search,
     items: MAIN_NAV_LINKS,
   },
 ];
@@ -115,7 +114,9 @@ function DesktopCategoryMenu({
   return (
     <div className="group/cat relative">
       <button type="button" className={DESKTOP_LINK_CLASS}>
-        <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent xl:block" />
+        {Icon && (
+          <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent xl:block" />
+        )}
         {label}
         <ChevronDown
           aria-hidden="true"
@@ -214,7 +215,9 @@ function MobileCategoryMenu({
       }}
     >
       <DropdownMenuTrigger className={cn("group", MOBILE_LINK_CLASS)}>
-        <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent sm:block" />
+        {Icon && (
+          <Icon className="hidden h-4 w-4 shrink-0 text-primary-accent sm:block" />
+        )}
         {label}
         <ChevronDown
           aria-hidden="true"

@@ -17,7 +17,7 @@ export function QuestionIntro({
       <p className="text-sm leading-relaxed text-mirai-text-secondary">
         一般質問は、定例会ごとに設けられている場で、議員が市長や市の担当部署に対して市政全般について質問できます。
         {withSearchGuide &&
-          "ここでは一般質問の検索ができます。キーワード、テーマ、議員で探すことができます。"}
+          "ここでは一般質問の検索ができます。キーワード、テーマ、議員、任期・会期で探すことができます。"}
       </p>
       <SourceBadge kind="official" detail="一般質問通告" className="bg-white" />
     </div>

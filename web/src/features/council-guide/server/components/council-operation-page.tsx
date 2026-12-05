@@ -157,7 +157,8 @@ export function CouncilOperationPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>本会議</SectionHeading>
         <p className={GUIDE_TEXT}>
-          議員全員がそろう会議です。議員一人ひとりの賛否によって、議会としての最終的な結論（議決）を出します。
+          議員全員がそろう会議です。
+          議案の説明・質疑や、一般質問（定例会のみ）、最終的な議案の採決を行います。
         </p>
         <TextLink href={routes.questions() as Route} className="text-sm">
           一般質問を検索する

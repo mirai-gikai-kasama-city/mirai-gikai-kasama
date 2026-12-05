@@ -1,15 +1,17 @@
 import {
   CalendarDays,
   Gavel,
+  Landmark,
   type LucideIcon,
-  Scale,
   UsersRound,
 } from "lucide-react";
 import type { CouncilGuidePageKey } from "@/features/council-guide/shared/data/council-guide";
 import { councilGuideNavItems } from "@/features/council-guide/shared/utils/council-guide-nav";
 
 const ICONS: Record<CouncilGuidePageKey, LucideIcon> = {
-  overview: Scale,
+  // 「市議会とは」のページの二元代表制の図で市議会議員に使っている建物のアイコンとそろえる
+  // （天秤は裁判を思わせるのでやめた。「任期ごとのまとめ」と同じになるのは構わない。12/5 運営者の判断）
+  overview: Landmark,
   organization: UsersRound,
   operation: CalendarDays,
   powers: Gavel,

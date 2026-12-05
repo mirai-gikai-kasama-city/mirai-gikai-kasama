@@ -203,8 +203,27 @@ function MiniArrow({ label }: { label: string }) {
   );
 }
 
-/** 国（議院内閣制）と地方（二元代表制）の、選ばれ方の図と、ちがいの表 */
-export function SystemComparison() {
+/**
+ * 国（議院内閣制）の選ばれ方の図。
+ * 地方（二元代表制）の図は上の大きな図と重なるので載せない（運営者の判断 2026-12-05）
+ */
+export function NationalSystemDiagram() {
+  return (
+    <figure className="mx-auto flex w-full max-w-60 flex-col rounded-xl bg-mirai-surface px-3 py-4">
+      <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+        国：議院内閣制
+      </figcaption>
+      <MiniBox icon={UsersRound}>国民</MiniBox>
+      <MiniArrow label="選挙" />
+      <MiniBox icon={Landmark}>国会議員</MiniBox>
+      <MiniArrow label="国会が指名" />
+      <MiniBox icon={UserRound}>総理大臣</MiniBox>
+    </figure>
+  );
+}
+
+/** 国と地方のちがいの表（見出し「まとめ」の下に出す） */
+export function SystemComparisonTable() {
   const rows = [
     {
       point: "選挙で選ぶ人",
@@ -223,53 +242,39 @@ export function SystemComparison() {
     },
   ];
   return (
-    <div className="flex flex-col gap-4">
-      {/* 地方（二元代表制）の図は上の大きな図と重なるので載せない（運営者の判断 2026-12-05） */}
-      <figure className="mx-auto flex w-full max-w-60 flex-col rounded-xl bg-mirai-surface px-3 py-4">
-        <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
-          国：議院内閣制
-        </figcaption>
-        <MiniBox icon={UsersRound}>国民</MiniBox>
-        <MiniArrow label="選挙" />
-        <MiniBox icon={Landmark}>国会議員</MiniBox>
-        <MiniArrow label="国会が指名" />
-        <MiniBox icon={UserRound}>総理大臣</MiniBox>
-      </figure>
-
-      <table className="w-full table-fixed border-collapse text-sm leading-relaxed">
-        <thead>
-          <tr className="text-xs text-mirai-text-secondary">
-            <th scope="col" className="w-[28%] pb-2 text-left font-normal">
-              <span className="sr-only">くらべること</span>
-            </th>
-            <th scope="col" className="pb-2 text-left font-bold">
-              国
-            </th>
+    <table className="w-full table-fixed border-collapse text-sm leading-relaxed">
+      <thead>
+        <tr className="text-xs text-mirai-text-secondary">
+          <th scope="col" className="w-[28%] pb-2 text-left font-normal">
+            <span className="sr-only">くらべること</span>
+          </th>
+          <th scope="col" className="pb-2 text-left font-bold">
+            国
+          </th>
+          <th
+            scope="col"
+            className="pb-2 text-left font-bold text-primary-accent"
+          >
+            地方（笠間市）
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.point} className="border-t border-mirai-border-muted">
             <th
-              scope="col"
-              className="pb-2 text-left font-bold text-primary-accent"
+              scope="row"
+              className="py-2.5 pr-2 text-left align-top text-xs font-bold text-mirai-text-secondary"
             >
-              地方（笠間市）
+              {row.point}
             </th>
+            <td className="py-2.5 pr-2 align-top text-mirai-text">
+              {row.national}
+            </td>
+            <td className="py-2.5 align-top text-mirai-text">{row.local}</td>
           </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.point} className="border-t border-mirai-border-muted">
-              <th
-                scope="row"
-                className="py-2.5 pr-2 text-left align-top text-xs font-bold text-mirai-text-secondary"
-              >
-                {row.point}
-              </th>
-              <td className="py-2.5 pr-2 align-top text-mirai-text">
-                {row.national}
-              </td>
-              <td className="py-2.5 align-top text-mirai-text">{row.local}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }

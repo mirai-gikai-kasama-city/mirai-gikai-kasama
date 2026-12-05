@@ -1,7 +1,8 @@
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
   CouncilMayorRelationDiagram,
-  SystemComparison,
+  NationalSystemDiagram,
+  SystemComparisonTable,
   TwoRepresentativesDiagram,
 } from "./council-guide-diagrams";
 import { CouncilGuideLayout, GUIDE_TEXT } from "./council-guide-layout";
@@ -49,7 +50,12 @@ export function CouncilOverviewPage() {
           市長も市議会議員も市民が直接選ぶので、
           おたがいに独立した立場で、ほどよい緊張感をもってチェックし合うことが期待されています。
         </p>
-        <SystemComparison />
+        <NationalSystemDiagram />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <SectionHeading>まとめ</SectionHeading>
+        <SystemComparisonTable />
       </section>
     </CouncilGuideLayout>
   );

@@ -146,12 +146,12 @@ function PastRosterSection({ committee }: { committee: KasamaCommittee }) {
       <p className={SUB_TEXT}>
         これまでの委員会の名簿を、選任・改選などの時点ごとに、資料の並びのまま載せています。任期を押すと開きます。
       </p>
-      {/* 任期が多く、全部開くと長くなりすぎるので、任期ごとに畳む（いちばん新しい任期だけ開く） */}
+      {/* 任期ごとに畳み、最初は全部閉じておく（2026-12-06 運営者の依頼） */}
       <div className="flex flex-col gap-2">
-        {terms.map((term, index) => (
+        {terms.map((term) => (
           <RosterDetails
             key={term.termId}
-            open={index === 0}
+            open={false}
             summary={
               <>
                 <span className="text-sm font-bold text-mirai-text">
@@ -195,10 +195,11 @@ function BudgetSpecialSection() {
         予算決算委員会が置かれる前に、当初予算と決算を審査するため、その都度置かれた特別委員会の委員です。新しい順に並べています。押すと開きます。
       </p>
       <div className="flex flex-col gap-2">
-        {committees.map((view, index) => (
+        {/* 最初は全部閉じておく（2026-12-06 運営者の依頼） */}
+        {committees.map((view) => (
           <RosterDetails
             key={`${view.selectedOn}-${view.committee}`}
-            open={index === 0}
+            open={false}
             summary={
               <>
                 <span className="text-sm font-bold text-mirai-text">

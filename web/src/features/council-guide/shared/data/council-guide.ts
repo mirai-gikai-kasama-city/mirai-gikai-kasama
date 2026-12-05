@@ -76,6 +76,25 @@ export const BILL_FLOW_STEPS = [
   },
 ] as const;
 
+/**
+ * 議員の定数の移り変わり（合併後）。termId は任期ごとのまとめの id（次の選挙からの分は null）。
+ * 数字は member-terms.ts の seats・seatsNote と、令和7年第4回定例会の会議録（12月12日、議員提出議案第2号）による
+ */
+export const SEAT_HISTORY = [
+  {
+    termId: "2006-03",
+    period: "平成18年3月〜11月（合併後の在任特例）",
+    // 在任特例の期は定数が資料に無いので、在任した人数をかっこ書きで出す
+    seats: "（53人）",
+  },
+  { termId: "2006-12", period: "平成18年12月〜平成22年12月", seats: "28人" },
+  { termId: "2010-12", period: "平成22年12月〜平成26年12月", seats: "24人" },
+  { termId: "2014-12", period: "平成26年12月〜平成30年12月", seats: "22人" },
+  { termId: "2018-12", period: "平成30年12月〜令和4年12月", seats: "22人" },
+  { termId: "2022-12", period: "令和4年12月〜令和8年12月", seats: "22人" },
+  { termId: null, period: "令和8年12月の選挙から", seats: "20人" },
+] as const;
+
 /** 常任委員会（笠間市議会委員会条例） */
 export const STANDING_COMMITTEES = [
   "総務企画委員会",

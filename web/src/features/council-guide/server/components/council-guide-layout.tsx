@@ -141,7 +141,7 @@ export function CouncilGuideLayout({
             <SectionHeading>このページのもと</SectionHeading>
             <p className={SUB_TEXT}>
               笠間市公式サイトの「{page.source.label}
-              」をもとに、言葉をやさしくしてまとめました。
+              」をもとにまとめました。
               正確な内容は、市のページで確かめてください。
             </p>
             <TextLink external href={page.source.url} className="text-sm">

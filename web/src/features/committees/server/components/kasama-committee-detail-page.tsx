@@ -243,9 +243,9 @@ function ReferralSection({ committee }: { committee: KasamaCommittee }) {
           今載せている範囲には、この委員会に付託された議案はありません。
         </p>
       ) : (
-        // 会期が多く、全部開くと長くなりすぎるので、会期ごとに畳む（いちばん新しい会期だけ開く）
+        // 会期ごとに畳み、最初は全部閉じておく（2026-12-06 運営者の依頼）
         <div className="flex flex-col gap-2">
-          {sessions.map((session, index) => {
+          {sessions.map((session) => {
             const formerNames = [
               ...new Set(
                 session.items.flatMap((item) =>
@@ -256,7 +256,6 @@ function ReferralSection({ committee }: { committee: KasamaCommittee }) {
             return (
               <details
                 key={session.sessionKey}
-                open={index === 0}
                 className="group rounded-md border border-mirai-border bg-white"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">

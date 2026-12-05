@@ -98,13 +98,6 @@ export function CurrentDietSession({
             この会期のまとめを見る
           </SessionLink>
         )}
-        {latest?.session.slug && latest.questionCount > 0 && (
-          <SessionLink
-            href={routes.questionSession(latest.session.slug) as Route}
-          >
-            一般質問（{latest.questionCount}人）を見る
-          </SessionLink>
-        )}
         {latest == null && (
           <SessionLink href={routes.sessionArchive()}>
             これまでの会期を任期ごとに見る

@@ -70,7 +70,7 @@ export const MEMBER_PROFILES: Readonly<Record<string, MemberProfile>> = {
     party: null,
     role: null,
     committees: ["総務企画委員会", "広報委員会", "予算決算委員会"],
-    note: "任期は令和8年4月13日から",
+    note: "令和8年4月12日投票の補欠選挙で当選",
   },
   酒井正輝: {
     seat: 3,
@@ -302,8 +302,8 @@ export interface ChangeSource {
 export interface MidTermJoin {
   /** MEMBER_PROFILES のキー */
   memberKey: string;
-  /** 就任した日（表示用） */
-  joinedOn: string;
+  /** 補欠選挙の投票日（表示用）。就任の日は出典でそろわないため、追える投票日で統一する */
+  byElectionDay: string;
   /** 就任の経緯 */
   how: string;
   sources: readonly ChangeSource[];
@@ -312,7 +312,7 @@ export interface MidTermJoin {
 export const MID_TERM_JOINS: readonly MidTermJoin[] = [
   {
     memberKey: "長沼恵",
-    joinedOn: "令和8年4月13日",
+    byElectionDay: "令和8年4月12日",
     how: "内桶克之議員の辞職に伴う補欠選挙（令和8年4月12日投票、定数1・候補者4人）で当選。令和8年6月2日に議席1番に指定された。",
     sources: [
       {

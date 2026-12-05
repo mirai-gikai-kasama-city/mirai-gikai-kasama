@@ -57,8 +57,11 @@ export interface RoleHeld {
 
 /** 期の途中で就任した経緯 */
 export interface JoinedMidTerm {
-  /** 就任した日（表示用。出典に日付が無ければその旨） */
-  on: string;
+  /**
+   * 補欠選挙の投票日（表示用）。就任の日は出典でそろわないため、追える投票日で統一する。
+   * 無投票のときは予定されていた投票日に「（無投票）」を添える
+   */
+  byElectionDay: string;
   /** 就任したあと指定された議席 */
   seat: number;
   /** 議席を指定された日（ISO 形式） */
@@ -170,6 +173,8 @@ const M = {
   r3t2d1: "令和3年第2回定例会 会議録（初日、諸般の報告）",
   r3t4d1: "令和3年第4回定例会 会議録（初日）",
   r4t2d1: "令和4年第2回定例会 会議録（令和4年6月2日）",
+  goR4ByElection:
+    "笠間市議会議員補欠選挙（令和4年4月10日投票）の結果（選挙ドットコム https://go2senkyo.com/local/senkyo/22748）",
 } as const;
 
 const D = {
@@ -879,7 +884,7 @@ const TERM_2006_12: CouncilTerm = {
       reading: "いいだ まさのり",
       readingSource: laterReading(D.no20),
       joined: {
-        on: "平成22年4月（補欠選挙。就任の日は会議録に無い）",
+        byElectionDay: "平成22年4月11日（無投票）",
         seat: 2,
         seatAssignedOn: D1006,
         how: "「４月11日が投票日でありました市長選挙及び市議会議員補欠選挙とも投票は行われなくなりました」（無投票）。平成22年6月1日に「今回の補欠選挙にて当選になりました飯田正憲君」を2番に議席指定。",
@@ -1298,7 +1303,7 @@ const TERM_2010_12: CouncilTerm = {
       reading: "すがい しん",
       readingSource: laterReading(D.no36),
       joined: {
-        on: "平成26年4月（補欠選挙。就任の日は会議録に無い）",
+        byElectionDay: "平成26年4月13日（無投票）",
         seat: 1,
         seatAssignedOn: D1406,
         how: "市長選挙と同日の予定だった補欠選挙（「４月13日に投開票が予定」）が無投票となった。平成26年6月3日に1番に議席指定。",
@@ -1309,7 +1314,7 @@ const TERM_2010_12: CouncilTerm = {
       reading: "おおぬき ちひろ",
       readingSource: laterReading(D.no36),
       joined: {
-        on: "平成26年4月（補欠選挙。就任の日は会議録に無い）",
+        byElectionDay: "平成26年4月13日（無投票）",
         seat: 19,
         seatAssignedOn: D1406,
         how: "市長選挙と同日の予定だった補欠選挙（「４月13日に投開票が予定」）が無投票となった。平成26年6月3日に19番に議席指定。",
@@ -1979,11 +1984,11 @@ const TERM_2018_12: CouncilTerm = {
       reading: "たかの せいや",
       readingSource: D.rosterR4,
       joined: {
-        on: "令和4年4月（補欠選挙。投票の日・就任の日は材料に無い）",
+        byElectionDay: "令和4年4月10日（無投票）",
         seat: 1,
         seatAssignedOn: D2206,
-        how: "「来年４月実施予定の市長選挙に併せて行う市議会議員補欠選挙」（令和3年第4回定例会）。令和4年6月2日に「今回の補欠選挙により当選されました」髙野聖也君を1番に議席指定し、1〜12番を1つずつずらした。",
-        sources: [M.r3t4d1, M.r4t2d1],
+        how: "市長選挙とあわせて行われた補欠選挙（令和4年4月3日告示、定数1）で、立候補の届け出が1人だけだったため無投票で当選。令和4年6月2日に「今回の補欠選挙により当選されました」髙野聖也君を1番に議席指定し、1〜12番を1つずつずらした。",
+        sources: [M.r3t4d1, M.r4t2d1, M.goR4ByElection],
       },
     }),
   ],

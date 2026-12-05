@@ -40,7 +40,7 @@ function Sources({ sources }: { sources: readonly ChangeSource[] }) {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[4.5rem_1fr] gap-2 text-xs leading-[1.7]">
+    <div className="grid grid-cols-[6.5rem_1fr] gap-2 text-xs leading-[1.7]">
       <dt className="font-medium text-mirai-text-muted">{label}</dt>
       <dd className="text-mirai-text-secondary">{children}</dd>
     </div>
@@ -88,7 +88,7 @@ export function MemberMidTermChanges() {
                   <ChevronRight className="mt-4 h-4 w-4 shrink-0 text-mirai-text-muted" />
                 </Link>
                 <dl className="flex flex-col gap-1">
-                  <Row label="就任した日">{join.joinedOn}</Row>
+                  <Row label="補欠選挙の投票日">{join.byElectionDay}</Row>
                   <Row label="経緯">{join.how}</Row>
                 </dl>
                 <Sources sources={join.sources} />

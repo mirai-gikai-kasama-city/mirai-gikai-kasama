@@ -35,6 +35,17 @@ const NOTE_BOX =
 
 /** 今の委員の名簿（委員長・副委員長が先頭） */
 function RosterSection({ committee }: { committee: KasamaCommittee }) {
+  // 委員ごとの名簿を持たない場（全員協議会など）は、会議規則の構成員の書き方だけを出す
+  if (committee.membersNote) {
+    return (
+      <section className="flex flex-col gap-4">
+        <SectionHeading>構成員</SectionHeading>
+        <p className="text-sm leading-relaxed text-mirai-text">
+          {committee.membersNote}
+        </p>
+      </section>
+    );
+  }
   const members = listCommitteeMembers(MEMBER_PROFILES, committee.name);
   return (
     <section className="flex flex-col gap-4">

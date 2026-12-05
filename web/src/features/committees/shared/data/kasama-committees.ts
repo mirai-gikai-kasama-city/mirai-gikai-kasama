@@ -3,7 +3,7 @@
  *
  * 役割・受け持つ分野・人数は、次の出典に書かれていることだけを書く（推測で埋めない）。
  * - 笠間市議会委員会条例（常任委員会の名前・人数・所管、議会運営委員会）
- * - 笠間市議会会議規則 第166条と別表（広報委員会・予算決算運営委員会＝協議等の場）
+ * - 笠間市議会会議規則 第166条と別表（全員協議会・会派代表者会議・広報委員会・予算決算運営委員会＝協議等の場）
  * - 笠間市議会予算決算委員会運営要綱（予算決算委員会の分科会・構成）
  * - 市の「市議会の運営」のページ（委員会の仕組み・任期）
  * - 会議録（委員会の名前の移り変わり）
@@ -78,7 +78,8 @@ export const KASAMA_COMMITTEE_KIND_LABELS: Record<KasamaCommitteeKind, string> =
   {
     standing: "常任委員会",
     steering: "議会運営委員会",
-    forum: "協議・調整の場",
+    // 会議規則 第166条の略し方（「協議又は調整を行うための場（以下「協議等の場」という。）」）。12/5 運営者の判断
+    forum: "協議等の場",
   };
 
 export interface KasamaCommittee {
@@ -97,6 +98,11 @@ export interface KasamaCommittee {
   facts: readonly string[];
   /** 本会議から議案が付託される委員会か（協議等の場は付託されない） */
   receivesReferrals: boolean;
+  /**
+   * 委員ごとの名簿を持たない場（全員協議会・会派代表者会議）の構成員の説明（会議規則 別表のとおり）。
+   * あれば「いまの委員」の名簿の代わりに「構成員」としてこれを出す
+   */
+  membersNote?: string;
   sources: readonly CommitteeSource[];
 }
 
@@ -192,6 +198,36 @@ export const KASAMA_COMMITTEES: readonly KasamaCommittee[] = [
     facts: ["委員の定数は8人、任期は2年です。"],
     receivesReferrals: true,
     sources: [S.councilOperation, S.committeeOrdinance, S.steeringRoster],
+  },
+  // 協議等の場は、会議規則の別表の順（全員協議会 → 会派代表者会議 → 広報委員会 → 予算決算運営委員会）
+  {
+    slug: "zenin-kyogikai",
+    name: "全員協議会",
+    kind: "forum",
+    role: "議会と市政のさまざまな問題について、議員全員で協議する場です。",
+    dutiesHeading: "受け持つこと",
+    duties: ["議会及び市政上の諸問題についての協議"],
+    facts: [
+      "会議規則で置かれている「協議又は調整を行うための場」の1つです。招集するのは議長です。",
+    ],
+    membersNote: "議長、副議長と議員全員です。",
+    receivesReferrals: false,
+    sources: [S.councilRules],
+  },
+  {
+    slug: "kaiha-daihyosha",
+    name: "会派代表者会議",
+    kind: "forum",
+    role: "会派どうしの意見の調整や連絡、協議などをする場です。",
+    dutiesHeading: "受け持つこと",
+    duties: ["各会派間の意見の調整、連絡及び協議等"],
+    facts: [
+      "会議規則で置かれている「協議又は調整を行うための場」の1つです。招集するのは議長です。",
+    ],
+    membersNote:
+      "議長、副議長、議会運営委員会の委員長・副委員長と、会派の代表者です。",
+    receivesReferrals: false,
+    sources: [S.councilRules],
   },
   {
     slug: "koho",

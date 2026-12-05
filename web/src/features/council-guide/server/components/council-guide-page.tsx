@@ -447,7 +447,7 @@ export function CouncilGuidePage() {
             <SectionHeading>委員会</SectionHeading>
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-bold text-mirai-text-secondary">
-                常任委員会（3つ）
+                常任委員会（{STANDING_COMMITTEES.length}つ）
               </h3>
               <ul className="flex flex-wrap gap-2">
                 {STANDING_COMMITTEES.map((name) => (
@@ -461,7 +461,8 @@ export function CouncilGuidePage() {
               </ul>
               <p className={SUB_TEXT}>
                 本会議の前に、条例・予算などの議案や請願・陳情をくわしく審査します。
-                笠間市議会では、議長をのぞく議員が1人1つの委員会に入ります。1つの委員会は7人で、委員の任期は2年です。
+                総務企画・教育福祉・建設産業の3つには、議長をのぞく議員が1人1つずつ入ります。1つの委員会は7人で、委員の任期は2年です。
+                予算決算委員会は、議長をのぞく全議員でつくり、予算と決算を審査します。
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <TextLink

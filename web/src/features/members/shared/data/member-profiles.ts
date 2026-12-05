@@ -11,6 +11,9 @@
  *   （議席番号・氏名・ふりがな・議長・副議長・所属常任委員会）
  * - 笠間市議会議員顔写真付き名簿: https://www.city.kasama.lg.jp/page/page003284.html
  *   （党派・所属会派、議会運営委員会・広報委員会・予算決算運営委員会を含む所属委員会と役職）
+ * - 広報委員会と予算決算運営委員会は、市の委員会名簿の新しいほうに合わせた（2026-12-05、運営者の判断）:
+ *   広報委員会の委員長 鈴木宏治・副委員長 川村和夫（令和8年10月28日現在）、
+ *   予算決算運営委員会に安見貴志（令和8年9月19日現在）
  *
  * ## 注意
  * - 出典に無い項目は書かない（推測で埋めない）
@@ -22,6 +25,10 @@
 
 /** 公式名簿の時点 */
 export const ROSTER_AS_OF = "令和8年10月1日";
+
+/** ROSTER_AS_OF より新しい市の名簿に合わせた委員会（表示の断り書き用） */
+export const ROSTER_LATER_UPDATES =
+  "広報委員会は令和8年10月28日現在、予算決算運営委員会は令和8年9月19日現在の市の委員会名簿によります";
 
 /** 名簿の時点で欠員の議席 */
 export const VACANT_SEATS: readonly number[] = [2, 7];
@@ -103,7 +110,7 @@ export const MEMBER_PROFILES: Readonly<Record<string, MemberProfile>> = {
     role: null,
     committees: [
       "教育福祉委員会（委員長）",
-      "広報委員会（副委員長）",
+      "広報委員会（委員長）",
       "予算決算委員会",
       "予算決算運営委員会",
     ],
@@ -118,7 +125,7 @@ export const MEMBER_PROFILES: Readonly<Record<string, MemberProfile>> = {
     committees: [
       "総務企画委員会（委員長）",
       "議会運営委員会",
-      "広報委員会",
+      "広報委員会（副委員長）",
       "予算決算委員会",
       "予算決算運営委員会",
     ],
@@ -134,6 +141,7 @@ export const MEMBER_PROFILES: Readonly<Record<string, MemberProfile>> = {
       "建設産業委員会（委員長）",
       "議会運営委員会（副委員長）",
       "予算決算委員会",
+      "予算決算運営委員会",
     ],
   },
   田村幸子: {

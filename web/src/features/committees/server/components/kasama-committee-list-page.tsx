@@ -8,6 +8,7 @@ import { TextLink } from "@/components/ui/text-link";
 import {
   MEMBER_PROFILES,
   ROSTER_AS_OF,
+  ROSTER_LATER_UPDATES,
 } from "@/features/members/shared/data/member-profiles";
 import { routes } from "@/lib/routes";
 import {
@@ -139,7 +140,8 @@ export function KasamaCommitteeListPage() {
 
           <p className="text-xs leading-relaxed text-mirai-text-note">
             ※委員長・委員の人数は、{ROSTER_AS_OF}
-            現在の公式名簿のとおりです。議長は常任委員会には入りません。
+            現在の公式名簿のとおりです（{ROSTER_LATER_UPDATES}
+            ）。議長は常任委員会には入りません。
             <TextLink
               href={routes.memberByCommittee() as Route}
               className="ml-1 text-xs"

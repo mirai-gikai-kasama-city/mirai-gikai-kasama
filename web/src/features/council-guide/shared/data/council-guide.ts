@@ -53,6 +53,7 @@ export const STANDING_COMMITTEES = [
   "総務企画委員会",
   "教育福祉委員会",
   "建設産業委員会",
+  "予算決算委員会",
 ] as const;
 
 /** 議会の権限（地方自治法） */

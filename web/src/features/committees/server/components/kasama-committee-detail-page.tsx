@@ -9,6 +9,7 @@ import {
   affiliationOf,
   MEMBER_PROFILES,
   ROSTER_AS_OF,
+  ROSTER_LATER_UPDATES,
 } from "@/features/members/shared/data/member-profiles";
 import { NO_FACTION_LABEL } from "@/features/members/shared/utils/group-members";
 import { routes } from "@/lib/routes";
@@ -79,7 +80,8 @@ function RosterSection({ committee }: { committee: KasamaCommittee }) {
       )}
       <p className="text-xs leading-relaxed text-mirai-text-note">
         ※{ROSTER_AS_OF}
-        現在の公式名簿のとおりです。名簿は改選や委員の選び直しで変わります。
+        現在の公式名簿のとおりです（{ROSTER_LATER_UPDATES}
+        ）。名簿は改選や委員の選び直しで変わります。
       </p>
       {/*
         前の期の委員の名簿は、member-terms.ts（別の作業で作成中）ができたら、

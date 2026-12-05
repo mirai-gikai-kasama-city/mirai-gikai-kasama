@@ -199,7 +199,7 @@ export function SystemComparison() {
     {
       point: "選挙で選ぶ人",
       national: "国会議員だけ",
-      local: "議員と市長の両方",
+      local: "市長と市議会議員の両方",
     },
     {
       point: "トップの選ばれ方",

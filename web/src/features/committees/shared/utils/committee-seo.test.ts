@@ -343,10 +343,10 @@ describe("buildCommitteeGroupJsonLd", () => {
   it("会議を新しい順に並べ、position は 1 から振る", () => {
     expect(items.map((item) => item.position)).toEqual([1, 2, 3, 4]);
     expect(items.map((item) => item.url)).toEqual([
-      `${baseUrl}/committees/new`,
-      `${baseUrl}/committees/none`,
-      `${baseUrl}/committees/empty`,
-      `${baseUrl}/committees/old`,
+      `${baseUrl}/committees/meetings/new`,
+      `${baseUrl}/committees/meetings/none`,
+      `${baseUrl}/committees/meetings/empty`,
+      `${baseUrl}/committees/meetings/old`,
     ]);
   });
 

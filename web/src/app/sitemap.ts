@@ -3,6 +3,7 @@ import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { isHiddenSectionPath } from "@/config/site-sections";
 import { getBillsLite } from "@/features/bills/server/loaders/get-bills";
 import { getCommitteeMeetings } from "@/features/committees/server/loaders/get-committee-meetings";
+import { KASAMA_COMMITTEES } from "@/features/committees/shared/data/kasama-committees";
 import { buildCommitteeGroups } from "@/features/committees/shared/utils/committee-groups";
 import { getCommitteeSlug } from "@/features/committees/shared/utils/committee-slug";
 import { getAllDietSessions } from "@/features/diet-sessions/server/loaders/get-all-diet-sessions";
@@ -282,9 +283,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
-    // 委員会の記録の一覧は、議案ではなく委員会記録の更新に連動させる
+    // 委員会の一覧と委員会ごとのページ。条例と名簿からなる固定の説明なので月次の扱い
     {
       url: `${baseUrl}${routes.committees()}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
+    ...KASAMA_COMMITTEES.map((committee) => ({
+      url: `${baseUrl}${routes.committeeDetail(committee.slug)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+    // 委員会の会議録の一覧（田川市版。笠間市では隠しているので最後の filter で外れる）
+    {
+      url: `${baseUrl}${routes.committeeMeetings()}`,
       lastModified: latestCommitteeUpdatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.7,

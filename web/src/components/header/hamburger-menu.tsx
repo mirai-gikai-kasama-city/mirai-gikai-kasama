@@ -10,6 +10,7 @@ import {
   type LucideIcon,
   Menu,
   MessageSquareText,
+  Network,
   UsersRound,
 } from "lucide-react";
 import type { Route } from "next";
@@ -39,6 +40,7 @@ const NAV_LINKS: NavLinkItem[] = [
     icon: MessageSquareText,
   },
   { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
+  { label: "委員会一覧", href: routes.committees(), icon: Network },
   {
     label: SESSION_ARCHIVE_LABEL,
     href: routes.sessionArchive(),

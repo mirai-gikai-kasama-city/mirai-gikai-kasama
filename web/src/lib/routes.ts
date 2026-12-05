@@ -74,11 +74,19 @@ export const routes = {
   petitions: () => "/petitions" as const,
 
   // ── 委員会 ────────────────────────────────────────
+  /** 委員会の一覧（笠間市議会の委員会の役割・委員長・人数） */
   committees: () => "/committees" as const,
+  /** 委員会ごとのページ（役割・委員の名簿・付託された議案）。slug は KASAMA_COMMITTEES の slug */
+  committeeDetail: (slug: string) => `/committees/${slug}` as const,
+  /**
+   * 委員会の会議録の一覧（フォーク元の田川市版の部品。笠間市では常任委員会の会議録が
+   * 公開されていないため site-sections.ts で隠している）
+   */
+  committeeMeetings: () => "/committees/meetings" as const,
   /** テーマで絞り込み済みの委員会記録一覧（CommitteeExplorer がクエリを読む） */
   committeesByTopic: (topicId: string) =>
-    `/committees?${COMMITTEE_TOPIC_PARAM}=${encodeURIComponent(topicId)}` as const,
-  committeeMeeting: (id: string) => `/committees/${id}` as const,
+    `/committees/meetings?${COMMITTEE_TOPIC_PARAM}=${encodeURIComponent(topicId)}` as const,
+  committeeMeeting: (id: string) => `/committees/meetings/${id}` as const,
   /**
    * 委員会ごとの記録ページ（その委員会の全会議を年ごとに並べる）。
    * slug は getCommitteeSlug の戻り値。未登録の委員会は委員会名そのものなのでエンコードする

@@ -291,7 +291,7 @@ export function CommitteeMeetingDetailPage({
         <Breadcrumb
           items={[
             { label: "TOP", href: routes.home() },
-            { label: "委員会の記録", href: routes.committees() },
+            { label: "委員会の記録", href: routes.committeeMeetings() },
             {
               label: committeeLabel,
               href: committeeGroupHref(meeting.committee_name),

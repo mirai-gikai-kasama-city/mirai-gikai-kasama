@@ -1,6 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
+import { findKasamaCommitteeByName } from "@/features/committees/shared/data/kasama-committees";
 import { routes } from "@/lib/routes";
 import {
   affiliationOf,
@@ -12,6 +14,29 @@ import {
   NO_FACTION_LABEL,
 } from "../../shared/utils/group-members";
 import { MemberListShell } from "./member-list-shell";
+
+/** 委員会の見出し。委員会のページがあれば、そこへのリンクを添える */
+function CommitteeHeading({ label, count }: { label: string; count: number }) {
+  const committee = findKasamaCommitteeByName(label);
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 className="text-lg font-bold text-mirai-text">
+        {label}
+        <span className="ml-2 text-sm font-medium text-mirai-text-muted">
+          {count}人
+        </span>
+      </h2>
+      {committee && (
+        <TextLink
+          href={routes.committeeDetail(committee.slug) as Route}
+          className="text-xs"
+        >
+          この委員会の役割を見る
+        </TextLink>
+      )}
+    </div>
+  );
+}
 
 /**
  * 所属委員会ごとの議員一覧
@@ -62,12 +87,10 @@ export function MemberByCommitteePage() {
                 </p>
               </div>
             ) : (
-              <h2 className="text-lg font-bold text-mirai-text">
-                {group.label}
-                <span className="ml-2 text-sm font-medium text-mirai-text-muted">
-                  {group.members.length}人
-                </span>
-              </h2>
+              <CommitteeHeading
+                label={group.label}
+                count={group.members.length}
+              />
             )}
             {/* 同じ議員が何度も出るので、カードではなく1人1行で並べる */}
             <ul className="grid grid-cols-1 gap-x-3 overflow-hidden rounded-md border border-mirai-border bg-white sm:grid-cols-2">

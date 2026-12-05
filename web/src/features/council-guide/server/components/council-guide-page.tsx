@@ -463,12 +463,20 @@ export function CouncilGuidePage() {
                 本会議の前に、条例・予算などの議案や請願・陳情をくわしく審査します。
                 笠間市議会では、議長をのぞく議員が1人1つの委員会に入ります。1つの委員会は7人で、委員の任期は2年です。
               </p>
-              <TextLink
-                href={routes.memberByCommittee() as Route}
-                className="text-xs"
-              >
-                委員会ごとの議員を見る
-              </TextLink>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <TextLink
+                  href={routes.committees() as Route}
+                  className="text-xs"
+                >
+                  委員会ごとの役割を見る
+                </TextLink>
+                <TextLink
+                  href={routes.memberByCommittee() as Route}
+                  className="text-xs"
+                >
+                  委員会ごとの議員を見る
+                </TextLink>
+              </div>
             </div>
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-bold text-mirai-text-secondary">

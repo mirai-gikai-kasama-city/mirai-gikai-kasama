@@ -8,6 +8,7 @@ import {
   FileText,
   Landmark,
   MessageSquareText,
+  Network,
   Search,
   UsersRound,
 } from "lucide-react";
@@ -51,6 +52,7 @@ const MAIN_NAV_LINKS: NavLinkItem[] = [
     icon: MessageSquareText,
   },
   { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
+  { label: "委員会一覧", href: routes.committees(), icon: Network },
   {
     label: SESSION_ARCHIVE_LABEL,
     href: routes.sessionArchive(),

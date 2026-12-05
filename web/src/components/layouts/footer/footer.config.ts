@@ -23,6 +23,10 @@ export const primaryLinks: FooterLink[] = [
     href: routes.memberArchive(),
   },
   {
+    label: "委員会一覧",
+    href: routes.committees(),
+  },
+  {
     label: SESSION_ARCHIVE_LABEL,
     href: routes.sessionArchive(),
   },

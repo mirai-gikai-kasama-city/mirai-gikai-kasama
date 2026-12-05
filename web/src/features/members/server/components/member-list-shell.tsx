@@ -68,15 +68,10 @@ export function MemberListShell({
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>
       <Container className="py-8">
-        <div className="flex flex-col gap-1.5 pb-4">
+        <div className="pb-4">
           <h1 className="text-[22px] font-bold text-black leading-[1.48]">
             議員一覧
           </h1>
-          {/* 出だしは、選んでいる任期と並べ方のタブの文字に合わせる */}
-          <p className="text-xs text-mirai-text-secondary">
-            笠間市議会の<strong>「{termLabel}」</strong>の議員を、
-            <strong>「{viewItem.label}」</strong>に{viewItem.verb}。{lead}
-          </p>
         </div>
 
         <nav aria-label="任期" className="mb-3">
@@ -104,7 +99,7 @@ export function MemberListShell({
           </ul>
         </nav>
 
-        <nav aria-label="議員一覧の見せ方" className="mb-6">
+        <nav aria-label="議員一覧の見せ方" className="mb-4">
           <p className="mb-1.5 text-xs font-bold text-mirai-text-muted">
             並べ方
           </p>
@@ -133,6 +128,12 @@ export function MemberListShell({
             </p>
           )}
         </nav>
+
+        {/* 冒頭の文は、任期と並べ方を選ぶ欄の下に置く。出だしは選んでいるタブの文字に合わせる */}
+        <p className="mb-6 text-xs text-mirai-text-secondary">
+          笠間市議会の<strong>「{termLabel}」</strong>の議員を、
+          <strong>「{viewItem.label}」</strong>に{viewItem.verb}。{lead}
+        </p>
 
         {children}
 

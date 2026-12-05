@@ -154,10 +154,17 @@ export function TwoRepresentativesDiagram() {
   );
 }
 
-/** 小さな図の中の箱 */
-function MiniBox({ children }: { children: ReactNode }) {
+/** 小さな図の中の箱。icon を渡すと言葉の前に出す（二元代表制の図の「市民」と同じアイコン） */
+function MiniBox({
+  children,
+  icon: Icon,
+}: {
+  children: ReactNode;
+  icon?: LucideIcon;
+}) {
   return (
-    <div className="rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold leading-tight text-mirai-text">
+    <div className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-mirai-border bg-white px-2 py-1.5 text-center text-sm font-bold leading-tight text-mirai-text">
+      {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />}
       {children}
     </div>
   );
@@ -201,35 +208,17 @@ export function SystemComparison() {
   ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <figure className="flex flex-col rounded-xl bg-mirai-surface px-3 py-4">
-          <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
-            国：議院内閣制
-          </figcaption>
-          <MiniBox>国民</MiniBox>
-          <MiniArrow label="選挙" />
-          <MiniBox>国会議員</MiniBox>
-          <MiniArrow label="国会が指名" />
-          <MiniBox>総理大臣</MiniBox>
-        </figure>
-        <figure className="flex flex-col rounded-xl border-2 border-primary-accent bg-mirai-surface px-3 py-4">
-          <figcaption className="pb-3 text-center text-sm font-bold text-primary-accent">
-            地方：二元代表制
-          </figcaption>
-          <MiniBox>市民</MiniBox>
-          <div className="grid grid-cols-2 gap-1.5">
-            <MiniArrow label="選挙" />
-            <MiniArrow label="選挙" />
-          </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            <MiniBox>市長</MiniBox>
-            <MiniBox>議員</MiniBox>
-          </div>
-          <p className="pt-3 text-center text-xs leading-relaxed text-mirai-text-secondary">
-            どちらも直接選ぶ
-          </p>
-        </figure>
-      </div>
+      {/* 地方（二元代表制）の図は上の大きな図と重なるので載せない（運営者の判断 2026-12-05） */}
+      <figure className="mx-auto flex w-full max-w-60 flex-col rounded-xl bg-mirai-surface px-3 py-4">
+        <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+          国：議院内閣制
+        </figcaption>
+        <MiniBox icon={UsersRound}>国民</MiniBox>
+        <MiniArrow label="選挙" />
+        <MiniBox>国会議員</MiniBox>
+        <MiniArrow label="国会が指名" />
+        <MiniBox>総理大臣</MiniBox>
+      </figure>
 
       <table className="w-full table-fixed border-collapse text-sm leading-relaxed">
         <thead>

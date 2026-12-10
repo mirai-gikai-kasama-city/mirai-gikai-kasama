@@ -211,14 +211,14 @@ export function QuestionSearch({
                 議員で探す
               </h2>
               <p className="text-xs text-mirai-text-secondary">
-                現職の議員を議席番号の順に、前の任期までの議員を着任日の新しい順（何期も務めた議員は、最後の任期の着任日）に並べています。数字は平成18年6月からの一般質問の回数です。
+                現職の議員を議席番号の順に、現職以外で歴代在籍があった議員を着任日の新しい順（何期も務めた議員は、最後の任期の着任日）に並べています。数字は平成18年6月からの一般質問の回数です。
               </p>
             </div>
             <MemberButtons members={members} onSelect={chooseMember} />
             {pastMembers.length > 0 && (
               <div className="flex flex-col gap-2">
                 <h3 className="text-sm font-bold text-mirai-text">
-                  前の任期までの議員
+                  現職以外で歴代在籍があった議員
                 </h3>
                 <MemberButtons members={pastMembers} onSelect={chooseMember} />
               </div>

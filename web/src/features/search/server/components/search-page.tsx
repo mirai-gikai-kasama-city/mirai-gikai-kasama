@@ -1,19 +1,24 @@
-import { Suspense } from "react";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { getBillsLite } from "@/features/bills/server/loaders/get-bills";
+import { getDietSessionArchive } from "@/features/bills/server/loaders/get-diet-session-archive";
 import { routes } from "@/lib/routes";
 import { SearchClient } from "../../client/components/search-client";
 import { buildSearchItems } from "../../shared/utils/build-search-items";
+import { SessionTermList } from "./session-term-list";
 
 /**
  * 議案をキーワードで検索するページ
  *
  * 検索対象データはgetBillsLite()（キャッシュ済み）から軽量化して作り、
- * 実際の絞り込みはSearchClient（Client Component）側で行う
+ * 実際の絞り込みはSearchClient（Client Component）側で行う。
+ * 「タグで探す」の下に「任期・会期で探す」（任期ごとに会期を並べ、会期の議案一覧へ送る）を載せる
  */
 export async function SearchPage() {
-  const bills = await getBillsLite();
+  const [bills, sessions] = await Promise.all([
+    getBillsLite(),
+    getDietSessionArchive(),
+  ]);
   const items = buildSearchItems(bills);
 
   return (
@@ -28,10 +33,9 @@ export async function SearchPage() {
           </p>
         </div>
 
-        {/* useSearchParams（?q= 初期クエリ）を静的レンダリングと両立させるためSuspenseで包む */}
-        <Suspense>
-          <SearchClient items={items} />
-        </Suspense>
+        <SearchClient items={items}>
+          <SessionTermList items={sessions} />
+        </SearchClient>
       </Container>
 
       <Container className="py-8">

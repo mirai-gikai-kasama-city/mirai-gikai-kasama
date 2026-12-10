@@ -3,8 +3,7 @@
 import { Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,21 +30,36 @@ const POPULAR_TAG_LIMIT = 12;
 
 interface SearchClientProps {
   items: SearchItem[];
+  /** 「タグで探す」の下に出す欄（任期・会期で探す）。キーワードやテーマで絞り込んでいる間は出さない */
+  children?: ReactNode;
 }
 
 /**
  * 議案の検索。「キーワードで探す」「テーマで探す」「タグで探す」の3つの入口を持つ。
  * キーワードとテーマは同時には使わない（片方を選ぶともう片方は外す）
  */
-export function SearchClient({ items }: SearchClientProps) {
-  // 検索エンジンのSearchAction（/search?q=...）や共有URLからの初期状態に対応
-  const searchParams = useSearchParams();
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [themeId, setThemeId] = useState(() =>
-    searchParams.get("q")
-      ? null
-      : (findBillTheme(searchParams.get("theme"))?.id ?? null)
-  );
+export function SearchClient({ items, children }: SearchClientProps) {
+  const [query, setQuery] = useState("");
+  const [themeId, setThemeId] = useState<string | null>(null);
+
+  // 検索エンジンのSearchAction（/search?q=...）や共有URL（?theme=）の状態は表示後に読む。
+  // useSearchParams を使うと Suspense の外に出せず、ページ本体（children の
+  // 「任期・会期で探す」）がサーバーで描画されなくなるため（一般質問の検索と同じ）
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      setQuery(q);
+    } else {
+      const sharedTheme = findBillTheme(params.get("theme"));
+      if (!sharedTheme) return;
+      setThemeId(sharedTheme.id);
+      // テーマの結果を開くときは、キーワード欄の autoFocus を外す（スマホでキーボードが出ないように）
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  }, []);
   const trimmedQuery = query.trim();
   const theme = findBillTheme(themeId);
 
@@ -160,6 +174,8 @@ export function SearchClient({ items }: SearchClientProps) {
               </div>
             </section>
           )}
+
+          {children}
         </>
       )}
     </div>

@@ -5,6 +5,7 @@ import {
   countTermChanges,
   getTermRoster,
   listMemberTerms,
+  listPastMembersByLastJoined,
   TERM_ROSTERS,
 } from "./term-rosters";
 
@@ -103,5 +104,38 @@ describe("listMemberTerms / ALL_MEMBER_KEYS", () => {
     expect(listMemberTerms("鈴木努").map((e) => e.roster.id)).toEqual([
       "2006-03",
     ]);
+  });
+});
+
+describe("listPastMembersByLastJoined", () => {
+  const past = listPastMembersByLastJoined();
+
+  it("今の名簿の議員は入らず、今期の途中で退任した人・在任特例の議員は入る", () => {
+    const keys = past.map((m) => m.key);
+    expect(keys).not.toContain("畑岡洋二");
+    expect(keys).toContain("長谷川愛子");
+    expect(keys).toContain("鈴木努");
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("着任日の新しい順、同じ日なら議席の順", () => {
+    for (let i = 1; i < past.length; i++) {
+      const [a, b] = [past[i - 1], past[i]];
+      expect(a.lastJoinedOn >= b.lastJoinedOn, `${a.key} ${b.key}`).toBe(true);
+      if (a.lastJoinedOn === b.lastJoinedOn) {
+        expect(
+          (a.seat ?? Number.MAX_SAFE_INTEGER) <=
+            (b.seat ?? Number.MAX_SAFE_INTEGER),
+          `${a.key} ${b.key}`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("何期も務めた議員は、最後の任期の着任日で並ぶ", () => {
+    const ishida = past.find((m) => m.key === "石田安夫");
+    expect(ishida?.lastJoinedOn).toBe(getTermRoster("2018-12")?.startsOn);
+    const suzuki = past.find((m) => m.key === "鈴木努");
+    expect(suzuki?.lastJoinedOn).toBe(getTermRoster("2006-03")?.startsOn);
   });
 });

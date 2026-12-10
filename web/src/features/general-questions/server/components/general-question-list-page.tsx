@@ -5,6 +5,7 @@ import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { MEMBER_PROFILES } from "@/features/members/shared/data/member-profiles";
 import { listMembersBySeat } from "@/features/members/shared/utils/group-members";
+import { listPastMembersByLastJoined } from "@/features/members/shared/utils/term-rosters";
 import { routes } from "@/lib/routes";
 import { QuestionSearch } from "../../client/components/question-search";
 import {
@@ -36,13 +37,18 @@ export function GeneralQuestionListPage({
   groups,
 }: GeneralQuestionListPageProps) {
   const searchItems = getQuestionSearchItems();
-  // 「議員で探す」には現職を議席番号の順に並べる
+  const countOf = (key: string) =>
+    searchItems.filter((item) => item.memberKey === key).length;
+  // 「議員で探す」には現職を議席番号の順に並べ、その下に前の任期までの議員を着任日の新しい順に並べる
   const members = listMembersBySeat(MEMBER_PROFILES).map(
     ({ key, profile }) => ({
       key,
       fullName: profile.fullName,
-      count: searchItems.filter((item) => item.memberKey === key).length,
+      count: countOf(key),
     })
+  );
+  const pastMembers = listPastMembersByLastJoined().map(
+    ({ key, fullName }) => ({ key, fullName, count: countOf(key) })
   );
   const byTerm = groupByTerm(groups, (group) =>
     termForSessionKey(group.sessionKey)
@@ -52,9 +58,7 @@ export function GeneralQuestionListPage({
     <div data-wide-column>
       <div className="bg-mirai-surface-key md:rounded-lg">
         <Container className="py-8">
-          <h1 className="text-2xl font-bold text-mirai-text">
-            一般質問を検索
-          </h1>
+          <h1 className="text-2xl font-bold text-mirai-text">一般質問を検索</h1>
           <div className="mt-2">
             <QuestionIntro withSearchGuide />
           </div>
@@ -67,7 +71,11 @@ export function GeneralQuestionListPage({
             一般質問の記録はまだありません
           </p>
         ) : (
-          <QuestionSearch items={searchItems} members={members}>
+          <QuestionSearch
+            items={searchItems}
+            members={members}
+            pastMembers={pastMembers}
+          >
             <div className="flex flex-col gap-12">
               <section className="flex flex-col gap-3">
                 {/* 見出しは上の「キーワード・テーマ・議員で探す」とそろえる */}

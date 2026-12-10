@@ -26,7 +26,7 @@ import {
   selectQuestionsByTheme,
 } from "../../shared/utils/question-search";
 
-/** 「議員で探す」に並べる現職議員 */
+/** 「議員で探す」に並べる議員 */
 export interface QuestionSearchMember {
   /** 空白なしの氏名（議員ページのキー） */
   key: string;
@@ -36,7 +36,10 @@ export interface QuestionSearchMember {
 
 interface QuestionSearchProps {
   items: readonly QuestionSearchItem[];
+  /** 現職の議員（議席番号の順） */
   members: readonly QuestionSearchMember[];
+  /** 前の任期までの議員（着任日の新しい順） */
+  pastMembers: readonly QuestionSearchMember[];
   /** 何も選んでいないときに下に出すページ本体（最新の定例会・これまでの一般質問） */
   children: ReactNode;
 }
@@ -48,11 +51,16 @@ interface QuestionSearchProps {
 export function QuestionSearch({
   items,
   members,
+  pastMembers,
   children,
 }: QuestionSearchProps) {
   const [query, setQuery] = useState("");
   const [themeId, setThemeId] = useState<string | null>(null);
   const [memberKey, setMemberKey] = useState<string | null>(null);
+  const allMembers = useMemo(
+    () => [...members, ...pastMembers],
+    [members, pastMembers]
+  );
 
   // 共有URL（?q= / ?theme= / ?member=）の状態は表示後に読む。
   // useSearchParams を使うと Suspense の外に出せず、ページ本体（children）が
@@ -65,13 +73,13 @@ export function QuestionSearch({
       setQuery(q);
     } else if (findBillTheme(params.get("theme"))) {
       setThemeId(params.get("theme"));
-    } else if (key && members.some((member) => member.key === key)) {
+    } else if (key && allMembers.some((member) => member.key === key)) {
       setMemberKey(key);
     }
-  }, [members]);
+  }, [allMembers]);
   const trimmedQuery = query.trim();
   const theme = findBillTheme(themeId);
-  const member = members.find((item) => item.key === memberKey) ?? null;
+  const member = allMembers.find((item) => item.key === memberKey) ?? null;
 
   const themeCounts = useMemo(() => countByTheme(items), [items]);
   const results = useMemo(() => {
@@ -122,7 +130,7 @@ export function QuestionSearch({
         {!isFiltering && (
           <p className="text-xs text-mirai-text-secondary">
             延べ{items.length}
-            人分の一般質問から、質問事項・議員名・会期名に含まれる言葉で検索できます。
+            件分の一般質問から、質問事項・議員名・会期名に含まれる言葉で検索できます。
           </p>
         )}
       </section>
@@ -130,7 +138,7 @@ export function QuestionSearch({
       {trimmedQuery !== "" ? (
         <QuestionResults
           items={results}
-          header={`${results.length}人分`}
+          header={`${results.length}件分`}
           emptyMessage="別の言葉で検索するか、テーマや議員からお探しください。"
         />
       ) : theme ? (
@@ -138,7 +146,7 @@ export function QuestionSearch({
           <ThemeResultHeader
             theme={theme}
             count={results.length}
-            unit="人分"
+            unit="件分"
             onBack={() => chooseTheme(null)}
           />
           <QuestionResults
@@ -172,7 +180,11 @@ export function QuestionSearch({
           </div>
           <QuestionResults
             items={results}
-            emptyMessage="この議員の一般質問の記録はまだありません。"
+            emptyMessage={
+              members.some((item) => item.key === member.key)
+                ? "この議員の一般質問の記録はまだありません。"
+                : "この議員の一般質問の記録はありません。"
+            }
           />
         </section>
       ) : (
@@ -183,13 +195,13 @@ export function QuestionSearch({
                 テーマで探す
               </h2>
               <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-                質問事項に含まれる言葉で、テーマごとにまとめています（議案と同じテーマです）。1人分の質問が複数のテーマに入ることもあります。
+                質問事項に含まれる言葉で、テーマごとにまとめています（議案と同じテーマです）。1件の質問が複数のテーマに入ることもあります。
               </p>
             </div>
             <ThemeGrid
               counts={themeCounts}
               onSelect={chooseTheme}
-              unit="人分"
+              unit="件分"
             />
           </section>
 
@@ -199,30 +211,49 @@ export function QuestionSearch({
                 議員で探す
               </h2>
               <p className="text-xs text-mirai-text-secondary">
-                現職の議員を議席番号の順に並べています。数字は平成26年9月からの一般質問の回数です。前の任期の議員は、キーワードに名前を入れると探せます。
+                現職の議員を議席番号の順に、現職以外で歴代在籍があった議員を着任日の新しい順（何期も務めた議員は、最後の任期の着任日）に並べています。数字は平成18年6月からの一般質問の回数です。
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 rounded-lg bg-white p-5">
-              {members.map((item) => (
-                <Button
-                  key={item.key}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => chooseMember(item.key)}
-                  className="rounded-md border-mirai-border bg-white px-3 text-xs font-medium text-mirai-text-secondary shadow-none hover:bg-mirai-surface-tag"
-                >
-                  {item.fullName}
-                  <span className="ml-1 text-mirai-text-muted">
-                    {item.count}
-                  </span>
-                </Button>
-              ))}
-            </div>
+            <MemberButtons members={members} onSelect={chooseMember} />
+            {pastMembers.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-bold text-mirai-text">
+                  現職以外で歴代在籍があった議員
+                </h3>
+                <MemberButtons members={pastMembers} onSelect={chooseMember} />
+              </div>
+            )}
           </section>
         </>
       )}
 
       {!isFiltering && children}
+    </div>
+  );
+}
+
+/** 「議員で探す」の「名前 回数」のボタンの並び */
+function MemberButtons({
+  members,
+  onSelect,
+}: {
+  members: readonly QuestionSearchMember[];
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 rounded-lg bg-white p-5">
+      {members.map((item) => (
+        <Button
+          key={item.key}
+          variant="outline"
+          size="sm"
+          onClick={() => onSelect(item.key)}
+          className="rounded-md border-mirai-border bg-white px-3 text-xs font-medium text-mirai-text-secondary shadow-none hover:bg-mirai-surface-tag"
+        >
+          {item.fullName}
+          <span className="ml-1 text-mirai-text-muted">{item.count}</span>
+        </Button>
+      ))}
     </div>
   );
 }

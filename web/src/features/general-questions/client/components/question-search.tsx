@@ -130,7 +130,7 @@ export function QuestionSearch({
         {!isFiltering && (
           <p className="text-xs text-mirai-text-secondary">
             延べ{items.length}
-            人分の一般質問から、質問事項・議員名・会期名に含まれる言葉で検索できます。
+            件分の一般質問から、質問事項・議員名・会期名に含まれる言葉で検索できます。
           </p>
         )}
       </section>
@@ -138,7 +138,7 @@ export function QuestionSearch({
       {trimmedQuery !== "" ? (
         <QuestionResults
           items={results}
-          header={`${results.length}人分`}
+          header={`${results.length}件分`}
           emptyMessage="別の言葉で検索するか、テーマや議員からお探しください。"
         />
       ) : theme ? (
@@ -146,7 +146,7 @@ export function QuestionSearch({
           <ThemeResultHeader
             theme={theme}
             count={results.length}
-            unit="人分"
+            unit="件分"
             onBack={() => chooseTheme(null)}
           />
           <QuestionResults
@@ -195,13 +195,13 @@ export function QuestionSearch({
                 テーマで探す
               </h2>
               <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-                質問事項に含まれる言葉で、テーマごとにまとめています（議案と同じテーマです）。1人分の質問が複数のテーマに入ることもあります。
+                質問事項に含まれる言葉で、テーマごとにまとめています（議案と同じテーマです）。1件の質問が複数のテーマに入ることもあります。
               </p>
             </div>
             <ThemeGrid
               counts={themeCounts}
               onSelect={chooseTheme}
-              unit="人分"
+              unit="件分"
             />
           </section>
 

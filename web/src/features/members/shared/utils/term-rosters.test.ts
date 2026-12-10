@@ -5,6 +5,7 @@ import {
   countTermChanges,
   getTermRoster,
   listMemberTerms,
+  listPastMembersByReading,
   TERM_ROSTERS,
 } from "./term-rosters";
 
@@ -103,5 +104,33 @@ describe("listMemberTerms / ALL_MEMBER_KEYS", () => {
     expect(listMemberTerms("鈴木努").map((e) => e.roster.id)).toEqual([
       "2006-03",
     ]);
+  });
+});
+
+describe("listPastMembersByReading", () => {
+  const past = listPastMembersByReading();
+
+  it("今の名簿の議員は入らず、今期の途中で退任した人・在任特例の議員は入る", () => {
+    const keys = past.map((m) => m.key);
+    expect(keys).not.toContain("畑岡洋二");
+    expect(keys).toContain("長谷川愛子");
+    expect(keys).toContain("鈴木努");
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("ふりがなのある人は五十音順、ふりがなの無い人は最後", () => {
+    const firstNull = past.findIndex((m) => m.reading === null);
+    const withReading = past.slice(
+      0,
+      firstNull === -1 ? past.length : firstNull
+    );
+    expect(
+      past.slice(withReading.length).every((m) => m.reading === null)
+    ).toBe(true);
+    const readings = withReading.map((m) => m.reading ?? "");
+    expect(readings).toEqual(
+      [...readings].sort((a, b) => a.localeCompare(b, "ja"))
+    );
+    expect(past[0].reading).toBe("いしだ やすお");
   });
 });

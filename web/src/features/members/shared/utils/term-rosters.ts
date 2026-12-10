@@ -204,6 +204,43 @@ export const ALL_MEMBER_KEYS: ReadonlySet<string> = new Set(
   TERM_ROSTERS.flatMap((term) => term.members.map((m) => m.key))
 );
 
+/** 前の任期までの議員（今は議員でない人）の1人分 */
+export interface PastMemberEntry {
+  key: string;
+  fullName: string;
+  /** ふりがな。どの任期の資料にも無ければ null */
+  reading: string | null;
+}
+
+/**
+ * 今は議員でない、前の任期までに在籍した議員（在任特例の議員、今期の途中で退任した人を含む）。
+ * ふりがなの五十音順に並べ、ふりがなの資料が無い人は最後に、新しい任期の議席の順でまとめる
+ */
+export function listPastMembersByReading(): PastMemberEntry[] {
+  const byKey = new Map<string, PastMemberEntry>();
+  for (const roster of TERM_ROSTERS) {
+    for (const member of roster.members) {
+      if (isCurrentMember(member.key)) continue;
+      const entry = byKey.get(member.key);
+      if (entry) {
+        entry.reading = entry.reading ?? member.reading;
+      } else {
+        byKey.set(member.key, {
+          key: member.key,
+          fullName: member.fullName,
+          reading: member.reading,
+        });
+      }
+    }
+  }
+  const entries = [...byKey.values()];
+  const withReading = entries
+    .filter((entry) => entry.reading !== null)
+    .sort((a, b) => (a.reading ?? "").localeCompare(b.reading ?? "", "ja"));
+  const withoutReading = entries.filter((entry) => entry.reading === null);
+  return [...withReading, ...withoutReading];
+}
+
 /** 現職の議員か（今の名簿に載っているか） */
 export function isCurrentMember(key: string): boolean {
   return getMemberProfile(key) !== null;

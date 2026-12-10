@@ -5,7 +5,7 @@ import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { MEMBER_PROFILES } from "@/features/members/shared/data/member-profiles";
 import { listMembersBySeat } from "@/features/members/shared/utils/group-members";
-import { listPastMembersByReading } from "@/features/members/shared/utils/term-rosters";
+import { listPastMembersByLastJoined } from "@/features/members/shared/utils/term-rosters";
 import { routes } from "@/lib/routes";
 import { QuestionSearch } from "../../client/components/question-search";
 import {
@@ -39,7 +39,7 @@ export function GeneralQuestionListPage({
   const searchItems = getQuestionSearchItems();
   const countOf = (key: string) =>
     searchItems.filter((item) => item.memberKey === key).length;
-  // 「議員で探す」には現職を議席番号の順に並べ、その下に前の任期までの議員を五十音順に並べる
+  // 「議員で探す」には現職を議席番号の順に並べ、その下に前の任期までの議員を着任日の新しい順に並べる
   const members = listMembersBySeat(MEMBER_PROFILES).map(
     ({ key, profile }) => ({
       key,
@@ -47,11 +47,9 @@ export function GeneralQuestionListPage({
       count: countOf(key),
     })
   );
-  const pastMembers = listPastMembersByReading().map(({ key, fullName }) => ({
-    key,
-    fullName,
-    count: countOf(key),
-  }));
+  const pastMembers = listPastMembersByLastJoined().map(
+    ({ key, fullName }) => ({ key, fullName, count: countOf(key) })
+  );
   const byTerm = groupByTerm(groups, (group) =>
     termForSessionKey(group.sessionKey)
   );

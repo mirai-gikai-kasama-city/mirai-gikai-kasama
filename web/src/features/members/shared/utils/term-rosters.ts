@@ -208,37 +208,35 @@ export const ALL_MEMBER_KEYS: ReadonlySet<string> = new Set(
 export interface PastMemberEntry {
   key: string;
   fullName: string;
-  /** ふりがな。どの任期の資料にも無ければ null */
-  reading: string | null;
+  /** いちばん最後に在籍した任期での着任日（ISO 形式。任期の初めからなら任期の始まり、補欠選挙なら投票日） */
+  lastJoinedOn: string;
+  /** その任期の議席 */
+  seat: number | null;
 }
 
 /**
  * 今は議員でない、前の任期までに在籍した議員（在任特例の議員、今期の途中で退任した人を含む）。
- * ふりがなの五十音順に並べ、ふりがなの資料が無い人は最後に、新しい任期の議席の順でまとめる
+ * 着任日の新しい順（何期も務めた議員は、最後の任期の着任日）。着任日が同じ人どうしは、その任期の議席の順
  */
-export function listPastMembersByReading(): PastMemberEntry[] {
+export function listPastMembersByLastJoined(): PastMemberEntry[] {
   const byKey = new Map<string, PastMemberEntry>();
+  // TERM_ROSTERS は新しい順なので、最初に出てきた任期がその議員の最後の任期
   for (const roster of TERM_ROSTERS) {
     for (const member of roster.members) {
-      if (isCurrentMember(member.key)) continue;
-      const entry = byKey.get(member.key);
-      if (entry) {
-        entry.reading = entry.reading ?? member.reading;
-      } else {
-        byKey.set(member.key, {
-          key: member.key,
-          fullName: member.fullName,
-          reading: member.reading,
-        });
-      }
+      if (isCurrentMember(member.key) || byKey.has(member.key)) continue;
+      byKey.set(member.key, {
+        key: member.key,
+        fullName: member.fullName,
+        lastJoinedOn: member.servedFrom,
+        seat: member.seat,
+      });
     }
   }
-  const entries = [...byKey.values()];
-  const withReading = entries
-    .filter((entry) => entry.reading !== null)
-    .sort((a, b) => (a.reading ?? "").localeCompare(b.reading ?? "", "ja"));
-  const withoutReading = entries.filter((entry) => entry.reading === null);
-  return [...withReading, ...withoutReading];
+  return [...byKey.values()].sort(
+    (a, b) =>
+      b.lastJoinedOn.localeCompare(a.lastJoinedOn) ||
+      (a.seat ?? Number.MAX_SAFE_INTEGER) - (b.seat ?? Number.MAX_SAFE_INTEGER)
+  );
 }
 
 /** 現職の議員か（今の名簿に載っているか） */

@@ -5,7 +5,7 @@ import {
   countTermChanges,
   getTermRoster,
   listMemberTerms,
-  listPastMembersByReading,
+  listPastMembersByLastJoined,
   TERM_ROSTERS,
 } from "./term-rosters";
 
@@ -107,8 +107,8 @@ describe("listMemberTerms / ALL_MEMBER_KEYS", () => {
   });
 });
 
-describe("listPastMembersByReading", () => {
-  const past = listPastMembersByReading();
+describe("listPastMembersByLastJoined", () => {
+  const past = listPastMembersByLastJoined();
 
   it("今の名簿の議員は入らず、今期の途中で退任した人・在任特例の議員は入る", () => {
     const keys = past.map((m) => m.key);
@@ -118,19 +118,24 @@ describe("listPastMembersByReading", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("ふりがなのある人は五十音順、ふりがなの無い人は最後", () => {
-    const firstNull = past.findIndex((m) => m.reading === null);
-    const withReading = past.slice(
-      0,
-      firstNull === -1 ? past.length : firstNull
-    );
-    expect(
-      past.slice(withReading.length).every((m) => m.reading === null)
-    ).toBe(true);
-    const readings = withReading.map((m) => m.reading ?? "");
-    expect(readings).toEqual(
-      [...readings].sort((a, b) => a.localeCompare(b, "ja"))
-    );
-    expect(past[0].reading).toBe("いしだ やすお");
+  it("着任日の新しい順、同じ日なら議席の順", () => {
+    for (let i = 1; i < past.length; i++) {
+      const [a, b] = [past[i - 1], past[i]];
+      expect(a.lastJoinedOn >= b.lastJoinedOn, `${a.key} ${b.key}`).toBe(true);
+      if (a.lastJoinedOn === b.lastJoinedOn) {
+        expect(
+          (a.seat ?? Number.MAX_SAFE_INTEGER) <=
+            (b.seat ?? Number.MAX_SAFE_INTEGER),
+          `${a.key} ${b.key}`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("何期も務めた議員は、最後の任期の着任日で並ぶ", () => {
+    const ishida = past.find((m) => m.key === "石田安夫");
+    expect(ishida?.lastJoinedOn).toBe(getTermRoster("2018-12")?.startsOn);
+    const suzuki = past.find((m) => m.key === "鈴木努");
+    expect(suzuki?.lastJoinedOn).toBe(getTermRoster("2006-03")?.startsOn);
   });
 });

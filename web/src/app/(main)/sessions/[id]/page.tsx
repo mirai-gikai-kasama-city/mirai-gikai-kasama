@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ItemListJsonLd } from "@/components/seo/item-list-json-ld";
@@ -37,7 +38,7 @@ export async function generateMetadata({
   }
 
   const { session, bills } = data;
-  const title = `笠間市議会 ${session.name}のまとめ`;
+  const title = `${COUNCIL_NAME} ${session.name}のまとめ`;
   const description = describeSessionSummary({
     name: session.name,
     startDate: session.start_date,

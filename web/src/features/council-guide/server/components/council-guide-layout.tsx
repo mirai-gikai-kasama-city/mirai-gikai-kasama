@@ -1,3 +1,7 @@
+import {
+  CITY_NAME,
+  OFFICIAL_SITE_NAME,
+} from "@mirai-gikai/shared/municipality";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -144,13 +148,13 @@ export function CouncilGuideLayout({
           <section className="flex flex-col gap-3">
             <SectionHeading>このページのもと</SectionHeading>
             <p className={SUB_TEXT}>
-              笠間市公式サイトの「{page.source.label}」
+              {OFFICIAL_SITE_NAME}の「{page.source.label}」
               {sourceUpdated && `（${sourceUpdated}）`}
               をもとにまとめました。
               正確な内容は、市のページで確かめてください。
             </p>
             <TextLink external href={page.source.url} className="text-sm">
-              {page.source.label}（笠間市）
+              {page.source.label}（{CITY_NAME}）
             </TextLink>
           </section>
 

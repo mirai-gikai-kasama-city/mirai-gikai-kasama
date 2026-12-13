@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props) {
     return { title: "タグが見つかりません" };
   }
 
-  const title = `${billsByTag.tag.label}の議案一覧（笠間市議会）`;
+  const title = `${billsByTag.tag.label}の議案一覧（${COUNCIL_NAME}）`;
   const description = describeTagBills({
     label: billsByTag.tag.label,
     description: billsByTag.tag.description,

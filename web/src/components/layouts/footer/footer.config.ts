@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { councilGuideNavItems } from "@/features/council-guide/shared/utils/council-guide-nav";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
 
@@ -46,7 +47,7 @@ export const primaryLinks: FooterLink[] = [
     href: routes.sources(),
   },
   {
-    label: "かさま議会ノートとは",
+    label: `${SITE_NAME}とは`,
     href: `${routes.home()}#about`,
   },
 ];

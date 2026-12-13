@@ -1,4 +1,5 @@
 import "client-only";
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import {
   hasVerifiedTotpFactor,
   resolveMfaStep,
@@ -11,7 +12,7 @@ import { getMfaErrorMessage } from "../../shared/utils/mfa-error-message";
 import { authClient } from "./auth-client";
 
 /** 認証アプリに表示される名前（「名前:メールアドレス」の形で並ぶ） */
-export const TOTP_ISSUER = "かさま議会ノート 管理画面";
+export const TOTP_ISSUER = `${SITE_NAME} 管理画面`;
 
 export type TotpEnrollment = {
   factorId: string;

@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "@/features/auth/client/components/login-form";
@@ -11,7 +12,7 @@ export default function LoginPage() {
             管理者ログイン
           </CardTitle>
           <p className="text-sm text-muted-foreground text-center">
-            かさま議会ノート 管理画面
+            {SITE_NAME} 管理画面
           </p>
         </CardHeader>
         <CardContent>

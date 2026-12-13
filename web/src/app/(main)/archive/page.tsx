@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -33,7 +34,7 @@ export default async function DietSessionArchivePage() {
         <Container className="py-8">
           <h1 className="text-2xl font-bold text-mirai-text">会期一覧</h1>
           <p className="mt-1 text-sm text-mirai-text-muted">
-            笠間市議会の全ての会期
+            {COUNCIL_NAME}の全ての会期
           </p>
         </Container>
       </div>

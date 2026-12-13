@@ -1,3 +1,7 @@
+import {
+  COUNCIL_NAME,
+  NEWSLETTER_NAME,
+} from "@mirai-gikai/shared/municipality";
 import { ExternalLink } from "lucide-react";
 import type { Bill } from "../../../shared/types";
 import {
@@ -48,7 +52,9 @@ function UnanimousVotesBody() {
           <p>
             ※会議録では異議なく議決されています（欠席した議員がいる場合があります）。議会だよりに議員別の賛否が載るのは、賛否が分かれた議案だけです（平成28年12月発行の第44号から）
           </p>
-          <p>出典: かさま市議会だより、笠間市議会 会議録</p>
+          <p>
+            出典: {NEWSLETTER_NAME}、{COUNCIL_NAME} 会議録
+          </p>
         </div>
       </details>
     </>
@@ -214,7 +220,7 @@ export function MemberVotesSection({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm text-primary underline underline-offset-[3px] hover:opacity-70"
           >
-            出典: かさま市議会だより
+            出典: {NEWSLETTER_NAME}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>

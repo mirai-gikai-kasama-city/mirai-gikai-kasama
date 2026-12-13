@@ -151,6 +151,10 @@
     "./council/kasama-petition-introducers-types": {
       "types": "./src/council/kasama-petition-introducers-types.ts",
       "default": "./src/council/kasama-petition-introducers-types.ts"
+    },
+    "./municipality": {
+      "types": "./src/municipality.ts",
+      "default": "./src/municipality.ts"
     }
   },
   "dependencies": {

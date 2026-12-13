@@ -1,4 +1,5 @@
 import { parseSiteNumber } from "@mirai-gikai/shared/council/site-bill-number";
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { formatJapaneseEraDate } from "@/lib/utils/japanese-era";
 import type { BillWithContent } from "../types";
 import { getBillDateLabel } from "./bill-status";
@@ -99,7 +100,7 @@ export function buildBillSearchTitle(
  */
 export function buildBillMetaDescription(bill: BillWithContent): string {
   const summary = bill.bill_content?.summary;
-  const prefix = `笠間市議会に提出された「${bill.name}」の解説。`;
+  const prefix = `${COUNCIL_NAME}に提出された「${bill.name}」の解説。`;
   if (!summary) {
     return `${prefix}提出日・審議状況・議決結果をまとめています。`;
   }

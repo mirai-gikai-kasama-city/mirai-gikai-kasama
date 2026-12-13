@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import {
   FileText,
   Home,
@@ -74,7 +75,7 @@ const NAV_GROUPS: NavGroup[] = [
     // トップページのAboutセクション（id="about"）へのアンカーリンク
     links: [
       {
-        label: "かさま議会ノートとは",
+        label: `${SITE_NAME}とは`,
         href: `${routes.home()}#about`,
         icon: Info,
       },

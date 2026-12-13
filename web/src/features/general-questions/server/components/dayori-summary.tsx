@@ -3,6 +3,7 @@ import type {
   QuestionDayoriSummary,
   QuestionMinutesSummary,
 } from "@mirai-gikai/shared/council/types";
+import { NEWSLETTER_NAME } from "@mirai-gikai/shared/municipality";
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,7 @@ export function DayoriSummary({ summary }: { summary: QuestionDayoriSummary }) {
         議会だよりの要約（問と答・{countAnswers(summary.entries)}件）
       </summary>
       <p className="mt-2 text-xs leading-[1.7] text-mirai-text-muted">
-        かさま市議会だより第{summary.issue}号（{summary.page}
+        {NEWSLETTER_NAME}第{summary.issue}号（{summary.page}
         ページ）の一般質問のページを、そのまま写しています。議会がまとめた要約で、AIによる要約ではありません。
         <TextLink external href={summary.url} className="ml-1">
           議会だより第{summary.issue}号
@@ -88,7 +89,7 @@ export function DayoriTopicsNote({
 }) {
   return (
     <p className="text-xs leading-[1.7] text-mirai-text-muted">
-      題の下の「議会だよりの問と答」は、かさま市議会だより第{summary.issue}号（
+      題の下の「議会だよりの問と答」は、{NEWSLETTER_NAME}第{summary.issue}号（
       {summary.page}
       ページ）の一般質問のページを写したものです。議会がまとめた要約で、AIによる要約ではありません。
       {multipleItems &&

@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { getBillsLite } from "@/features/bills/server/loaders/get-bills";
@@ -29,7 +30,8 @@ export async function SearchPage() {
             議案を検索
           </h1>
           <p className="text-xs text-mirai-text-secondary">
-            笠間市議会に提出された議案を、キーワード・テーマ・タグから探せます。
+            {COUNCIL_NAME}
+            に提出された議案を、キーワード・テーマ・タグから探せます。
           </p>
         </div>
 

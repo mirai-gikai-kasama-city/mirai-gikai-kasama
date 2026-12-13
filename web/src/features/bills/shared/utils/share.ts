@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import type { BillWithContent } from "../types";
 
@@ -17,5 +18,5 @@ export function createBillShareUrl(
  */
 export function createShareMessage(bill: BillWithContent): string {
   const displayTitle = bill.bill_content?.title ?? bill.name;
-  return `${displayTitle} #かさま議会ノート`;
+  return `${displayTitle} #${SITE_NAME}`;
 }

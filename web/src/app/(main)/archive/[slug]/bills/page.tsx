@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { ItemListJsonLd } from "@/components/seo/item-list-json-ld";
@@ -29,12 +30,12 @@ export async function generateMetadata({ params }: Props) {
   const session = await getDietSessionBySlug(slug);
 
   if (!session) {
-    return { title: "笠間市議会会期が見つかりません" };
+    return { title: `${COUNCIL_NAME}会期が見つかりません` };
   }
 
   // 議案の取得はページ本体と同じキャッシュ済みのローダー
   const bills = await getBillsByDietSession(session.id);
-  const title = `笠間市議会 ${session.name}の議案一覧`;
+  const title = `${COUNCIL_NAME} ${session.name}の議案一覧`;
   const description = describeSessionBills({
     name: session.name,
     startDate: session.start_date,

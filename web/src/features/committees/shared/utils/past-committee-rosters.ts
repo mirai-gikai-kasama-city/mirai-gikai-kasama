@@ -4,6 +4,11 @@ import {
   type RosterSnapshot,
   type RosterSource,
 } from "@mirai-gikai/shared/council/kasama-committee-rosters";
+import {
+  MUNICIPALITY,
+  NEWSLETTER_NAME,
+  OFFICIAL_SITE_NAME,
+} from "@mirai-gikai/shared/municipality";
 import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
 import {
   ALL_MEMBER_KEYS,
@@ -142,7 +147,7 @@ export function toSourceView(source: RosterSource): RosterSourceView {
   switch (source.kind) {
     case "議会だより":
       return {
-        label: `かさま市議会だより第${source.issue}号（${source.pages.join("・")}ページ）`,
+        label: `${NEWSLETTER_NAME}第${source.issue}号（${source.pages.join("・")}ページ）`,
         url: source.url,
         note: null,
       };
@@ -154,7 +159,7 @@ export function toSourceView(source: RosterSource): RosterSourceView {
       };
     case "市のサイト":
       return {
-        label: `笠間市公式サイトの議員名簿（${era(source.asOf)}現在）`,
+        label: `${OFFICIAL_SITE_NAME}の議員名簿（${era(source.asOf)}現在）`,
         url: source.urls[0] ?? null,
         note: source.note ? withJapaneseEraDates(source.note) : null,
       };
@@ -191,7 +196,9 @@ function toView(
     selectedOn: snapshot.selectedOn,
     heading: rosterHeading(snapshot),
     occasion: withJapaneseEraDates(snapshot.occasion),
-    sessionLabel: formatSessionKey(`kasama-${snapshot.sessionKey}`),
+    sessionLabel: formatSessionKey(
+      `${MUNICIPALITY.sessionKeyPrefix}-${snapshot.sessionKey}`
+    ),
     formerName,
     rows: toRosterRows(roster),
     note: roster.note ? withJapaneseEraDates(roster.note) : null,

@@ -1,4 +1,5 @@
 import "./globals.css";
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: [SITE_NAME, "議案", "政治", "笠間市議会", "政策", "解説"],
+  keywords: [SITE_NAME, "議案", "政治", `${COUNCIL_NAME}`, "政策", "解説"],
   icons: {
     icon: [
       { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
@@ -84,7 +85,7 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
-  alternateName: "笠間市議会見える化プラットフォーム",
+  alternateName: `${COUNCIL_NAME}見える化プラットフォーム`,
   url: env.webUrl,
   description: SITE_DESCRIPTION,
   publisher: {

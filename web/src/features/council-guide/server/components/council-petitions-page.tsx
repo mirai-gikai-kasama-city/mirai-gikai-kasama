@@ -1,3 +1,4 @@
+import { CITY_NAME, COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
@@ -54,7 +55,7 @@ export function CouncilPetitionsPage() {
           </div>
         </div>
         <p className={GUIDE_TEXT}>
-          笠間市議会では、陳情も請願と同じように扱います。
+          {COUNCIL_NAME}では、陳情も請願と同じように扱います。
           ただし、審査するのは持参して出されたものだけです。
           郵送やEメールで出されたものは、議員に配付し、議員活動の参考にします。
         </p>
@@ -63,7 +64,8 @@ export function CouncilPetitionsPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>出し方</SectionHeading>
         <p className={GUIDE_TEXT}>
-          笠間市議会議長あてに、文書で出します。決まった様式はありません（市が書式の例を公開しています）。
+          {COUNCIL_NAME}
+          議長あてに、文書で出します。決まった様式はありません（市が書式の例を公開しています）。
           出し方は、持参・郵送・Eメールのいずれかです。
         </p>
         <h3 className="text-base font-bold text-mirai-text">文書に書く事項</h3>
@@ -80,7 +82,7 @@ export function CouncilPetitionsPage() {
         </p>
         {CITY_PETITION_PAGE && (
           <TextLink external href={CITY_PETITION_PAGE} className="text-sm">
-            出し方の案内と書式の例（笠間市）
+            出し方の案内と書式の例（{CITY_NAME}）
           </TextLink>
         )}
       </section>
@@ -101,7 +103,8 @@ export function CouncilPetitionsPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>これまでの請願・陳情を見る</SectionHeading>
         <p className={GUIDE_TEXT}>
-          笠間市議会に出された請願・陳情と、その結果を、任期・会期ごとに並べています。
+          {COUNCIL_NAME}
+          に出された請願・陳情と、その結果を、任期・会期ごとに並べています。
         </p>
         <TextLink href={routes.petitions() as Route} className="text-sm">
           請願・陳情の一覧を見る

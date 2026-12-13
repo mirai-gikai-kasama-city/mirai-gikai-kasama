@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TermDetailPage } from "@/features/council-terms/server/components/term-detail-page";
@@ -22,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { termId } = await params;
   const term = getCouncilTermById(termId);
   if (!term) return {};
-  const title = `笠間市議会 ${term.label}のまとめ`;
-  const description = `笠間市議会の${term.label}に開かれた会期・議案の数、議決の結果、議員ごとの一般質問の回数をまとめています。`;
+  const title = `${COUNCIL_NAME} ${term.label}のまとめ`;
+  const description = `${COUNCIL_NAME}の${term.label}に開かれた会期・議案の数、議決の結果、議員ごとの一般質問の回数をまとめています。`;
   return {
     title,
     description,

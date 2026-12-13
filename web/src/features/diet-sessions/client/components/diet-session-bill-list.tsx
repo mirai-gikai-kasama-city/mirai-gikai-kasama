@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { BillWithContent } from "@/features/bills/shared/types";
@@ -20,7 +21,7 @@ export function DietSessionBillList({ session, bills }: Props) {
       <div className="flex flex-col gap-1.5">
         <SectionHeading as="h1">過去の議会アーカイブ</SectionHeading>
         <p className="text-sm text-mirai-text-muted">
-          過去の笠間市議会に提出された議案
+          過去の{COUNCIL_NAME}に提出された議案
         </p>
       </div>
 
@@ -54,7 +55,7 @@ export function DietSessionBillList({ session, bills }: Props) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1"
           >
-            笠間市議会議案情報へ
+            {COUNCIL_NAME}議案情報へ
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>

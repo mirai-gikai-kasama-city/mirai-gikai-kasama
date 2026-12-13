@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { JumpNav, type JumpNavEntry } from "@/components/ui/jump-nav";
 
 /** トップページのセクションに付与するアンカーid */
@@ -42,7 +43,7 @@ export function SectionJumpNav({
     ...(hasPreviousSession
       ? [{ label: "過去の会期", href: `#${TOP_SECTION_IDS.previousSession}` }]
       : []),
-    { label: "かさま議会ノートとは", href: `#${TOP_SECTION_IDS.about}` },
+    { label: `${SITE_NAME}とは`, href: `#${TOP_SECTION_IDS.about}` },
   ];
 
   return <JumpNav entries={entries} />;

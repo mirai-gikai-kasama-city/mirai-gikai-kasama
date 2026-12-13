@@ -1,3 +1,7 @@
+import {
+  COUNCIL_NAME,
+  NEWSLETTER_NAME,
+} from "@mirai-gikai/shared/municipality";
 import { SourceNote } from "@/components/ui/source-note";
 import { TextLink } from "@/components/ui/text-link";
 import { SourceBadge } from "@/features/sources/shared/components/source-badge";
@@ -28,10 +32,11 @@ export function QuestionIntro({
 export function QuestionSourceNote() {
   return (
     <SourceNote>
-      質問する内容は事前に「通告」されます。
-      質問者と質問事項は、笠間市議会が公開している「一般質問通告」の内容をそのまま載せています。
+      質問する内容は事前に「通告」されます。 質問者と質問事項は、{COUNCIL_NAME}
+      が公開している「一般質問通告」の内容をそのまま載せています。
       通告が公開されていない平成26年8月までの分は、議会だよりの見出し（無ければ会議録の題）を載せています。
-      問と答の要約は、かさま市議会だよりの一般質問のページ（議会がまとめたもの）をそのまま写したものです。議会だよりがまだ出ていない定例会の分は、出た後に足します。
+      問と答の要約は、{NEWSLETTER_NAME}
+      の一般質問のページ（議会がまとめたもの）をそのまま写したものです。議会だよりがまだ出ていない定例会の分は、出た後に足します。
       議会だよりに要約が載っていない題だけは、会議録をもとにAIで要約し、「AIによる要約」と示しています。評価はしていません。
       実際の質問・答弁の内容は、各質問のリンクから公式の会議録や録画をご確認ください。
       <TextLink href={routes.sources()} className="ml-1">

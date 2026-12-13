@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import Image from "next/image";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -33,8 +34,8 @@ export function ReportShareModal({
   if (!isOpen) return null;
 
   const shareMessage = shareMessageProp
-    ? `かさま議会ノートAIインタビュー「${shareMessageProp}」`
-    : `かさま議会ノートAIインタビュー「${billName}」`;
+    ? `${SITE_NAME}AIインタビュー「${shareMessageProp}」`
+    : `${SITE_NAME}AIインタビュー「${billName}」`;
 
   const shareButtons = [
     {

@@ -1,12 +1,12 @@
+import { SITE } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 
 /** サイト名（共有時の siteName や、ページの題名の後ろに付ける名前） */
-export const SITE_NAME = "かさま議会ノート";
+export const SITE_NAME = SITE.name;
 
 /** サイト共通の題名と説明（ページ固有の題名を持たないページの共有にも使う） */
-export const SITE_TITLE = `${SITE_NAME}｜笠間市議会のことを説明`;
-export const SITE_DESCRIPTION =
-  "笠間市議会に提出された議案・予算・条例などを、AIが解説します。";
+export const SITE_TITLE = `${SITE_NAME}｜${SITE.tagline}`;
+export const SITE_DESCRIPTION = SITE.description;
 
 /** 共有時の言語・地域（og:locale） */
 export const SITE_LOCALE = "ja_JP";

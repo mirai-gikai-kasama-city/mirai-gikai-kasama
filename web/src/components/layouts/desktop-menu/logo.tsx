@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
@@ -42,7 +43,7 @@ export function DesktopMenuLogo() {
             lineHeight: "2em",
           }}
         >
-          笠間市議会の議論を分かりやすく
+          {COUNCIL_NAME}の議論を分かりやすく
         </p>
       </div>
     </Link>

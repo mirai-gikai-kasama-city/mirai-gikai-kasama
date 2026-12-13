@@ -7,7 +7,10 @@
  * parseBillSources 側を先に対応させること
  */
 
+import { escapeRegExp, MUNICIPALITY } from "../municipality";
 import { OFFICIAL_MINUTES_SYSTEM_NAME, OFFICIAL_MINUTES_TOP_URL } from "./official-minutes";
+import { COUNCIL_NAME, OFFICIAL_SITE_NAME } from "../municipality";
+
 
 /** 解説文が何をもとに書かれたか */
 export type BillDescriptionSource =
@@ -33,11 +36,10 @@ export type BillResultSource =
 
 const MINUTES_LINK = `[${OFFICIAL_MINUTES_SYSTEM_NAME}](${OFFICIAL_MINUTES_TOP_URL})`;
 
-const BROADCAST_CHANNEL_LINK =
-  "笠間市議会の本会議中継（http://kasama.gijiroku.com/）";
+const BROADCAST_CHANNEL_LINK = `${MUNICIPALITY.broadcast.name}（${MUNICIPALITY.broadcast.url}）`;
 
 const EXPLANATION_MATERIALS_BULLET =
-  "- 笠間市公式サイトに掲載の議案説明資料（PDF）等の公開情報";
+  `- ${OFFICIAL_SITE_NAME}に掲載の議案説明資料（PDF）等の公開情報`;
 
 const MINUTES_DESCRIPTION_BULLET = `- ${MINUTES_LINK}の本会議録（提案理由説明・委員会審査結果報告・質疑・討論等）`;
 
@@ -60,22 +62,27 @@ const DESCRIPTION_SOURCE_CITATIONS: Record<
 > = {
   minutes: {
     bullets: [MINUTES_DESCRIPTION_BULLET],
-    note: "※ 上記の解説は、笠間市公式サイトで公開されている本会議の会議録（提案理由説明・委員会審査結果報告・質疑・討論の内容）をもとに、AIを使って作成しています。",
+    note: `※ 上記の解説は、${OFFICIAL_SITE_NAME}で公開されている本会議の会議録（提案理由説明・委員会審査結果報告・質疑・討論の内容）をもとに、AIを使って作成しています。`,
   },
   "explanation-materials": {
     bullets: [EXPLANATION_MATERIALS_BULLET],
-    note: "※ 上記の解説は、笠間市公式サイトが公開する議案説明資料等の情報をもとに作成しています。本会議での質疑・討論の内容は、会議録が未公開のため反映していません。",
+    note: `※ 上記の解説は、${OFFICIAL_SITE_NAME}が公開する議案説明資料等の情報をもとに作成しています。本会議での質疑・討論の内容は、会議録が未公開のため反映していません。`,
   },
   broadcast: {
     bullets: [EXPLANATION_MATERIALS_BULLET, BROADCAST_DESCRIPTION_BULLET],
-    note: "※ 上記の解説は、笠間市公式サイトが公開する議案説明資料等と、本会議の中継映像をもとに作成しています。会議録が未公開のため、発言の細部は中継映像でご確認ください。",
+    note: `※ 上記の解説は、${OFFICIAL_SITE_NAME}が公開する議案説明資料等と、本会議の中継映像をもとに作成しています。会議録が未公開のため、発言の細部は中継映像でご確認ください。`,
   },
 };
 
 const NOTE_FACTS_ONLY =
-  "※ この内容は笠間市議会が公開する情報を基に事実のみを転記したものです。分かりやすい解説文のAIによる生成は行っていません。";
+  `※ この内容は${COUNCIL_NAME}が公開する情報を基に事実のみを転記したものです。分かりやすい解説文のAIによる生成は行っていません。`;
 
 const SOURCE_HEADING = "## 出典";
+
+/** buildBillSourceSection が書き出す公式ページの行（「- [議会名「題名」](URL)」）の目印 */
+const OFFICIAL_PAGE_LINE_PATTERN = new RegExp(
+  `- \\[${escapeRegExp(MUNICIPALITY.councilName)}「([^」]*)」\\]\\(([^)]+)\\)`
+);
 
 export interface BillSourceSectionInput {
   sessionName: string;
@@ -107,7 +114,7 @@ export function buildBillSourceSection(
     input.resultSource === "unnumbered-minutes"
       ? []
       : [
-          `- [笠間市議会「${input.officialPageTitle ?? `${input.sessionName}の${pageTitle}`}」](${input.sourceUrl})（笠間市公式サイト）`,
+          `- [${COUNCIL_NAME}「${input.officialPageTitle ?? `${input.sessionName}の${pageTitle}`}」](${input.sourceUrl})（${OFFICIAL_SITE_NAME}）`,
         ];
   return [
     SOURCE_HEADING,
@@ -141,7 +148,7 @@ export function parseBillSources(
   if (headingIndex === -1) return null;
   const section = content.slice(headingIndex);
 
-  const pageMatch = /- \[笠間市議会「([^」]*)」\]\(([^)]+)\)/.exec(section);
+  const pageMatch = OFFICIAL_PAGE_LINE_PATTERN.exec(section);
 
   let descriptionSource: BillDescriptionSource | null = null;
   if (section.includes(MINUTES_DESCRIPTION_BULLET)) {

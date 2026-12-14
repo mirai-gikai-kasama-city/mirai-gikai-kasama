@@ -303,18 +303,53 @@ export const FORMER_STANDING_COMMITTEES: readonly string[] = [
 /** 常任委員会が3つになった改選（平成26年12月の一般選挙の後、最初の議会）より前の名簿だけを使う */
 const FORMER_STANDING_UNTIL = "2014-12-01";
 
+/** 平成26年11月までの常任委員会の任期ごとのまとまり */
+export interface FormerStandingCommitteeTerm {
+  termId: string;
+  termLabel: string;
+  /** 選任の日の新しい順 */
+  snapshots: CommitteeRosterView[];
+}
+
 /** 平成26年11月までの常任委員会の1つと、その名簿（選任の日の新しい順） */
 export interface FormerStandingCommitteeView {
   committee: string;
   snapshots: CommitteeRosterView[];
+  /** 名簿を任期（委員会のページの「これまでの委員」と同じ区切り）で分けたもの。新しい順 */
+  terms: FormerStandingCommitteeTerm[];
+}
+
+/** 新しい順の名簿を、任期ごとに分ける（任期も新しい順のまま。区切りに入らない名簿は入れない） */
+function groupSnapshotsByTerm(
+  ordered: readonly CommitteeRosterView[],
+  periods: readonly RosterTermPeriod[]
+): FormerStandingCommitteeTerm[] {
+  const terms: FormerStandingCommitteeTerm[] = [];
+  for (const view of ordered) {
+    const period = termOf(periods, view.selectedOn);
+    if (!period) continue;
+    const last = terms.at(-1);
+    if (last?.termId === period.id) {
+      last.snapshots.push(view);
+    } else {
+      terms.push({
+        termId: period.id,
+        termLabel: period.label,
+        snapshots: [view],
+      });
+    }
+  }
+  return terms;
 }
 
 /**
  * 平成26年11月までの常任委員会4つの名簿。委員会は FORMER_STANDING_COMMITTEES の並び、
- * 名簿は選任の日の新しい順。名簿が1つも無い委員会は入れない
+ * 名簿は選任の日の新しい順。名簿が1つも無い委員会は入れない。
+ * 一覧では委員会の中を任期ごとにもう1段たたむので、任期ごとにも分けて返す（2026-12-14 運営者の判断）
  */
 export function listFormerStandingCommittees(
-  snapshots: readonly RosterSnapshot[] = KASAMA_COMMITTEE_ROSTERS
+  snapshots: readonly RosterSnapshot[] = KASAMA_COMMITTEE_ROSTERS,
+  periods: readonly RosterTermPeriod[] = ROSTER_TERM_PERIODS
 ): FormerStandingCommitteeView[] {
   return FORMER_STANDING_COMMITTEES.map((committee) => {
     const views: CommitteeRosterView[] = [];
@@ -327,7 +362,12 @@ export function listFormerStandingCommittees(
         views.push(toView(snapshot, roster, null));
       }
     }
-    return { committee, snapshots: newestFirst(views) };
+    const ordered = newestFirst(views);
+    return {
+      committee,
+      snapshots: ordered,
+      terms: groupSnapshotsByTerm(ordered, periods),
+    };
   }).filter((view) => view.snapshots.length > 0);
 }
 

@@ -214,6 +214,51 @@ describe("listFormerStandingCommittees", () => {
     });
   });
 
+  it("名簿を任期ごとに分け、任期も名簿も新しい順にする", () => {
+    const data: RosterSnapshot[] = [
+      snapshot("2007-01-05", "一般選挙の後", [
+        roster("総務委員会", "常任委員会"),
+      ]),
+      snapshot("2012-12-18", "議長・副議長の交代", [
+        roster("総務委員会", "常任委員会"),
+      ]),
+      snapshot("2011-01-05", "一般選挙の後", [
+        roster("総務委員会", "常任委員会"),
+      ]),
+    ];
+    const [view] = listFormerStandingCommittees(data, PERIODS);
+    expect(
+      view.terms.map((t) => [t.termLabel, t.snapshots.map((s) => s.selectedOn)])
+    ).toEqual([["古い任期", ["2012-12-18", "2011-01-05"]]]);
+    // 区切りより前の名簿は任期に入れない（名簿の並びには残る）
+    expect(view.snapshots.map((s) => s.selectedOn)).toEqual([
+      "2012-12-18",
+      "2011-01-05",
+      "2007-01-05",
+    ]);
+  });
+
+  it("実データ：4委員会とも任期は3段で、委員会のページと同じ区切り・名前になる", () => {
+    for (const view of listFormerStandingCommittees()) {
+      expect(
+        view.terms.map((t) => [
+          t.termLabel,
+          t.snapshots.map((s) => s.selectedOn),
+        ])
+      ).toEqual([
+        [
+          "平成22年12月〜平成26年12月",
+          ["2014-04-13", "2012-12-18", "2011-01-05"],
+        ],
+        [
+          "平成18年12月〜平成22年12月",
+          ["2010-06-01", "2008-12-16", "2007-01-05"],
+        ],
+        ["平成18年3月〜平成18年11月（合併後の在任特例）", ["2006-04-04"]],
+      ]);
+    }
+  });
+
   it("実データ：4委員会とも平成18年4月4日〜平成26年4月13日の名簿があり、今の委員会のページの名簿とは重ならない", () => {
     const result = listFormerStandingCommittees();
     expect(result.map((v) => v.committee)).toEqual([

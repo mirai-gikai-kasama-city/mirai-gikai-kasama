@@ -151,6 +151,14 @@
     "./council/kasama-member-profiles": {
       "types": "./src/council/kasama-member-profiles.ts",
       "default": "./src/council/kasama-member-profiles.ts"
+    },
+    "./council/kasama-mayor-bill-votes": {
+      "types": "./src/council/kasama-mayor-bill-votes.ts",
+      "default": "./src/council/kasama-mayor-bill-votes.ts"
+    },
+    "./council/kasama-mayor-bill-votes-types": {
+      "types": "./src/council/kasama-mayor-bill-votes-types.ts",
+      "default": "./src/council/kasama-mayor-bill-votes-types.ts"
     }
   },
   "dependencies": {

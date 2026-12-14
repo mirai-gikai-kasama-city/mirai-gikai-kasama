@@ -143,6 +143,14 @@
     "./council/kasama-committee-rosters": {
       "types": "./src/council/kasama-committee-rosters.ts",
       "default": "./src/council/kasama-committee-rosters.ts"
+    },
+    "./council/kasama-petition-introducers": {
+      "types": "./src/council/kasama-petition-introducers.ts",
+      "default": "./src/council/kasama-petition-introducers.ts"
+    },
+    "./council/kasama-petition-introducers-types": {
+      "types": "./src/council/kasama-petition-introducers-types.ts",
+      "default": "./src/council/kasama-petition-introducers-types.ts"
     }
   },
   "dependencies": {

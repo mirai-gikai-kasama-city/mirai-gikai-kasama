@@ -22,6 +22,9 @@
  * 「辞職」の議事にはせず、諸般の報告の中に書いた（令和8年第1回定例会と同じ扱い）。
  * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  * 載せなかったもの: 日程の追加（6月16日の委員会提出議案第3号。その日の議事日程に足しただけ）。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

@@ -40,7 +40,7 @@ function formatKindCounts(items: readonly { kind: PetitionKind }[]): string {
 /**
  * 請願・陳情の一覧ページ（/petitions）。
  * 議案を検索（/search）・一般質問を検索（/questions）の「任期・会期で探す」にそろえ、
- * 任期ごとに見出しを立て（いちばん新しい任期だけ開く）、その中を会期ごとに分けて並べる
+ * 任期ごとに見出しを立て（最初は全部閉じておく）、その中を会期ごとに分けて並べる
  */
 export function PetitionListPage({ terms }: PetitionListPageProps) {
   return (
@@ -75,10 +75,9 @@ export function PetitionListPage({ terms }: PetitionListPageProps) {
               任期・会期ごとの請願・陳情
             </h2>
             <div className="flex flex-col gap-3">
-              {terms.map(({ term, sessions }, index) => (
+              {terms.map(({ term, sessions }) => (
                 <details
                   key={term.id}
-                  open={index === 0}
                   className="group rounded-md border border-mirai-border bg-white"
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">

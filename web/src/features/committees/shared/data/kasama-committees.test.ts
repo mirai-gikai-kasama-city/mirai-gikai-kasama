@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { MEMBER_PROFILES } from "@/features/members/shared/data/member-profiles";
 import { parseCommittee } from "@/features/members/shared/utils/group-members";
@@ -5,6 +6,7 @@ import {
   COMMITTEE_NAME_HISTORY,
   getKasamaCommittee,
   KASAMA_COMMITTEES,
+  STANDING_COMMITTEE_REORG_BILL_ID,
 } from "./kasama-committees";
 
 describe("KASAMA_COMMITTEES", () => {
@@ -28,6 +30,33 @@ describe("KASAMA_COMMITTEES", () => {
     for (const committee of KASAMA_COMMITTEES) {
       expect(committee.sources.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("STANDING_COMMITTEE_REORG_BILL_ID", () => {
+  it("seed の採番（笠間市の名前空間の uuid v5）と同じ", () => {
+    const namespace = Buffer.from(
+      "6f1d2c7e-3b84-4a59-9e21-7c0a5d8b4f13".replace(/-/g, ""),
+      "hex"
+    );
+    const hash = createHash("sha1")
+      .update(namespace)
+      .update(
+        Buffer.from("bill:kasama-h26-3-teirei:委員会提出議案第4号", "utf-8")
+      )
+      .digest();
+    const bytes = Buffer.from(hash.subarray(0, 16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x50;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = bytes.toString("hex");
+    const id = [
+      hex.slice(0, 8),
+      hex.slice(8, 12),
+      hex.slice(12, 16),
+      hex.slice(16, 20),
+      hex.slice(20),
+    ].join("-");
+    expect(STANDING_COMMITTEE_REORG_BILL_ID).toBe(id);
   });
 });
 

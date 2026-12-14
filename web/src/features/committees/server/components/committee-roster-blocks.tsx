@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { TextLink } from "@/components/ui/text-link";
 import { routes } from "@/lib/routes";
 import type {
+  CommitteeRosterView,
   RosterRow,
   RosterSourceView,
 } from "../../shared/utils/past-committee-rosters";
@@ -73,6 +74,29 @@ export function RosterSourceLine({ source }: { source: RosterSourceView }) {
 export function RosterNote({ children }: { children: ReactNode }) {
   return (
     <p className="text-xs leading-[1.7] text-mirai-text-muted">※{children}</p>
+  );
+}
+
+/** 1つの時点の名簿（見出し・いきさつ・名前・補足・出典） */
+export function RosterSnapshotBlock({
+  view,
+  heading,
+}: {
+  view: CommitteeRosterView;
+  heading: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-sm font-bold text-mirai-text">{heading}</h3>
+        <p className="text-xs leading-[1.7] text-mirai-text-secondary">
+          {view.occasion}
+        </p>
+      </div>
+      <RosterRowList rows={view.rows} />
+      {view.note && <RosterNote>{view.note}</RosterNote>}
+      <RosterSourceLine source={view.source} />
+    </div>
   );
 }
 

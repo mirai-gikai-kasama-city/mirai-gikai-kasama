@@ -1,7 +1,11 @@
 /**
  * 笠間市議会 前の期（任期）の議員名簿（合併後〜令和4年12月）
  *
- * 今期（令和4年12月〜）は member-profiles.ts にある。ここには前の5つの期を持つ。
+ * 議員の名前の表記の手本（kasama-member-profiles.ts と2つで1組）。会期データの議員名簿（packages/seed/kasama の
+ * 各会期の *_MEMBERS）はここにある表記しか使えない（packages/seed/kasama/member-names.test.ts で確かめる）。
+ *
+ * 今期（令和4年12月〜）は kasama-member-profiles.ts にある。ここには前の5つの期を持つ。
+ * web からは web/src/features/members/shared/data/member-terms.ts（export し直すだけ）で読む。
  * キーは賛否データ（bills.member_votes）の氏名と同じ字体の、空白なしのフルネーム。
  * 賛否データに無い人（平成26年12月より前だけの議員）は、会議録の表記にそろえた。
  *

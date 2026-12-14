@@ -146,10 +146,18 @@ function SessionPetitions({
   );
 }
 
+/** 1件ごとの枠の左端の帯の色（請願は青・陳情は茶。12/14 運営者の判断） */
+const KIND_BAND_CLASS: Record<PetitionKind, string> = {
+  請願: "border-l-[#3f72a8]",
+  陳情: "border-l-[#c2702e]",
+};
+
 function PetitionRow({ item }: { item: PetitionItem<PetitionBill> }) {
   const { bill } = item;
   return (
-    <li className="flex flex-col gap-1.5 rounded-lg border border-mirai-border bg-white px-4 py-3">
+    <li
+      className={`flex flex-col gap-1.5 rounded-lg border border-l-[5px] border-mirai-border bg-white px-4 py-3 ${KIND_BAND_CLASS[item.kind]}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-mirai-text-secondary">
           {item.numberLabel}

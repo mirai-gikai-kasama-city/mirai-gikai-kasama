@@ -1,6 +1,10 @@
 /**
  * 笠間市議会 現職議員の名簿（氏名・ふりがな・党派・会派・役職・所属委員会）
  *
+ * 議員の名前の表記の手本（kasama-member-terms.ts と2つで1組）。会期データの議員名簿（packages/seed/kasama の
+ * 各会期の *_MEMBERS）はここにある表記しか使えない（packages/seed/kasama/member-names.test.ts で確かめる）。
+ * web からは web/src/features/members/shared/data/member-profiles.ts（export し直すだけ）で読む。
+ *
  * キーは賛否データ（bills.member_votes）の氏名と同じ、空白なしのフルネーム。
  * 名字だけだと田村幸子議員と田村泰之議員を見分けられないため、フルネームで持つ。
  * MEMBER_PROFILES に載せるのは現職だけ。今期の途中の出入りは MID_TERM_JOINS / DEPARTED_MEMBERS に持つ

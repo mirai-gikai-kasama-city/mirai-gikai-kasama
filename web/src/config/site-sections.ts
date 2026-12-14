@@ -10,7 +10,6 @@ const HIDDEN_SECTION_PREFIXES = [
   // 委員会の会議録（田川市版の部品）。委員会のページ（/committees と /committees/[slug]）は公開している
   "/committees/meetings",
   "/committees/group",
-  "/petitions",
   "/proposers",
 ] as const;
 

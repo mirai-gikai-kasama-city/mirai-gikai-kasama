@@ -3,6 +3,7 @@
 import {
   FileText,
   Home,
+  Inbox,
   Info,
   Landmark,
   type LucideIcon,
@@ -58,6 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: routes.questions(),
         icon: MessageSquareText,
       },
+      { label: "請願・陳情", href: routes.petitions(), icon: Inbox },
       { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
       { label: "委員会一覧", href: routes.committees(), icon: Network },
       {

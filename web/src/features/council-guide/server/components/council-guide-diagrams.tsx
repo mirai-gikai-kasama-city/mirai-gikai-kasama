@@ -1,4 +1,4 @@
-/** 「そもそもを知るページ」の図（二元代表制の図、国と地方のくらべ） */
+/** 「そもそもを知るページ」の図（二元代表制の図、国と地方のくらべ、請願・陳情の流れ） */
 import type { LucideIcon } from "lucide-react";
 import { ArrowDown, Landmark, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
@@ -218,6 +218,60 @@ export function NationalSystemDiagram() {
       <MiniBox icon={Landmark}>国会議員</MiniBox>
       <MiniArrow label="国会が指名" />
       <MiniBox icon={UserRound}>内閣総理大臣</MiniBox>
+    </figure>
+  );
+}
+
+/**
+ * 持参した請願・陳情が審査される流れの図（「請願・陳情とは」のページ）。
+ * 市の「請願・陳情について」に書いてある順のまま（文書表にして本会議へ → 委員会に付託・審査 → 本会議で採択・不採択 → 通知）。
+ * 本会議と委員会の箱は「市議会の運営」の図と同じ見た目にする
+ */
+export function PetitionFlowDiagram() {
+  const steps = [
+    {
+      name: "提出（持参）",
+      note: "笠間市議会議長あてに出す",
+      highlight: false,
+    },
+    {
+      name: "本会議",
+      note: "文書表にして本会議に出し、所管の委員会に付託する",
+      highlight: false,
+    },
+    { name: "委員会", note: "審査する", highlight: false },
+    {
+      name: "本会議",
+      note: "委員会の審査の結果をもとに、採択か不採択かを決める",
+      highlight: true,
+    },
+    {
+      name: "通知",
+      note: "結果を提出者と、市長・関係機関に知らせる",
+      highlight: false,
+    },
+  ] as const;
+  return (
+    <figure className="mx-auto flex w-full max-w-sm flex-col rounded-xl bg-mirai-surface px-3 py-4">
+      <figcaption className="pb-3 text-center text-sm font-bold text-mirai-text-secondary">
+        持参した請願・陳情の流れ
+      </figcaption>
+      {steps.map((step, index) => (
+        // 同じ「本会議」が2回出るので、key には順番も入れる
+        <div key={`${index}-${step.name}`} className="flex flex-col">
+          {index > 0 && <MiniArrow label="" />}
+          <div
+            className={`flex flex-col items-center gap-0.5 rounded-lg border-2 bg-white px-2 py-1.5 text-center ${step.highlight ? "border-primary-accent" : "border-mirai-border"}`}
+          >
+            <span className="text-sm font-bold leading-tight text-mirai-text">
+              {step.name}
+            </span>
+            <span className="text-[11px] leading-snug text-mirai-text-secondary">
+              {step.note}
+            </span>
+          </div>
+        </div>
+      ))}
     </figure>
   );
 }

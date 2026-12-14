@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { PetitionListPage } from "@/features/petitions/server/components/petition-list-page";
-import {
-  getAllPetitions,
-  getPetitionLinkContext,
-  getPetitionMeetingMatches,
-} from "@/features/petitions/server/loaders/get-petitions";
+import { getKasamaPetitionTermGroups } from "@/features/petitions/server/loaders/get-kasama-petitions";
 import { routes } from "@/lib/routes";
 import { PAGE_COPY } from "@/lib/seo/page-copy";
 import { buildPageShareMetadata } from "@/lib/seo/share-metadata";
 
-// ISR: 議員・委員会記録のリンク解決はキャッシュ済みデータを使う
+// ISR: 議案と会期はキャッシュ済みのデータを使う（更新は /api/revalidate のタグで反映する）
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
@@ -25,15 +21,6 @@ export const metadata: Metadata = {
 };
 
 export default async function PetitionsPage() {
-  const [context, meetingMatches] = await Promise.all([
-    getPetitionLinkContext(),
-    getPetitionMeetingMatches(),
-  ]);
-  return (
-    <PetitionListPage
-      records={getAllPetitions()}
-      context={context}
-      meetingMatches={meetingMatches}
-    />
-  );
+  const terms = await getKasamaPetitionTermGroups();
+  return <PetitionListPage terms={terms} />;
 }

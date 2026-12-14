@@ -1,7 +1,7 @@
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { routes } from "@/lib/routes";
-import { OPERATOR_NAME, OPERATOR_ROLE } from "@/lib/seo/operator-json-ld";
+import { OPERATOR_FULL_NAME } from "@/lib/seo/operator-json-ld";
 
 export function About() {
   return (
@@ -22,7 +22,7 @@ export function About() {
               かさま議会ノートは、笠間市議会でどんなことが行われてきたか、分かりやすく伝えるプラットフォームです。合併から20年、これまでの市議会の歩みと現在地を市民に届けることを目指して、継続的にアップデートしていきます。
             </p>
             <p className="text-[15px] leading-[28px] text-black">
-              {`このサイトは${OPERATOR_NAME}が運営しています。${OPERATOR_NAME}は${OPERATOR_ROLE}です。`}
+              {`このサイトは${OPERATOR_FULL_NAME}が運営しています。`}
             </p>
             <TextLink href={routes.sources()} className="text-sm">
               情報のもと（出典）について

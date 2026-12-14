@@ -138,7 +138,7 @@ describe("buildCommitteeMeetingJsonLd", () => {
   it("author は運営者、publisher はサイト名", () => {
     expect(data.author).toEqual({
       "@type": "Person",
-      name: "すがのゆういち",
+      name: "菅野裕一",
     });
     expect(data.publisher).toEqual({
       "@type": "Organization",

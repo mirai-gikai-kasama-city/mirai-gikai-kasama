@@ -9,6 +9,7 @@ const HREFS: Record<CouncilGuidePageKey, string> = {
   organization: routes.councilOrganization(),
   operation: routes.councilOperation(),
   powers: routes.councilPowers(),
+  petitions: routes.councilPetitions(),
 };
 
 export type CouncilGuideNavItem = {
@@ -18,7 +19,7 @@ export type CouncilGuideNavItem = {
   href: string;
 };
 
-/** シリーズの4ページを、市のページの並びで、リンク先つきで返す */
+/** シリーズの5ページを、市のページの並びで、リンク先つきで返す */
 export function councilGuideNavItems(): CouncilGuideNavItem[] {
   return COUNCIL_GUIDE_PAGES.map((page) => ({
     key: page.key,

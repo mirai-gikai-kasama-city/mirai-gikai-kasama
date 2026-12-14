@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronLeft,
   FileText,
+  Inbox,
   Landmark,
   MessageSquareText,
   Network,
@@ -51,6 +52,8 @@ const MAIN_NAV_LINKS: NavLinkItem[] = [
     href: routes.questions(),
     icon: MessageSquareText,
   },
+  // 議案・一般質問と同じく、議会で扱った事がらを探す入口なので、その並びに置く
+  { label: "請願・陳情", href: routes.petitions(), icon: Inbox },
   { label: "議員一覧", href: routes.memberArchive(), icon: UsersRound },
   { label: "委員会一覧", href: routes.committees(), icon: Network },
   {

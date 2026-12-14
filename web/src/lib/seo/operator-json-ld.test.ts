@@ -7,7 +7,7 @@ describe("buildOperatorJsonLd", () => {
       "@context": "https://schema.org",
       "@type": "Person",
       "@id": "https://tagawa-gikai.jp/#operator",
-      name: "すがのゆういち",
+      name: "菅野裕一",
       url: "https://tagawa-gikai.jp/",
     });
   });
@@ -25,7 +25,7 @@ describe("buildOperatorJsonLd", () => {
     }
   });
 
-  it("運営者名は「すがのゆういち」（フッターや構造化データの表記を、この定数にそろえている）", () => {
-    expect(OPERATOR_NAME).toBe("すがのゆういち");
+  it("運営者名は「菅野裕一」（© 表記や構造化データの表記を、この定数にそろえている）", () => {
+    expect(OPERATOR_NAME).toBe("菅野裕一");
   });
 });

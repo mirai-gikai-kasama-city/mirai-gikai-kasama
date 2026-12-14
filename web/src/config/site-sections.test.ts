@@ -9,7 +9,6 @@ describe("isHiddenSectionPath", () => {
     "/committees/meetings",
     "/committees/meetings/abc",
     "/committees/group/abc",
-    "/petitions",
     "/proposers/mayor",
   ])("%s は公開しない", (pathname) => {
     expect(isHiddenSectionPath(pathname)).toBe(true);
@@ -27,6 +26,8 @@ describe("isHiddenSectionPath", () => {
     "/questions/kasama-r8-3-teirei",
     "/committees",
     "/committees/somu-kikaku",
+    "/petitions",
+    "/council/petitions",
     "/members",
     "/members/%E7%94%B0%E6%9D%91%E5%B9%B8%E5%AD%90",
     "/sources",

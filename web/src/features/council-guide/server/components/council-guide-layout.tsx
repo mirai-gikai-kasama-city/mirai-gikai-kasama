@@ -27,7 +27,7 @@ export const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";
 function SeriesTabs({ current }: { current: CouncilGuidePageKey }) {
   return (
     <nav aria-label={COUNCIL_GUIDE_SERIES_LABEL}>
-      <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-2 md:grid-cols-5">
         {councilGuideNavItems().map((item, index) => {
           const active = item.key === current;
           const inner = (
@@ -117,6 +117,8 @@ export function CouncilGuideLayout({
 }) {
   const page = COUNCIL_GUIDE_PAGES.find((p) => p.key === pageKey);
   if (!page) throw new Error(`unknown council guide page: ${pageKey}`);
+  // 市のページの最終更新日（書いてあるページだけ「（令和6年4月1日更新）」の形で添える）
+  const sourceUpdated = "updated" in page.source ? page.source.updated : null;
 
   return (
     <div>
@@ -142,8 +144,9 @@ export function CouncilGuideLayout({
           <section className="flex flex-col gap-3">
             <SectionHeading>このページのもと</SectionHeading>
             <p className={SUB_TEXT}>
-              笠間市公式サイトの「{page.source.label}
-              」をもとにまとめました。
+              笠間市公式サイトの「{page.source.label}」
+              {sourceUpdated && `（${sourceUpdated}）`}
+              をもとにまとめました。
               正確な内容は、市のページで確かめてください。
             </p>
             <TextLink external href={page.source.url} className="text-sm">

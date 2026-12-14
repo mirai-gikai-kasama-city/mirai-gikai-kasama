@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  FilePenLine,
   Gavel,
   Landmark,
   type LucideIcon,
@@ -15,9 +16,11 @@ const ICONS: Record<CouncilGuidePageKey, LucideIcon> = {
   organization: UsersRound,
   operation: CalendarDays,
   powers: Gavel,
+  // 文書で出すことから、ペンと書類のアイコン。くわしく調べるページの「請願・陳情」（一覧、Inbox）とは別にする
+  petitions: FilePenLine,
 };
 
-/** 「そもそもを知るページ」の4ページへのリンク（ヘッダーとハンバーガーメニューで共通） */
+/** 「そもそもを知るページ」の5ページへのリンク（ヘッダーとハンバーガーメニューで共通） */
 export const COUNCIL_GUIDE_NAV_LINKS: {
   label: string;
   href: string;

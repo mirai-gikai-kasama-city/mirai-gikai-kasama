@@ -12,7 +12,7 @@ export const primaryLinks: FooterLink[] = [
     label: "TOP",
     href: routes.home(),
   },
-  // 「そもそもを知るページ」の4ページ
+  // 「そもそもを知るページ」の5ページ
   ...councilGuideNavItems().map((item) => ({
     label: item.title,
     href: item.href,
@@ -24,6 +24,10 @@ export const primaryLinks: FooterLink[] = [
   {
     label: "一般質問を検索",
     href: routes.questions(),
+  },
+  {
+    label: "請願・陳情",
+    href: routes.petitions(),
   },
   {
     label: "議員一覧",

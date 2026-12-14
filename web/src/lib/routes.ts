@@ -20,7 +20,7 @@ export const routes = {
   search: () => "/search" as const,
   /** 情報のもと（出典）の種類と読み方の説明 */
   sources: () => "/sources" as const,
-  // 「そもそもを知るページ」の4ページ（市の「議会の役割としくみ」の4ページに対応）
+  // 「そもそもを知るページ」の5ページ（市の「議会の役割としくみ」の4ページと「請願・陳情について」に対応）
   /** 市議会とは（市議会と市長の関係、二元代表制。市の「市政と市議会」に対応） */
   council: () => "/council" as const,
   /** 市議会の組織（議員・議長と副議長・議会事務局） */
@@ -29,6 +29,8 @@ export const routes = {
   councilOperation: () => "/council/operation" as const,
   /** 市議会の権限 */
   councilPowers: () => "/council/powers" as const,
+  /** 請願・陳情とは（市の「請願・陳情について」に対応。一覧は petitions） */
+  councilPetitions: () => "/council/petitions" as const,
 
   // ── 議案 ──────────────────────────────────────────
   billDetail: (billId: string) => `/bills/${billId}` as const,

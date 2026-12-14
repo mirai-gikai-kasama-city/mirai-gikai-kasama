@@ -25,6 +25,7 @@ import {
   sortByQuestionCount,
 } from "../../shared/utils/term-question-stats";
 import type { TermOverview } from "../loaders/get-term-overviews";
+import { TermMayorBillVotesSection } from "./term-mayor-bill-votes-section";
 
 interface TermDetailPageProps {
   overview: TermOverview;
@@ -42,7 +43,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 /**
  * 任期ごとのまとめ（/sessions/terms/[termId]）。
  * その任期の数字（会期・議案・議決の結果・賛否が分かれた議案）、議員の人数と出入り、
- * 議員ごとの一般質問の回数、会期の一覧（会期ごとのページへのリンク）を載せる。
+ * 議員ごとの一般質問の回数、市長が出した議案への議員ごとの賛否、会期の一覧（会期ごとのページへのリンク）を載せる。
  * 議員の顔ぶれ（名簿）は議員一覧の役目なので、ここには載せずリンクだけを置く
  */
 export function TermDetailPage({ overview }: TermDetailPageProps) {
@@ -188,6 +189,8 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
               一般質問の中身を検索する
             </TextLink>
           </section>
+
+          <TermMayorBillVotesSection roster={roster} />
 
           <section className="flex flex-col gap-4">
             <SectionHeading>この任期の会期</SectionHeading>

@@ -246,12 +246,11 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
               </p>
             )}
           </div>
-          {/* 任期 → 定例会の2段の折りたたみ（新しい順。いちばん新しい任期だけ開いておく） */}
-          {voteGroups.map((group, groupIndex) => (
+          {/* 任期 → 定例会の2段の折りたたみ（新しい順。最初は全部閉じておく） */}
+          {voteGroups.map((group) => (
             <Disclosure
               key={group.key}
               variant="outer"
-              defaultOpen={groupIndex === 0}
               summary={
                 <h3 className="text-sm font-bold text-mirai-text">
                   {group.label}

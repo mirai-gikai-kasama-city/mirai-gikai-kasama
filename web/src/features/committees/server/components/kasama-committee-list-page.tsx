@@ -150,7 +150,7 @@ function SpecialCommitteeList() {
 /**
  * 平成26年11月までの常任委員会（総務・文教厚生・産業経済・土木建設）。
  * 4つから3つにまとまったので今の委員会とは1対1で対応せず、今の委員会のページにはつながない。
- * 委員会ごとのページは作らず、特別委員会と同じくこのページで開閉する（最初は閉じておく）
+ * 委員会ごとのページは作らず、特別委員会と同じくこのページで開閉する（委員会・任期の2段。最初は全部閉じておく）
  */
 function FormerStandingCommitteeSection() {
   const committees = listFormerStandingCommittees();
@@ -159,7 +159,7 @@ function FormerStandingCommitteeSection() {
     <section className="flex flex-col gap-4">
       <SectionHeading>平成26年11月までの常任委員会</SectionHeading>
       <p className={SUB_TEXT}>
-        平成26年第3回定例会で委員会条例が改正され、平成26年12月の改選に合わせて常任委員会が4つから3つになりました。それまでの4つの常任委員会の委員を、名簿ごとに新しい順で載せています。委員会の名前を押すと開きます。
+        平成26年第3回定例会で委員会条例が改正され、平成26年12月の改選に合わせて常任委員会が4つから3つになりました。それまでの4つの常任委員会の委員を、任期ごとに、名簿の新しい順で載せています。委員会の名前を押すと任期が並び、任期を押すと名簿が開きます。
         <TextLink
           href={routes.billDetail(STANDING_COMMITTEE_REORG_BILL_ID) as Route}
           className="ml-1 text-sm"
@@ -173,23 +173,33 @@ function FormerStandingCommitteeSection() {
             key={view.committee}
             open={false}
             summary={
-              <>
-                <span className="text-sm font-bold text-mirai-text">
-                  {view.committee}
-                </span>
-                <span className="text-xs text-mirai-text-secondary">
-                  名簿{view.snapshots.length}件
-                </span>
-              </>
+              <span className="text-sm font-bold text-mirai-text">
+                {view.committee}
+              </span>
             }
           >
-            {view.snapshots.map((snapshot) => (
-              <RosterSnapshotBlock
-                key={snapshot.selectedOn}
-                view={snapshot}
-                heading={snapshot.heading}
-              />
-            ))}
+            {/* 委員会の中を任期ごとにもう1段たたむ。最初は全部閉じておく（2026-12-14 運営者の判断） */}
+            <div className="flex flex-col gap-2">
+              {view.terms.map((term) => (
+                <RosterDetails
+                  key={term.termId}
+                  open={false}
+                  summary={
+                    <span className="text-sm font-bold text-mirai-text">
+                      {term.termLabel}
+                    </span>
+                  }
+                >
+                  {term.snapshots.map((snapshot) => (
+                    <RosterSnapshotBlock
+                      key={snapshot.selectedOn}
+                      view={snapshot}
+                      heading={snapshot.heading}
+                    />
+                  ))}
+                </RosterDetails>
+              ))}
+            </div>
           </RosterDetails>
         ))}
       </div>

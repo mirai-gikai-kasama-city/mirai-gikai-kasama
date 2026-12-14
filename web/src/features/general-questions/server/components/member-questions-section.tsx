@@ -20,7 +20,7 @@ interface MemberQuestionsSectionProps {
 
 /**
  * 議員個人ページに載せる「一般質問で取り上げたこと」。
- * 任期 → 定例会の2段の折りたたみにする（新しい順。いちばん新しい任期だけ開いておく）
+ * 任期 → 定例会の2段の折りたたみにする（新しい順。最初は全部閉じておく）
  */
 export async function MemberQuestionsSection({
   familyName,
@@ -39,11 +39,10 @@ export async function MemberQuestionsSection({
       <h2 className="text-lg font-bold text-mirai-text">
         一般質問で取り上げたこと
       </h2>
-      {termGroups.map(({ term, records: termRecords }, termIndex) => (
+      {termGroups.map(({ term, records: termRecords }) => (
         <Disclosure
           key={term.endYear}
           variant="outer"
-          defaultOpen={termIndex === 0}
           summary={
             <h3 className="text-sm font-bold text-mirai-text">
               {term.label}

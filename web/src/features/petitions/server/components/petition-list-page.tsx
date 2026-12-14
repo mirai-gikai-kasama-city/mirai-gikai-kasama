@@ -15,7 +15,13 @@ import {
   type PetitionSessionGroup,
   type PetitionTermGroup,
 } from "../../shared/utils/kasama-petitions";
+import {
+  getPetitionIntroducers,
+  NO_INTRODUCER_RECORD,
+  PETITION_INTRODUCERS_NOTE,
+} from "../../shared/utils/petition-introducers";
 import type { PetitionBill } from "../loaders/get-kasama-petitions";
+import { IntroducerNames } from "./introducer-names";
 
 interface PetitionListPageProps {
   /** 任期ごと・会期ごとの請願・陳情（新しい順） */
@@ -34,7 +40,7 @@ function formatKindCounts(items: readonly { kind: PetitionKind }[]): string {
 /**
  * 請願・陳情の一覧ページ（/petitions）。
  * 議案を検索（/search）・一般質問を検索（/questions）の「任期・会期で探す」にそろえ、
- * 任期ごとに見出しを立て（いちばん新しい任期だけ開く）、その中を会期ごとに分けて並べる
+ * 任期ごとに見出しを立て（最初は全部閉じておく）、その中を会期ごとに分けて並べる
  */
 export function PetitionListPage({ terms }: PetitionListPageProps) {
   return (
@@ -45,6 +51,9 @@ export function PetitionListPage({ terms }: PetitionListPageProps) {
           <p className="mt-2 text-sm leading-relaxed text-mirai-text-secondary">
             市民などから市議会に出された要望です。請願は議員の紹介により提出するもので、陳情には紹介議員が要りません。委員会で審査したうえで、本会議で採択するかどうかを決めます。
             議会だより・会議録をもとにまとめました。
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-mirai-text-secondary">
+            紹介議員は、{PETITION_INTRODUCERS_NOTE}
           </p>
           <TextLink
             href={routes.councilPetitions() as Route}
@@ -66,10 +75,9 @@ export function PetitionListPage({ terms }: PetitionListPageProps) {
               任期・会期ごとの請願・陳情
             </h2>
             <div className="flex flex-col gap-3">
-              {terms.map(({ term, sessions }, index) => (
+              {terms.map(({ term, sessions }) => (
                 <details
                   key={term.id}
-                  open={index === 0}
                   className="group rounded-md border border-mirai-border bg-white"
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -154,6 +162,7 @@ function PetitionRow({ item }: { item: PetitionItem<PetitionBill> }) {
       >
         {item.title}
       </Link>
+      {item.kind === "請願" && <IntroducersLine billId={bill.id} />}
       {item.committees.length > 0 && (
         <p className="text-xs text-mirai-text-muted">
           付託先:{" "}
@@ -166,6 +175,22 @@ function PetitionRow({ item }: { item: PetitionItem<PetitionBill> }) {
         </p>
       )}
     </li>
+  );
+}
+
+/** 請願の紹介議員（1行）。一覧に無い請願では出さない。記録が無い請願は「記録なし」 */
+function IntroducersLine({ billId }: { billId: string }) {
+  const record = getPetitionIntroducers(billId);
+  if (!record) return null;
+  return (
+    <p className="text-xs text-mirai-text-muted">
+      紹介議員:{" "}
+      {record.introducers.length > 0 ? (
+        <IntroducerNames names={record.introducers} />
+      ) : (
+        NO_INTRODUCER_RECORD
+      )}
+    </p>
   );
 }
 

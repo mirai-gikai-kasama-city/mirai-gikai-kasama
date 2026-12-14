@@ -34,6 +34,7 @@ import { collectMemberVoteRecords } from "../../shared/utils/aggregate-members";
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
 import { listMemberTerms } from "../../shared/utils/term-rosters";
 import { getBillsWithMemberVotes } from "../loaders/get-member-vote-data";
+import { MemberIntroducedPetitions } from "./member-introduced-petitions";
 import { MemberTermHistory } from "./member-term-history";
 
 interface MemberDetailPageProps {
@@ -230,6 +231,9 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
           fullName={fullName}
         />
 
+        {/* 紹介議員になった請願（請願陳情文書表から。1件も無い議員には出さない） */}
+        <MemberIntroducedPetitions memberKey={memberKey} />
+
         {/* 議案ごとの投票記録 */}
         <section className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
@@ -242,12 +246,11 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
               </p>
             )}
           </div>
-          {/* 任期 → 定例会の2段の折りたたみ（新しい順。いちばん新しい任期だけ開いておく） */}
-          {voteGroups.map((group, groupIndex) => (
+          {/* 任期 → 定例会の2段の折りたたみ（新しい順。最初は全部閉じておく） */}
+          {voteGroups.map((group) => (
             <Disclosure
               key={group.key}
               variant="outer"
-              defaultOpen={groupIndex === 0}
               summary={
                 <h3 className="text-sm font-bold text-mirai-text">
                   {group.label}

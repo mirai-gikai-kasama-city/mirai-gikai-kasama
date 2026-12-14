@@ -16,6 +16,9 @@ export function MayorBillVotesNote() {
       <p>
         ※議会だよりの賛否一覧と会議録が食い違うときは、会議録に合わせました。
       </p>
+      <p>
+        ※賛成率は議員の評価を示すものではありません。個々の議案の内容と併せてご覧ください。
+      </p>
       <p>議会だより・会議録をもとにまとめました。</p>
       <SourceBadge
         kind="official"

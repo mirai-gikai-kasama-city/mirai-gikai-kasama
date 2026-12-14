@@ -83,10 +83,9 @@ export function GeneralQuestionListPage({
                   任期・会期で探す
                 </h2>
                 <div className="flex flex-col gap-3">
-                  {byTerm.map(({ term, records }, index) => (
+                  {byTerm.map(({ term, records }) => (
                     <details
                       key={term.id}
-                      open={index === 0}
                       className="group rounded-md border border-mirai-border bg-white"
                     >
                       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">

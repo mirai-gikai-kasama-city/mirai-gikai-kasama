@@ -26,16 +26,10 @@ import {
   listCommitteeMembers,
 } from "../../shared/utils/kasama-committee-view";
 import {
-  type CommitteeRosterView,
   listBudgetSpecialCommittees,
   listPastCommitteeRosters,
 } from "../../shared/utils/past-committee-rosters";
-import {
-  RosterDetails,
-  RosterNote,
-  RosterRowList,
-  RosterSourceLine,
-} from "./committee-roster-blocks";
+import { RosterDetails, RosterSnapshotBlock } from "./committee-roster-blocks";
 import { KasamaCommitteeSources } from "./kasama-committee-sources";
 
 const TEXT = "text-sm leading-relaxed text-mirai-text";
@@ -107,29 +101,6 @@ function RosterSection({ committee }: { committee: KasamaCommittee }) {
         ）。名簿は改選や委員の選び直しで変わります。
       </p>
     </section>
-  );
-}
-
-/** 1つの時点の名簿（見出し・いきさつ・名前・補足・出典） */
-function RosterSnapshotBlock({
-  view,
-  heading,
-}: {
-  view: CommitteeRosterView;
-  heading: string;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-0.5">
-        <h3 className="text-sm font-bold text-mirai-text">{heading}</h3>
-        <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-          {view.occasion}
-        </p>
-      </div>
-      <RosterRowList rows={view.rows} />
-      {view.note && <RosterNote>{view.note}</RosterNote>}
-      <RosterSourceLine source={view.source} />
-    </div>
   );
 }
 

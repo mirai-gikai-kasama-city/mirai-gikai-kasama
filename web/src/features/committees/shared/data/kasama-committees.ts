@@ -333,6 +333,13 @@ export const COMMITTEE_NAME_HISTORY: readonly CommitteeNameHistory[] = [
   },
 ];
 
+/**
+ * 平成26年第3回定例会の「笠間市議会委員会条例の一部を改正する条例について」（委員会提出議案第4号）の議案ページのID。
+ * 常任委員会を4つから3つにした条例改正。seed の決まった採番（seedId("bill:kasama-h26-3-teirei:委員会提出議案第4号")）
+ */
+export const STANDING_COMMITTEE_REORG_BILL_ID =
+  "b5aa9671-6482-5de7-8532-2d7fc5e4f4ca";
+
 /** slug から委員会を引く。無ければ null */
 export function getKasamaCommittee(slug: string): KasamaCommittee | null {
   return KASAMA_COMMITTEES.find((committee) => committee.slug === slug) ?? null;

@@ -27,6 +27,9 @@
  *   会議録の委員長報告と審査報告書は「賛成多数」（委員会で反対討論があった）
  * - 請願第8-1号を受けて出された意見書: 教育福祉委員会の審査報告書（措置欄）は「委員会提出議案第１号を追加提出」、
  *   会議録・議会だよりは委員会提出議案第2号（第1号は9月1日の委員会条例の改正）
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

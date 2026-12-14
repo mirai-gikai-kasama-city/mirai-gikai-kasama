@@ -16,6 +16,9 @@
  * 市の番号が無い議事（仮議席の指定、議席の指定と一部変更、会議録署名議員の指名、会期の決定、諸般の報告）は、
  * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
  * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { R3_MEMBERS } from "./r3-2-teirei";
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";

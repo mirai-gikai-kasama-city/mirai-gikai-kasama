@@ -155,6 +155,14 @@
     "./municipality": {
       "types": "./src/municipality.ts",
       "default": "./src/municipality.ts"
+    },
+    "./council/kasama-member-terms": {
+      "types": "./src/council/kasama-member-terms.ts",
+      "default": "./src/council/kasama-member-terms.ts"
+    },
+    "./council/kasama-member-profiles": {
+      "types": "./src/council/kasama-member-profiles.ts",
+      "default": "./src/council/kasama-member-profiles.ts"
     }
   },
   "dependencies": {

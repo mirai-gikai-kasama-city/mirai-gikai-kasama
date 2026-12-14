@@ -34,6 +34,9 @@
  * - 賛否一覧の最後の行は件名が「平成29年度笠間市後期高齢者医療特別会計予算」となっているが、番号は議案第36号。
  *   会議録で議案第36号（介護保険特別会計予算）が起立多数だったことを確かめ、議案第36号の賛否として扱った。
  * - 委員会提出議案第1号の提案理由で、会議録は「常磐太田市」と書いているが、周辺5市の一つの常陸太田市と読んだ。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import {
   type KasamaBill,

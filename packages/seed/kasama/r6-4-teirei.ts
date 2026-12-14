@@ -15,6 +15,9 @@
  * 付託した請願・陳情は会議録の資料の請願陳情文書表による。
  * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  * 載せなかったもの: 日程の追加（12月13日の議長選挙・副議長選挙と、議席の一部変更から議案第88号まで。その日の議事日程に足しただけ）。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

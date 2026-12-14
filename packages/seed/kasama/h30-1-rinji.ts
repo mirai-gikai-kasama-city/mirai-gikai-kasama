@@ -13,6 +13,9 @@
  * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
  * 議会運営委員会委員の選任で、議長は西山猛議員の名前を言い落とし、すぐに言い足している（会議録の本文どおり8人）。
  * 載せなかったもの: 市長の挨拶（議事日程に入る前のもの）。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

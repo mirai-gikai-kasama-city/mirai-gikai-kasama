@@ -36,6 +36,7 @@ import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
 import { listMemberTerms } from "../../shared/utils/term-rosters";
 import { getBillsWithMemberVotes } from "../loaders/get-member-vote-data";
 import { MemberIntroducedPetitions } from "./member-introduced-petitions";
+import { MemberMayorBillVotes } from "./member-mayor-bill-votes";
 import { MemberTermHistory } from "./member-term-history";
 
 interface MemberDetailPageProps {
@@ -231,6 +232,9 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
           familyName={profile ? familyNameOf(profile) : fullName.split(" ")[0]}
           fullName={fullName}
         />
+
+        {/* 市長が出した議案への賛否（平成28年12月から。在籍していない議員には出さない） */}
+        <MemberMayorBillVotes memberKey={memberKey} />
 
         {/* 紹介議員になった請願（請願陳情文書表から。1件も無い議員には出さない） */}
         <MemberIntroducedPetitions memberKey={memberKey} />

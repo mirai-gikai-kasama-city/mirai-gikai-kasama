@@ -29,6 +29,7 @@ import { BillSessionLink } from "./bill-session-link";
 import { BillToc } from "./bill-toc";
 import { ExplanationMaterialsSection } from "./explanation-materials-section";
 import { MemberVotesSection } from "./member-votes-section";
+import { PetitionIntroducersSection } from "./petition-introducers-section";
 import { SponsorsSection } from "./sponsors-section";
 
 interface BillDetailLayoutProps {
@@ -145,6 +146,9 @@ export async function BillDetailLayout({
           {/* 提出者・賛成者（連署議員）。議員提出・委員会提出議案のみデータがあり、
               データが無い議案（市長提出等）では非表示 */}
           <SponsorsSection bill={bill} memberNameSet={memberNameSet} />
+
+          {/* 請願の紹介議員（請願陳情文書表から）。請願でない議案では非表示 */}
+          <PetitionIntroducersSection billId={bill.id} />
 
           {/* 議員別の賛否。賛否が分かれた案件は市公開の○×表を、
               賛否が分かれなかった案件は「全会一致」の表示を出す

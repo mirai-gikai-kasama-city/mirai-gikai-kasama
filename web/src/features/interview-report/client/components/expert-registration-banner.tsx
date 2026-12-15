@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { MessageSquareMore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +22,9 @@ export function ExpertRegistrationBanner({
             有識者リストにご登録ください
           </h3>
           <p className="text-[15px] text-gray-800">
-            現場の知見を議案に活かすため、登録をいただいた方には、今後かさま議会ノートの運営者から追加のインタビューをお願いする場合があります。
+            現場の知見を議案に活かすため、登録をいただいた方には、今後
+            {SITE_NAME}
+            の運営者から追加のインタビューをお願いする場合があります。
           </p>
         </div>
       </div>

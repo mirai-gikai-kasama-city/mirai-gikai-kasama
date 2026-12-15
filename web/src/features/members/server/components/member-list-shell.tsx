@@ -1,3 +1,7 @@
+import {
+  COUNCIL_NAME,
+  OFFICIAL_SITE_NAME,
+} from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -13,7 +17,6 @@ import {
   ROSTER_SOURCES,
   VACANT_SEATS,
 } from "../../shared/data/member-profiles";
-
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
 import {
   availableViews,
@@ -131,7 +134,7 @@ export function MemberListShell({
 
         {/* 冒頭の文は、任期と並べ方を選ぶ欄の下に置く。出だしは選んでいるタブの文字に合わせる */}
         <p className="mb-6 text-xs text-mirai-text-secondary">
-          笠間市議会の<strong>「{termLabel}」</strong>の議員を、
+          {COUNCIL_NAME}の<strong>「{termLabel}」</strong>の議員を、
           <strong>「{viewItem.label}」</strong>に{viewItem.verb}。{lead}
         </p>
 
@@ -173,7 +176,7 @@ export function MemberListShell({
                   rel="noopener noreferrer"
                   className="text-primary-accent underline underline-offset-[3px] hover:opacity-70"
                 >
-                  {source.label}（笠間市公式サイト）
+                  {source.label}（{OFFICIAL_SITE_NAME}）
                 </a>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { CITY_NAME, COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -22,7 +23,8 @@ export function SourcesPage() {
               情報のもと（出典）について
             </h1>
             <p className="text-sm leading-relaxed text-mirai-text-secondary">
-              このサイトに載せている内容は、笠間市と笠間市議会が公開している資料をもとにしています。
+              このサイトに載せている内容は、{CITY_NAME}と{COUNCIL_NAME}
+              が公開している資料をもとにしています。
             </p>
           </div>
         </Container>

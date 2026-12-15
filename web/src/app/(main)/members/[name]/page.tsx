@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { MemberDetailPage } from "@/features/members/server/components/member-detail-page";
 import {
@@ -35,14 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const fullName = profile?.fullName ?? terms[0].member.fullName;
   const title = profile
-    ? `${fullName} 議員（笠間市議会）の党派・会派・賛否・一般質問`
-    : `${fullName} 議員（笠間市議会・前の任期）の任期・議席・一般質問`;
+    ? `${fullName} 議員（${COUNCIL_NAME}）の党派・会派・賛否・一般質問`
+    : `${fullName} 議員（${COUNCIL_NAME}・前の任期）の任期・議席・一般質問`;
   const description = profile
     ? describeMember({
         displayName: profile.fullName,
         faction: affiliationOf(profile),
       })
-    : `笠間市議会の前の任期の議員、${fullName} 議員が出ていた任期（${terms
+    : `${COUNCIL_NAME}の前の任期の議員、${fullName} 議員が出ていた任期（${terms
         .map((e) => e.roster.label)
         .join("、")}）の議席・会派・役職・委員会と一般質問をまとめています。`;
 

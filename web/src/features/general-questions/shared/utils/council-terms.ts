@@ -1,4 +1,5 @@
 import type { GeneralQuestionRecord } from "@mirai-gikai/shared/council/types";
+import { escapeRegExp, MUNICIPALITY } from "@mirai-gikai/shared/municipality";
 
 /**
  * 笠間市議会議員の任期。一般選挙で12月24日から4年。
@@ -65,12 +66,17 @@ export function getCouncilTermById(id: string): CouncilTerm | null {
   return COUNCIL_TERMS.find((term) => term.id === id) ?? null;
 }
 
+/** 会期キーの頭（kasama- など）は有っても無くてもよい */
+const SESSION_KEY_YEAR_PATTERN = new RegExp(
+  `^(?:${escapeRegExp(MUNICIPALITY.sessionKeyPrefix)}-)?([hr])(\\d+)-`
+);
+
 /**
  * 会期のキー（"kasama-r8-3-teirei"、"h26-3" など）の元号の年を西暦にする。
  * 読めなければ null
  */
 export function sessionKeyYear(sessionKey: string): number | null {
-  const m = sessionKey.match(/^(?:kasama-)?([hr])(\d+)-/);
+  const m = sessionKey.match(SESSION_KEY_YEAR_PATTERN);
   if (!m) return null;
   const year = Number(m[2]);
   return m[1] === "r" ? 2018 + year : 1988 + year;

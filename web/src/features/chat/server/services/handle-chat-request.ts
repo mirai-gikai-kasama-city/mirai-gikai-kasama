@@ -1,4 +1,5 @@
 import { openai } from "@ai-sdk/openai";
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import type { Database } from "@mirai-gikai/supabase";
 import {
   convertToModelMessages,
@@ -313,7 +314,7 @@ function extractGatewayCost(event: {
 const INTERVIEW_AWARENESS_BASE = `
 
 ## AIインタビュー機能について
-かさま議会ノートには「AIインタビュー」機能があります。これは議案ごとに提供される機能で、ユーザーがAIインタビュアーと対話形式で議案に対する意見や知見を共有できる仕組みです。インタビュー結果は分析・レポート化され、政策議論に活用されます。
+${SITE_NAME}には「AIインタビュー」機能があります。これは議案ごとに提供される機能で、ユーザーがAIインタビュアーと対話形式で議案に対する意見や知見を共有できる仕組みです。インタビュー結果は分析・レポート化され、政策議論に活用されます。
 `;
 
 const INTERVIEW_AWARENESS_PROMPT_BILL = `${INTERVIEW_AWARENESS_BASE}

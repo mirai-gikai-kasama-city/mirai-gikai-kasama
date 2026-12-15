@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
@@ -80,7 +81,8 @@ export function CouncilOrganizationPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading>議会事務局</SectionHeading>
         <p className={GUIDE_TEXT}>
-          議会の仕事を支える、市の職員の部署です。「笠間市議会事務局設置条例」という条例にもとづいて置かれています。
+          議会の仕事を支える、市の職員の部署です。「{COUNCIL_NAME}
+          事務局設置条例」という条例にもとづいて置かれています。
         </p>
         <p className={GUIDE_TEXT}>
           本会議・委員会の事務、議員の調べものや資料づくり、会議録や「市議会だより」の作成などをしています。

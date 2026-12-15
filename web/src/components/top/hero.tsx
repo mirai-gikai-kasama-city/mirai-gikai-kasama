@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import Image from "next/image";
 import {
   type HeaderSessionLink,
@@ -28,7 +29,7 @@ export function Hero({ sessions }: { sessions: HeaderSessionLink[] }) {
             <h1 className="font-bold text-2xl md:text-3xl leading-relaxed text-mirai-text">
               <span className="inline-block">合併から20年。</span>
               <br />
-              <span className="inline-block">笠間市議会の</span>
+              <span className="inline-block">{COUNCIL_NAME}の</span>
               <span className="inline-block">20年分の情報を</span>
               <span className="inline-block">詰め込みました。</span>
               <br />

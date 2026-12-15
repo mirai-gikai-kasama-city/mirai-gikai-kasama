@@ -1,3 +1,4 @@
+import { COUNCIL_NAME, SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { ArrowRight, Undo2 } from "lucide-react";
 import type { Route } from "next";
 import Image from "next/image";
@@ -43,7 +44,7 @@ const FEATURES: {
   {
     iconSrc: "/icons/interview-landmark.svg",
     iconSize: { w: 30, h: 29 },
-    text: "ご意見は運営者を通じて笠間市議会に届けられる可能性があります",
+    text: `ご意見は運営者を通じて${COUNCIL_NAME}に届けられる可能性があります`,
   },
 ];
 
@@ -149,7 +150,7 @@ function _InterviewOverviewSection({
       </h2>
       <div className="space-y-4 text-[15px] font-normal text-black leading-[1.87]">
         <p>
-          笠間市議会で検討されている
+          {COUNCIL_NAME}で検討されている
           <Link
             href={billLink as Route}
             className="text-primary underline underline-offset-2 hover:opacity-70 transition-opacity"
@@ -159,7 +160,8 @@ function _InterviewOverviewSection({
           について、AIがあなたの考えを深掘りするチャット型インタビューです
         </p>
         <p>
-          いただいたご意見は、政策研究や笠間市議会での審議に活用し、かさま議会ノート上に公開される可能性があります。
+          いただいたご意見は、政策研究や{COUNCIL_NAME}での審議に活用し、
+          {SITE_NAME}上に公開される可能性があります。
         </p>
       </div>
       <div>

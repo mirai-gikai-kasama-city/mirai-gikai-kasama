@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
@@ -16,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "かさま議会ノート 管理画面",
-  description: "かさま議会ノートの管理者向けダッシュボード",
+  title: `${SITE_NAME} 管理画面`,
+  description: `${SITE_NAME}の管理者向けダッシュボード`,
   icons: {
     icon: "/icons/pwa/icon_android_192.png",
   },

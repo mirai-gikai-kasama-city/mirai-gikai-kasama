@@ -1,3 +1,7 @@
+import {
+  COUNCIL_NAME,
+  OFFICIAL_SITE_NAME,
+} from "@mirai-gikai/shared/municipality";
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -38,8 +42,7 @@ const SUB_TEXT = "text-sm leading-relaxed text-mirai-text-secondary";
 
 /** 種類ごとの見出しの下の説明 */
 const KIND_NOTES: Record<KasamaCommitteeKind, string> = {
-  standing:
-    "分野ごとに議案や請願・陳情を審査します。委員の任期は2年です。",
+  standing: "分野ごとに議案や請願・陳情を審査します。委員の任期は2年です。",
   steering: "議会の進め方を決める委員会です。",
   forum:
     "会議規則で置かれている、協議や調整のための場です。本会議から議案を任される（付託される）委員会ではありません。",
@@ -146,7 +149,8 @@ export function KasamaCommitteeListPage() {
         <Container className="flex flex-col gap-2 py-8">
           <h1 className="text-2xl font-bold text-mirai-text">{PAGE_TITLE}</h1>
           <p className={SUB_TEXT}>
-            笠間市議会にどんな委員会があり、何を受け持っているのか、所属の議員は誰なのか、をまとめました。
+            {COUNCIL_NAME}
+            にどんな委員会があり、何を受け持っているのか、所属の議員は誰なのか、をまとめました。
           </p>
         </Container>
       </div>
@@ -213,7 +217,7 @@ export function KasamaCommitteeListPage() {
 
           <KasamaCommitteeSources
             sources={LIST_SOURCES}
-            lead="笠間市公式サイトの「市議会の運営」、市の例規集（委員会条例・会議規則・予算決算委員会運営要綱）、公式の委員会名簿をもとにしました。正確な内容は、市のページで確かめてください。"
+            lead={`${OFFICIAL_SITE_NAME}の「市議会の運営」、市の例規集（委員会条例・会議規則・予算決算委員会運営要綱）、公式の委員会名簿をもとにしました。正確な内容は、市のページで確かめてください。`}
           />
         </div>
       </Container>

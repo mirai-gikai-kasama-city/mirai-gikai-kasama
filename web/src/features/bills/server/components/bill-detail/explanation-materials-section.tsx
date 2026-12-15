@@ -1,3 +1,4 @@
+import { OFFICIAL_SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { ExternalLink, FileText } from "lucide-react";
 import type { Bill } from "../../../shared/types";
 import { parseExplanationMaterialUrls } from "../../../shared/utils/explanation-materials";
@@ -43,7 +44,8 @@ export function ExplanationMaterialsSection({
         ))}
       </ul>
       <p className="mt-3 text-xs leading-relaxed text-mirai-text-note">
-        議会への提出時に配布された議案説明資料です。リンク先は笠間市公式サイトに掲載されたPDFファイルです。
+        議会への提出時に配布された議案説明資料です。リンク先は
+        {OFFICIAL_SITE_NAME}に掲載されたPDFファイルです。
       </p>
     </section>
   );

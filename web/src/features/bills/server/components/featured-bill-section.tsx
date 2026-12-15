@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import Link from "next/link";
 import { TOP_SECTION_IDS } from "@/components/top/section-jump-nav";
@@ -24,7 +25,7 @@ export function FeaturedBillSection({ bills }: FeaturedBillSectionProps) {
       <div className="flex flex-col gap-1.5">
         <SectionHeading>注目の議案</SectionHeading>
         <p className="text-xs font-medium text-mirai-text-muted leading-[1.67]">
-          笠間市議会に提出された注目議案
+          {COUNCIL_NAME}に提出された注目議案
         </p>
       </div>
 

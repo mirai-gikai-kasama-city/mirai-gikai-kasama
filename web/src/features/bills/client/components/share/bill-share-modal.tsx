@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import Image from "next/image";
 import type { KeyboardEvent, MouseEvent } from "react";
 import {
@@ -103,7 +104,7 @@ export function BillShareModal({
         {/* シェアセクション */}
         <div className="flex flex-col items-center gap-4 w-full">
           <p className="text-base font-bold text-gray-800 text-center">
-            シェアして笠間市議会の議論をオープンに
+            シェアして{COUNCIL_NAME}の議論をオープンに
           </p>
 
           {/* SNSアイコン */}

@@ -1,3 +1,4 @@
+import { escapeRegExp, MUNICIPALITY } from "@mirai-gikai/shared/municipality";
 import type { MemberProfile } from "@/features/members/shared/data/member-profiles";
 import {
   type CommitteeMemberEntry,
@@ -54,7 +55,9 @@ export function resolveReferralCommittee(
   return history ? { slug: history.slug, formerName: name } : null;
 }
 
-const SESSION_KEY_PATTERN = /^kasama-(h|r)(\d+)-(\d+)-(teirei|rinji)$/;
+const SESSION_KEY_PATTERN = new RegExp(
+  `^${escapeRegExp(MUNICIPALITY.sessionKeyPrefix)}-(h|r)(\\d+)-(\\d+)-(teirei|rinji)$`
+);
 
 /** 「kasama-r8-3-teirei」→「令和8年第3回定例会」。形が違えばキーのまま返す */
 export function formatSessionKey(sessionKey: string): string {

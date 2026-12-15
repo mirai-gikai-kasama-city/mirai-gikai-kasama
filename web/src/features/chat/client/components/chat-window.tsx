@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNCIL_NAME, SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { X } from "lucide-react";
 import Image from "next/image";
 import type { ChangeEvent } from "react";
@@ -87,7 +88,7 @@ function ChatMessages({
         {/* 初期メッセージ */}
         <div className="flex flex-col gap-1">
           <p className="text-sm font-bold leading-[1.8] text-mirai-text">
-            笠間市議会や議案について、気になることをAIに質問してください。
+            {COUNCIL_NAME}や議案について、気になることをAIに質問してください。
           </p>
           {billContext && (
             <p className="text-sm font-bold leading-[1.8] text-mirai-text">
@@ -107,7 +108,7 @@ function ChatMessages({
             : [
                 "最近の議会で何が決まった？",
                 "暮らしに関係ある議案はどれ？",
-                "かさま議会ノートって何？",
+                `${SITE_NAME}って何？`,
               ]
           ).map((question) => {
             return (

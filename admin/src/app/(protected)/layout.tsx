@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { Home, User } from "lucide-react";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -33,7 +34,7 @@ export default async function MainLayout({
                 </div>
                 {/* スマホ幅ではサイト名を省き、タイトルが2行に折れてヘッダーを圧迫しないようにする */}
                 <h1 className="text-lg font-semibold text-gray-900 sm:text-xl">
-                  <span className="hidden sm:inline">かさま議会ノート </span>
+                  <span className="hidden sm:inline">{SITE_NAME} </span>
                   管理画面
                 </h1>
               </div>

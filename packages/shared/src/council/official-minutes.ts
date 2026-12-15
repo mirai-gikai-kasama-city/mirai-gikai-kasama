@@ -5,13 +5,14 @@
  * リンク）の両方から使う
  */
 
-export const OFFICIAL_MINUTES_SYSTEM_NAME = "笠間市議会 会議録";
+import { MUNICIPALITY } from "../municipality";
+
+export const OFFICIAL_MINUTES_SYSTEM_NAME = MUNICIPALITY.minutes.systemName;
 
 export const OFFICIAL_MINUTES_BASE_URL = "https://www.kensakusystem.jp/tagawa";
 
 /** 会議録検索システムのトップページ */
-export const OFFICIAL_MINUTES_TOP_URL =
-  "https://www.city.kasama.lg.jp/page/dir000042.html";
+export const OFFICIAL_MINUTES_TOP_URL = MUNICIPALITY.minutes.topUrl;
 
 /**
  * 1日分の会議録を開くURL。

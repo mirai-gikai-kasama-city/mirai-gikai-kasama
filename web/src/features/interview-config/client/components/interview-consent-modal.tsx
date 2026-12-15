@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { ArrowRight, Loader2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -62,7 +63,8 @@ export function InterviewConsentModal({
             <li>回答データは運営者の政策検討に利用します。</li>
             <li>個人情報や機密情報の記載はお控えください。</li>
             <li>
-              インタビュー回答後に公開を許可するかを選択できます。公開を許可した場合、のちにかさま議会ノートに全文が掲載される場合があります。
+              インタビュー回答後に公開を許可するかを選択できます。公開を許可した場合、のちに
+              {SITE_NAME}に全文が掲載される場合があります。
             </li>
           </ul>
 

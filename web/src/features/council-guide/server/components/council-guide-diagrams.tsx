@@ -1,4 +1,6 @@
 /** 「そもそもを知るページ」の図（二元代表制の図、国と地方のくらべ、請願・陳情の流れ） */
+
+import { CITY_NAME, COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDown, Landmark, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
@@ -231,7 +233,7 @@ export function PetitionFlowDiagram() {
   const steps = [
     {
       name: "提出（持参）",
-      note: "笠間市議会議長あてに出す",
+      note: `${COUNCIL_NAME}議長あてに出す`,
       highlight: false,
     },
     {
@@ -302,7 +304,7 @@ export function SystemComparisonTable() {
             scope="col"
             className="pb-2 text-left font-bold text-primary-accent"
           >
-            地方（笠間市）
+            地方（{CITY_NAME}）
           </th>
           <th scope="col" className="pb-2 text-left font-bold">
             国

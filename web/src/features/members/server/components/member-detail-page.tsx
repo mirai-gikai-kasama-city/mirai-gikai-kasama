@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -115,7 +116,7 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
     "@type": "Person",
     name: fullName,
     url: new URL(routes.memberDetail(memberKey), env.webUrl).toString(),
-    ...(profile && { jobTitle: "笠間市議会議員" }),
+    ...(profile && { jobTitle: `${COUNCIL_NAME}議員` }),
     ...(profile &&
       (profile.party || profile.faction) && {
         affiliation: [profile.party, profile.faction]
@@ -124,7 +125,7 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
       }),
     memberOf: {
       "@type": "GovernmentOrganization",
-      name: "笠間市議会",
+      name: `${COUNCIL_NAME}`,
     },
   };
 

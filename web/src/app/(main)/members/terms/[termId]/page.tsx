@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata, Route } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
@@ -28,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { termId } = await params;
   const term = getCouncilTermById(termId);
   if (!term || !getPastTerm(termId)) return {};
-  const title = `笠間市議会 ${term.label}の議員一覧`;
-  const description = `笠間市議会の${term.label}の議員を議席番号の順に並べ、党派・会派・役職と期の途中の出入りを載せています。会議録と議会だよりから起こしています。`;
+  const title = `${COUNCIL_NAME} ${term.label}の議員一覧`;
+  const description = `${COUNCIL_NAME}の${term.label}の議員を議席番号の順に並べ、党派・会派・役職と期の途中の出入りを載せています。会議録と議会だよりから起こしています。`;
   const path = memberListHref("seat", termId);
   return {
     title,

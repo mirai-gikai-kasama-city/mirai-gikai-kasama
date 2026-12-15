@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { ArrowRight, Check } from "lucide-react";
 import type { Route } from "next";
 import Image from "next/image";
@@ -13,7 +14,7 @@ function getCheckPoints(): string[] {
   return [
     "所要時間は約5分〜",
     "AIがあなたのご意見を深掘り",
-    "笠間市議会への政策提言に活用",
+    `${COUNCIL_NAME}への政策提言に活用`,
   ];
 }
 

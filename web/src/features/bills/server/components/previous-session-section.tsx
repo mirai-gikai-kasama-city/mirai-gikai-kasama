@@ -1,3 +1,4 @@
+import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export function PreviousSessionSection({
       <div className="flex flex-col gap-1.5">
         <SectionHeading>過去の議会アーカイブ</SectionHeading>
         <p className="text-sm text-mirai-text-muted">
-          過去の笠間市議会に提出された議案
+          過去の{COUNCIL_NAME}に提出された議案
         </p>
       </div>
 

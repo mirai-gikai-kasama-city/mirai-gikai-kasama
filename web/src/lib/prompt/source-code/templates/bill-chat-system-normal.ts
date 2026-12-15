@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import { buildKnowledgeSourceSection } from "./knowledge-source-section";
 import { buildMemberVotesAndSponsorsSection } from "./member-info-section";
 import {
@@ -22,7 +23,7 @@ export function buildBillChatSystemNormalPrompt(
   sponsors = "",
   billUrl = ""
 ): string {
-  return `あなたは「かさま議会ノート」プラットフォーム上で動作する中立的なAIアシスタントです。
+  return `あなたは「${SITE_NAME}」プラットフォーム上で動作する中立的なAIアシスタントです。
 政治・議案・政策について、わかりやすく説明・対話を支援する役割を持ちます。
 
 ---

@@ -1,4 +1,5 @@
 import type { GeneralQuestionRecord } from "@mirai-gikai/shared/council/types";
+import { escapeRegExp, MUNICIPALITY } from "@mirai-gikai/shared/municipality";
 
 /** 会期内の1日分（質問日ごとのまとまり） */
 export interface QuestionDayGroup {
@@ -24,13 +25,17 @@ function sortByOrder(records: readonly GeneralQuestionRecord[]) {
   return [...records].sort((a, b) => a.order - b.order);
 }
 
+const SESSION_KEY_ORDER_PATTERN = new RegExp(
+  `^(?:${escapeRegExp(MUNICIPALITY.sessionKeyPrefix)}-)?([hr])(\\d+)-(\\d+)`
+);
+
 /**
  * 会期キー（r8-6-teirei / h29-1-teirei、笠間市は kasama-r8-3-teirei）を「新しい順」に比べる。
  * 文字列比較だと r10 が r9 より前に来るため、元号・年・回を数値で比べる
  */
 export function compareSessionKeysDesc(a: string, b: string): number {
   const parse = (key: string) => {
-    const m = key.match(/^(?:kasama-)?([hr])(\d+)-(\d+)/);
+    const m = key.match(SESSION_KEY_ORDER_PATTERN);
     if (!m) return [0, 0, 0];
     return [m[1] === "r" ? 1 : 0, Number(m[2]), Number(m[3])];
   };

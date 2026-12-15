@@ -110,7 +110,9 @@ team-mirai/mirai-gikai（本家「みらい議会」、AGPL-3.0、政党チー�
 | `MUNICIPALITY.broadcast` | 本会議中継の呼び方と URL（無ければ人間に相談） |
 | `MUNICIPALITY.sessionKeyPrefix` | 会期キーの頭（笠間は `kasama`）。seed の会期の `slug` の頭と**必ず揃える** |
 | `SITE` | サイト名、トップの副題、説明、ソースコードの公開先 |
-| `OPERATOR` | 運営者名、氏名、立場、連絡先メール |
+| `OPERATOR` | 運営者名、氏名（漢字と読み）、連絡先メール |
+
+`web/src/config/municipality-hardcode.test.ts` が、画面の文言に「笠間」「かさま」を直接書いていないかを見張っています。対象市版では、このテストの `FORBIDDEN` を対象市の名前（例：`/水戸|みと/`）に変え、`ALLOWED_TEXTS` を対象市の事実の文に変えてください。以後、文言に市の名前を直接書くとテストが落ちます。
 
 ### 2.5 対象市のデータが無いページを隠す
 
@@ -122,7 +124,7 @@ team-mirai/mirai-gikai（本家「みらい議会」、AGPL-3.0、政党チー�
 
 1. **秘密の値をコミットしない。** `.env`、API キー、Supabase の service_role キー、Vercel トークン、OAuth のシークレットは、`.env` と Vercel／GitHub の Secrets にだけ置く。
 2. **本家（team-mirai）・田川市版・笠間市版のリポジトリに push しない。** push 先は対象市版のリポジトリだけ。
-3. **`main` への push は本番デプロイになる。** 作業はブランチで行い、`main` への反映は人間の承認を得てから行う。
+3. **`main` への push は本番デプロイになる。** 作業はブランチで行い、プルリクエストで `main` に取り込む（笠間版もこの流れ）。取り込みは人間の承認を得てから行う。
 4. **公式サイトへのアクセスは控えめに。** 自動で取得するときは1リクエストごとに1.5秒以上あける。User-Agent にはサイト名を入れる（例：`<サイト名>-seed`）。取得結果はキャッシュし、同じページを何度も取りに行かない。
 5. **事実は公開資料から転記し、出典を残す。** 番号・件名・議決結果・議決日・賛否・提出者は、議会だより・会議録・市の公式ページにあるとおりに書く。要約・言い換えで事実を変えない。
 6. **資料どうしが食い違ったら、どちらかに黙って寄せない。** どれを正としたか、もう一方に何と書いてあるかを、会期ファイルの冒頭のコメントに残す（笠間版は「会議録を正」とした例が多い）。
@@ -162,7 +164,8 @@ team-mirai/mirai-gikai（本家「みらい議会」、AGPL-3.0、政党チー�
 ### フェーズ1：リポジトリを用意する
 
 1. 人間から、対象市版の GitHub リポジトリの場所を受け取る（作成は人間に依頼：§5）。
-2. 土台を取得する。土台は笠間版リポジトリ `https://github.com/mirai-gikai-kasama-city/mirai-gikai-kasama` の、`packages/shared/src/municipality.ts` を含むブランチ（取り込み前なら `feature/municipality-config`）。履歴ごとコピーして、対象市版のリポジトリへ push する（`git remote` で origin を対象市版、upstream を笠間版にする）。
+2. 土台を取得する。土台は笠間版リポジトリ `https://github.com/mirai-gikai-kasama-city/mirai-gikai-kasama` の **`main`（本番）の、作業を始める時点の最新**。笠間版は今も育っているので、決まった断面は無い。履歴ごとコピーして、対象市版のリポジトリへ push する（`git remote` で origin を対象市版、upstream を笠間版にする）。どのコミットから始めたかを、対象市版の `docs/` に記録する。
+   - 後から笠間版の改良を取り込みたいときは、`git fetch upstream` → `upstream/main` を作業ブランチにマージする。対象市のデータ・設定（`municipality.ts`、`packages/seed/<市>/`、系統Bのデータ）と衝突したら、対象市側を残す。
 3. 作業ブランチを作る（例：`feature/<市のローマ字>-setup`）。
 4. `pnpm install`（Node 22 以上、pnpm 10）。
 5. ローカルの DB を起動する：`npx supabase start` → `npx supabase status` の値で `.env` を作る（`.env.example` を写して埋める）。続けて `pnpm db:migrate`。
@@ -178,8 +181,8 @@ team-mirai/mirai-gikai（本家「みらい議会」、AGPL-3.0、政党チー�
    - `web/src/components/top/about.tsx`（「合併から20年」など）
    - `web/src/lib/seo/page-copy.ts` のうち、委員会の名前・合併の年などを含む説明
    - `web/src/features/council-guide/`（MVP で隠すなら後回しでよい）
-6. 残っている笠間の表記を確かめる：`笠間|かさま|kasama` を `web/src`・`admin/src`・`packages/shared/src` で検索し、**画面に出るもの**が残っていないか確認する（コメント、`kasama-` で始まるファイル名・変数名、系統Bのデータは除く）。
-7. 運営者の立場（`OPERATOR.role`）は、サイトを見る人が判断できるよう正確に書く（例：議員、候補者、市民団体など）。人間に確認する。
+6. 残っている笠間の表記を確かめる：`笠間|かさま|kasama` を `web/src`・`admin/src`・`packages/shared/src` で検索し、**画面に出るもの**が残っていないか確認する（コメント、`kasama-` で始まるファイル名・変数名、系統Bのデータは除く）。見張りのテスト（§2.4）の `FORBIDDEN` を対象市の名前に変える前に、一度 `笠間|かさま` のまま走らせて、取りこぼしが無いことを確かめるとよい。
+7. 運営者の情報（`OPERATOR`）は、サイトを見る人が誰の運営か判断できるよう正確に書く。人間に確認する。
 
 ### フェーズ3：議案データ（系統A）を作る
 

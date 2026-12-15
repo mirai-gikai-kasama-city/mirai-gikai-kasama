@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import {
@@ -28,7 +29,7 @@ export default function PrivacyPage() {
     <LegalPageLayout
       className="bg-transparent pt-24 md:pt-12"
       title="プライバシーポリシー"
-      description="かさま議会ノートの運営者である菅野裕一（すがのゆういち。以下「運営者」といいます）における個人情報の取り扱いについてご説明します。"
+      description={`${SITE_NAME}の運営者である菅野裕一（すがのゆういち。以下「運営者」といいます）における個人情報の取り扱いについてご説明します。`}
     >
       <Container className="space-y-8">
         <p className="text-sm text-mirai-text-muted">

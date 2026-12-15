@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@mirai-gikai/shared/municipality";
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import {
@@ -27,7 +28,7 @@ export default function TermsPage() {
   return (
     <LegalPageLayout
       title="利用規約"
-      description="かさま議会ノートをご利用いただくに当たっての基本的なルールを定めています。"
+      description={`${SITE_NAME}をご利用いただくに当たっての基本的なルールを定めています。`}
       className="pt-24 md:pt-12"
     >
       <Container className="space-y-10">
@@ -36,7 +37,8 @@ export default function TermsPage() {
         </LegalParagraph>
 
         <LegalParagraph>
-          かさま議会ノート（以下「本サービス」といいます。）は、菅野裕一（すがのゆういち。以下「運営者」といいます。）が運営しています。本サービスをご利用いただく場合、以下の規約に同意いただいたものとみなします。
+          {SITE_NAME}
+          （以下「本サービス」といいます。）は、菅野裕一（すがのゆういち。以下「運営者」といいます。）が運営しています。本サービスをご利用いただく場合、以下の規約に同意いただいたものとみなします。
         </LegalParagraph>
 
         <section className="space-y-4">

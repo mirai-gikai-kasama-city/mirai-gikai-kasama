@@ -27,7 +27,7 @@ export const primaryLinks: FooterLink[] = [
     href: routes.questions(),
   },
   {
-    label: "請願・陳情",
+    label: "請願・陳情一覧",
     href: routes.petitions(),
   },
   {

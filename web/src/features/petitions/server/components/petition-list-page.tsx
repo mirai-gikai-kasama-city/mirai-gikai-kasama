@@ -47,7 +47,7 @@ export function PetitionListPage({ terms }: PetitionListPageProps) {
     <div data-wide-column>
       <div className="bg-mirai-surface-key md:rounded-lg">
         <Container className="py-8">
-          <h1 className="text-2xl font-bold text-mirai-text">請願・陳情</h1>
+          <h1 className="text-2xl font-bold text-mirai-text">請願・陳情一覧</h1>
           <p className="mt-2 text-sm leading-relaxed text-mirai-text-secondary">
             市民などから市議会に出された要望です。請願は議員の紹介により提出するもので、陳情には紹介議員が要りません。委員会で審査したうえで、本会議で採択するかどうかを決めます。
             議会だより・会議録をもとにまとめました。
@@ -108,7 +108,7 @@ export function PetitionListPage({ terms }: PetitionListPageProps) {
         <Breadcrumb
           items={[
             { label: "TOP", href: routes.home() },
-            { label: "請願・陳情" },
+            { label: "請願・陳情一覧" },
           ]}
         />
       </Container>

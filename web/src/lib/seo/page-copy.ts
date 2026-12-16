@@ -67,7 +67,7 @@ export const PAGE_COPY = {
     description: `${COUNCIL_NAME}の定例会で議員が市長や市に質問する「一般質問」の通告内容を、公式の一覧からそのまま載せています。質問者と質問事項に、公式の会議録と録画へのリンクを添えています。`,
   },
   petitions: {
-    title: `${COUNCIL_NAME}の請願・陳情`,
+    title: `${COUNCIL_NAME}の請願・陳情一覧`,
     description: `${COUNCIL_NAME}に出された請願・陳情を、議員の任期ごと・会期ごとに並べています。番号と件名、採択・不採択などの結果、付託された委員会が分かり、件名から議案ごとの解説を読めます。議会だより・会議録をもとにまとめました。`,
   },
   elections: {

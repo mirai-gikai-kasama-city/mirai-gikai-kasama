@@ -22,7 +22,7 @@ import {
   formatSubmittedYearMonth,
   pickCoverVariant,
 } from "../../../shared/utils/bill-cover";
-import { getBillDateLabel } from "../../../shared/utils/bill-status";
+import { withBillDateLabel } from "../../../shared/utils/bill-status";
 
 interface BillCoverProps {
   // 本文（content）は使わないため軽量版で受ける（フル版もそのまま渡せる）
@@ -182,7 +182,7 @@ export function BillCover({
         {submittedLabel && (
           <p className={`text-mirai-text-note ${size.date}`}>
             {/* submitted_date は議決済みなら議決日なので、状態に合わせた語を添える */}
-            {submittedLabel} {getBillDateLabel(bill.status)}
+            {withBillDateLabel(submittedLabel, bill.status, bill.status_note)}
           </p>
         )}
       </div>

@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ShowMoreList } from "@/components/ui/show-more-list";
 import { BillStatusBadge } from "@/features/bills/client/components/bill-list/bill-status-badge";
-import { getBillDateLabel } from "@/features/bills/shared/utils/bill-status";
+import { withBillDateLabel } from "@/features/bills/shared/utils/bill-status";
 import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
 import { PROPOSER_LABELS } from "@/features/members/shared/utils/proposer";
 import { routes } from "@/lib/routes";
@@ -308,8 +308,11 @@ function BillResultCard({ item }: { item: SearchItem }) {
           />
           {item.submittedDate && (
             <time className="whitespace-nowrap text-xs text-mirai-text-muted">
-              {formatDateWithDots(item.submittedDate)}{" "}
-              {getBillDateLabel(item.status)}
+              {withBillDateLabel(
+                formatDateWithDots(item.submittedDate),
+                item.status,
+                item.statusNote
+              )}
             </time>
           )}
         </div>

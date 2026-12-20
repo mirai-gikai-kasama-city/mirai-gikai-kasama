@@ -196,6 +196,15 @@ describe("buildBillSearchTitle", () => {
     ).toContain("令和3年3月19日継続審議");
   });
 
+  it("結果が「結論なし」の議案は「議決」を添えず日付だけ", () => {
+    expect(
+      buildBillSearchTitle(
+        { ...base, status: "rejected", status_note: "結論なし" },
+        duplicates
+      )
+    ).toBe("令和3年度田川市一般会計補正予算（議案第1号・令和3年3月19日）");
+  });
+
   it("題名が重ならない議案は、題名だけ", () => {
     expect(buildBillSearchTitle(base, new Set())).toBe(
       "令和3年度田川市一般会計補正予算"

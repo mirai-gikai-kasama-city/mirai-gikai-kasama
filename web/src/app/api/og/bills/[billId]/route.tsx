@@ -27,7 +27,7 @@ import {
   formatSubmittedYearMonth,
   pickCoverVariant,
 } from "@/features/bills/shared/utils/bill-cover";
-import { getBillDateLabel } from "@/features/bills/shared/utils/bill-status";
+import { withBillDateLabel } from "@/features/bills/shared/utils/bill-status";
 import { orderBillTags } from "@/features/bills/shared/utils/order-bill-tags";
 import { SITE_NAME } from "@/lib/seo/share-metadata";
 import {
@@ -278,8 +278,8 @@ export async function GET(
               color: MIRAI_TEXT_NOTE,
             }}
           >
-            {/* 画面のカバーと同じく、議決済みなら「議決」、会期中なら「提出」 */}
-            {submittedLabel} {getBillDateLabel(bill.status)}
+            {/* 画面のカバーと同じく、議決済みなら「議決」、会期中なら「提出」（結論なしは日付だけ） */}
+            {withBillDateLabel(submittedLabel, bill.status, bill.status_note)}
           </div>
         )}
       </div>

@@ -194,12 +194,15 @@ export function TermDetailPage({
             <SectionHeading>議員ごとの一般質問の回数</SectionHeading>
             <p className="text-xs leading-[1.8] text-mirai-text-secondary">
               この任期に一般質問があった定例会は{questions.sessions.length}
-              回です。一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
+              回です。任期中ずっと在任し、議長でなかった議員を先に、それ以外の議員を後にして、それぞれ一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
               {roster.id === "2010-12" &&
                 "平成23年第1回定例会は東日本大震災のため一般質問が中止になったので、数に入れていません。"}
             </p>
             <ul className="overflow-hidden rounded-md border border-mirai-border bg-white">
-              {sortByQuestionCount(questions.members).map((count) => {
+              {sortByQuestionCount(
+                questions.members,
+                questions.sessions.length
+              ).map((count) => {
                 const served = describeServedPeriod(count.member);
                 const note = describeQuestionCountNote(count);
                 return (

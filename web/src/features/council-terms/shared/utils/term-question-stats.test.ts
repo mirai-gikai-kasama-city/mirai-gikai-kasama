@@ -130,21 +130,50 @@ describe("sortByQuestionCount と questionGaugePercent", () => {
     }) as MemberQuestionCount;
 
   it("回数の多い順。同じ回数なら機会の少ない人、それも同じなら元の並び。機会の無い人は最後", () => {
-    const sorted = sortByQuestionCount([
-      count("議長", 0, 0, 16),
-      count("a", 10, 16),
-      count("b", 12, 16),
-      count("c", 10, 12),
-      count("d", 10, 16),
-      count("e", 0, 16),
-    ]);
+    const sorted = sortByQuestionCount(
+      [
+        count("議長", 0, 0, 16),
+        count("a", 10, 16),
+        count("b", 12, 16),
+        count("c", 10, 12),
+        count("d", 10, 16),
+        count("e", 0, 16),
+        count("f", 10, 12),
+      ],
+      16
+    );
     expect(sorted.map((c) => c.member.key)).toEqual([
       "b",
-      "c",
       "a",
       "d",
       "e",
+      "c",
+      "f",
       "議長",
+    ]);
+  });
+
+  it("全期在任の人が上、機会が少ない人（途中で就任・退任、議長だった）が下。それぞれの中は回数の多い順", () => {
+    const sorted = sortByQuestionCount(
+      [
+        count("途中退任", 15, 15),
+        count("全期在任a", 15, 16),
+        count("議長半分", 8, 8, 8),
+        count("全期在任b", 16, 16),
+        count("補欠", 3, 3),
+        count("全期在任c", 2, 16),
+        count("全期議長", 0, 0, 16),
+      ],
+      16
+    );
+    expect(sorted.map((c) => c.member.key)).toEqual([
+      "全期在任b",
+      "全期在任a",
+      "全期在任c",
+      "途中退任",
+      "議長半分",
+      "補欠",
+      "全期議長",
     ]);
   });
 
@@ -154,13 +183,32 @@ describe("sortByQuestionCount と questionGaugePercent", () => {
     expect(questionGaugePercent(count("c", 0, 0, 16))).toBe(0);
   });
 
-  it("実データでも元の人数のまま並べ替わる", () => {
-    const stats = countTermQuestions(roster("2022-12"), ALL);
-    const sorted = sortByQuestionCount(stats.members);
-    expect(sorted).toHaveLength(stats.members.length);
-    for (let i = 1; i < sorted.length; i++) {
-      if (sorted[i].possible === 0) continue;
-      expect(sorted[i - 1].asked).toBeGreaterThanOrEqual(sorted[i].asked);
+  it("実データ（すべての任期）でも元の人数のまま並べ替わり、全期在任の人が上にそろう", () => {
+    for (const term of TERM_ROSTERS) {
+      const stats = countTermQuestions(term, ALL);
+      const total = stats.sessions.length;
+      const sorted = sortByQuestionCount(stats.members, total);
+      expect(sorted, term.id).toHaveLength(stats.members.length);
+      const full = sorted.filter((c) => c.possible === total);
+      expect(sorted.slice(0, full.length), term.id).toEqual(full);
+      for (let i = 1; i < sorted.length; i++) {
+        const prev = sorted[i - 1];
+        const cur = sorted[i];
+        if (cur.possible === 0) continue;
+        if ((prev.possible === total) !== (cur.possible === total)) continue;
+        expect(
+          prev.asked,
+          `${term.id} ${cur.member.key}`
+        ).toBeGreaterThanOrEqual(cur.asked);
+      }
     }
+  });
+
+  it("今期: 坂本奈央子（途中退任）より林田美代子（全期在任）が上", () => {
+    const stats = countTermQuestions(roster("2022-12"), ALL);
+    const keys = sortByQuestionCount(stats.members, stats.sessions.length).map(
+      (c) => c.member.key
+    );
+    expect(keys.indexOf("林田美代子")).toBeLessThan(keys.indexOf("坂本奈央子"));
   });
 });

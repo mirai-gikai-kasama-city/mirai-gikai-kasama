@@ -27,8 +27,9 @@ import {
 } from "../../shared/utils/term-labels";
 import {
   countTermQuestions,
+  type MemberQuestionCount,
   questionGaugePercent,
-  sortByQuestionCount,
+  splitByQuestionCount,
 } from "../../shared/utils/term-question-stats";
 import type { TermOverview } from "../loaders/get-term-overviews";
 
@@ -73,6 +74,66 @@ function ProposerCount({
   );
 }
 
+/** 議員ごとの一般質問の回数の一覧（枠1つ分） */
+function QuestionCountList({
+  counts,
+}: {
+  counts: readonly MemberQuestionCount[];
+}) {
+  return (
+    <ul className="overflow-hidden rounded-md border border-mirai-border bg-white">
+      {counts.map((count) => {
+        const served = describeServedPeriod(count.member);
+        const note = describeQuestionCountNote(count);
+        return (
+          <li
+            key={count.member.key}
+            className="border-b border-mirai-border last:border-b-0"
+          >
+            <Link
+              href={routes.memberDetail(count.member.key) as Route}
+              className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50"
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-bold text-mirai-text">
+                  {count.member.fullName}
+                </span>
+                {served && (
+                  <span className="text-xs text-mirai-text-muted">
+                    {served}
+                  </span>
+                )}
+                {note && (
+                  <span className="text-xs text-mirai-text-muted">{note}</span>
+                )}
+              </span>
+              <span className="flex w-28 shrink-0 flex-col items-end gap-1 sm:w-44">
+                <span className="text-right text-sm font-bold tabular-nums text-mirai-text">
+                  {formatQuestionCount(count)}
+                </span>
+                {count.possible > 0 && (
+                  <span
+                    aria-hidden
+                    className="h-2 w-full overflow-hidden rounded-full bg-mirai-progress-track"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-primary"
+                      style={{
+                        width: `${questionGaugePercent(count)}%`,
+                      }}
+                    />
+                  </span>
+                )}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-mirai-text-muted" />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-mirai-border bg-white px-3 py-2.5">
@@ -96,6 +157,10 @@ export function TermDetailPage({
   const pastTerm = getPastTerm(roster.id);
   const changes = countTermChanges(roster);
   const questions = countTermQuestions(roster, getAllGeneralQuestions());
+  const questionGroups = splitByQuestionCount(
+    questions.members,
+    questions.sessions.length
+  );
   const coverage = overview.splitVoteCoverage;
 
   return (
@@ -194,62 +259,22 @@ export function TermDetailPage({
             <SectionHeading>議員ごとの一般質問の回数</SectionHeading>
             <p className="text-xs leading-[1.8] text-mirai-text-secondary">
               この任期に一般質問があった定例会は{questions.sessions.length}
-              回です。一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
+              回です。任期中ずっと在任し、議長でなかった議員を先に、それ以外の議員を後にして、それぞれ一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
               {roster.id === "2010-12" &&
                 "平成23年第1回定例会は東日本大震災のため一般質問が中止になったので、数に入れていません。"}
             </p>
-            <ul className="overflow-hidden rounded-md border border-mirai-border bg-white">
-              {sortByQuestionCount(questions.members).map((count) => {
-                const served = describeServedPeriod(count.member);
-                const note = describeQuestionCountNote(count);
-                return (
-                  <li
-                    key={count.member.key}
-                    className="border-b border-mirai-border last:border-b-0"
-                  >
-                    <Link
-                      href={routes.memberDetail(count.member.key) as Route}
-                      className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50"
-                    >
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-sm font-bold text-mirai-text">
-                          {count.member.fullName}
-                        </span>
-                        {served && (
-                          <span className="text-xs text-mirai-text-muted">
-                            {served}
-                          </span>
-                        )}
-                        {note && (
-                          <span className="text-xs text-mirai-text-muted">
-                            {note}
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex w-28 shrink-0 flex-col items-end gap-1 sm:w-44">
-                        <span className="text-right text-sm font-bold tabular-nums text-mirai-text">
-                          {formatQuestionCount(count)}
-                        </span>
-                        {count.possible > 0 && (
-                          <span
-                            aria-hidden
-                            className="h-2 w-full overflow-hidden rounded-full bg-mirai-progress-track"
-                          >
-                            <span
-                              className="block h-full rounded-full bg-primary"
-                              style={{
-                                width: `${questionGaugePercent(count)}%`,
-                              }}
-                            />
-                          </span>
-                        )}
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-mirai-text-muted" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            {questionGroups.full.length > 0 && (
+              <QuestionCountList counts={questionGroups.full} />
+            )}
+            {questionGroups.partial.length > 0 && (
+              <div className="mt-2 flex flex-col gap-2">
+                {/* 小見出しの文は仮（12/20、運営者が画面を見て決める） */}
+                <h3 className="text-sm font-bold text-mirai-text">
+                  任期の途中で就任・退任した議員と、議長だった議員
+                </h3>
+                <QuestionCountList counts={questionGroups.partial} />
+              </div>
+            )}
             <TextLink href={routes.questions()} className="w-fit text-xs">
               一般質問の中身を検索する
             </TextLink>

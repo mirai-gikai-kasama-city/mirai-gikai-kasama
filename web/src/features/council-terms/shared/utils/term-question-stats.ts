@@ -100,19 +100,28 @@ export function countTermQuestions(
 }
 
 /**
- * 一般質問の回数が多い順に並べる。同じ回数なら分母（機会）が少ない人を先に、
+ * 2つのまとまりに分けて並べる（12/20 運営者の指示）。
+ * - 上: 分母（機会）がその任期の定例会の数と同じ人（任期中ずっと在任し、議長でもなかった人）
+ * - 下: 分母がそれより少ない人（途中で就任・退任した人、議長だった人など）
+ *
+ * それぞれの中は一般質問の回数が多い順。同じ回数なら分母（機会）が少ない人を先に、
  * それも同じなら元の並び（名簿の順）のまま。
- * 機会が無かった人（議長など）は最後に回す
+ * 機会が無かった人（議長など）は最後に回す。
+ * 下のまとまりの中も回数の多い順（12/20 運営者が今のままでよいとした）
  */
 export function sortByQuestionCount(
-  members: readonly MemberQuestionCount[]
+  members: readonly MemberQuestionCount[],
+  sessionCount: number
 ): MemberQuestionCount[] {
+  const partial = (count: MemberQuestionCount) =>
+    count.possible < sessionCount ? 1 : 0;
   return members
     .map((count, index) => ({ count, index }))
     .sort((a, b) => {
       const noChanceA = a.count.possible === 0 ? 1 : 0;
       const noChanceB = b.count.possible === 0 ? 1 : 0;
       return (
+        partial(a.count) - partial(b.count) ||
         noChanceA - noChanceB ||
         b.count.asked - a.count.asked ||
         a.count.possible - b.count.possible ||
@@ -120,6 +129,21 @@ export function sortByQuestionCount(
       );
     })
     .map(({ count }) => count);
+}
+
+/**
+ * sortByQuestionCount の並びのまま、上のまとまり（full）と下のまとまり（partial）に分けて返す。
+ * 画面では下のまとまりの前に小見出しを入れる（12/20 運営者の指示）
+ */
+export function splitByQuestionCount(
+  members: readonly MemberQuestionCount[],
+  sessionCount: number
+): { full: MemberQuestionCount[]; partial: MemberQuestionCount[] } {
+  const sorted = sortByQuestionCount(members, sessionCount);
+  return {
+    full: sorted.filter((count) => count.possible >= sessionCount),
+    partial: sorted.filter((count) => count.possible < sessionCount),
+  };
 }
 
 /** ゲージの長さ（%）。「〇回中〇回」の割合。機会が無ければ 0 */

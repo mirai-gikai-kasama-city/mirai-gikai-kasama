@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContentLite } from "../../../shared/types";
 import { isDefaultThumbnail } from "../../../shared/utils/bill-cover";
-import { getBillDateLabel } from "../../../shared/utils/bill-status";
+import { withBillDateLabel } from "../../../shared/utils/bill-status";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillCover } from "./bill-cover";
 import { BillStatusBadge } from "./bill-status-badge";
@@ -20,7 +20,6 @@ interface CompactBillCardProps {
  */
 export function CompactBillCard({ bill, className }: CompactBillCardProps) {
   const displayTitle = bill.bill_content?.title || bill.name;
-  const dateLabel = getBillDateLabel(bill.status);
 
   return (
     <Card
@@ -46,7 +45,11 @@ export function CompactBillCard({ bill, className }: CompactBillCardProps) {
             />
             {bill.submitted_date && (
               <span className="whitespace-nowrap text-xs text-muted-foreground">
-                {formatDateWithDots(bill.submitted_date)} {dateLabel}
+                {withBillDateLabel(
+                  formatDateWithDots(bill.submitted_date),
+                  bill.status,
+                  bill.status_note
+                )}
               </span>
             )}
           </div>

@@ -35,13 +35,30 @@ export type KasamaCategory =
   | "市道"
   | "その他";
 
-/** 主のタグ（categorizeBill）とは別に、件名の言葉で追加で付けるタグ */
-export type KasamaExtraTag = "専決処分";
+/** 議案の提出者のタグ。決め方は web の getProposerType（features/members/shared/utils/proposer.ts）と同じ */
+export type KasamaProposerTag = "市長提出" | "議員提出" | "委員会提出";
+
+/** 主のタグ（categorizeBill）とは別に追加で付けるタグ（件名の言葉で付ける「専決処分」と、提出者のタグ） */
+export type KasamaExtraTag = "専決処分" | KasamaProposerTag;
 
 export type KasamaTag = KasamaCategory | KasamaExtraTag;
 
-/** 件名に含まれる言葉で議案を1つの主のタグに振り分ける（上から順に判定）。サムネイルはこのタグで決める */
-export function categorizeBill(title: string): KasamaCategory {
+/** 番号が「請願第」「陳情第」で始まる議案（請願・陳情の本体）か */
+function isPetitionNumber(billNumberLabel: string): boolean {
+  return /^(請願|陳情)第/.test(billNumberLabel);
+}
+
+/**
+ * 議案を1つの主のタグに振り分ける（上から順に判定）。サムネイルはこのタグで決める。
+ * 請願・陳情の本体（番号が「請願第」「陳情第」で始まる）は、件名にかかわらず「請願・陳情」にする
+ * （件名が「〜意見書の提出について」などで、請願・陳情の言葉を含まないものがあるため）。
+ * それ以外は件名に含まれる言葉で決める
+ */
+export function categorizeBill(
+  title: string,
+  billNumberLabel = ""
+): KasamaCategory {
+  if (isPetitionNumber(billNumberLabel)) return "請願・陳情";
   // 陳情・請願・意見書は件名に「条例」「予算」を含むことがある（例: 〇〇条例の制定を求める陳情）ので先に判定する
   if (/陳情|請願/.test(title)) return "請願・陳情";
   if (/意見書|決議/.test(title)) return "意見書・決議";
@@ -59,16 +76,45 @@ export function categorizeBill(title: string): KasamaCategory {
   return "その他";
 }
 
-/** 主のタグに加えて付けるタグ（例: 専決処分の補正予算は「予算」＋「専決処分」） */
+/** 件名の言葉で主のタグに加えて付けるタグ（例: 専決処分の補正予算は「予算」＋「専決処分」） */
 export function extraTagsOf(title: string): KasamaExtraTag[] {
   // 「市長の専決処分事項の指定」は、市長が専決処分してよい事柄を議会が決める議案で、専決処分そのものではない
   if (title.includes("専決処分事項の指定")) return [];
   return title.includes("専決処分") ? ["専決処分"] : [];
 }
 
-/** 議案に付けるタグをすべて返す。先頭が主のタグ */
-export function tagsOfBill(title: string): KasamaTag[] {
-  return [categorizeBill(title), ...extraTagsOf(title)];
+/** 提出者の値として本文の「提出者」の行に出るもの（buildBillContent と同じ。null は行が無い） */
+function submitterLineOf(submitter: KasamaBill["submitter"]): string | null {
+  return submitter === null ? null : (submitter ?? "市長提出");
+}
+
+/**
+ * 提出者のタグ。web の getProposerType と同じく、本文の「提出者」の行が市長提出・議員提出・委員会提出なら
+ * それを、そうでなければ番号ラベルの頭（議員提出議案・委員会提出議案）で決める。
+ * 請願・陳情（提出者「請願者」）と、番号の無い議事・選挙（提出者なし）には付けない
+ */
+export function proposerTagOf(
+  bill: Pick<KasamaBill, "billNumberLabel" | "submitter">
+): KasamaProposerTag | null {
+  const line = submitterLineOf(bill.submitter);
+  if (line === "市長提出" || line === "議員提出" || line === "委員会提出") {
+    return line;
+  }
+  if (bill.billNumberLabel.startsWith("議員提出議案")) return "議員提出";
+  if (bill.billNumberLabel.startsWith("委員会提出議案")) return "委員会提出";
+  return null;
+}
+
+/** 議案に付けるタグをすべて返す。先頭が主のタグ、続いて専決処分、提出者の順 */
+export function tagsOfBill(
+  bill: Pick<KasamaBill, "title" | "billNumberLabel" | "submitter">
+): KasamaTag[] {
+  const proposer = proposerTagOf(bill);
+  return [
+    categorizeBill(bill.title, bill.billNumberLabel),
+    ...extraTagsOf(bill.title),
+    ...(proposer ? [proposer] : []),
+  ];
 }
 
 const CATEGORY_THUMBNAIL: Record<KasamaCategory, string> = {
@@ -148,9 +194,9 @@ export function buildBillContent(session: KasamaSession, bill: KasamaBill): stri
     `- **議案番号**: ${bill.billNumberLabel}`,
     ...(parseSiteNumber(bill.billNumberLabel) ? [`- ${SITE_NUMBER_NOTE}`] : []),
     `- **件名**: ${bill.title}`,
-    ...(bill.submitter === null
+    ...(submitterLineOf(bill.submitter) === null
       ? []
-      : [`- **提出者**: ${bill.submitter ?? "市長提出"}`]),
+      : [`- **提出者**: ${submitterLineOf(bill.submitter)}`]),
     `- **会期**: ${session.name}（${session.startDate}〜${session.endDate}）`,
     `- **議決結果**: ${bill.resultLabel ?? "審議中（会期中）"}`,
     `- **${pending ? "提出日" : "議決日"}**: ${bill.decidedOn}`,
@@ -195,7 +241,7 @@ export function buildCsvRows(sessions: readonly KasamaSession[]) {
     for (const bill of session.bills) {
       const billId = seedId(`bill:${session.slug}:${bill.billNumberLabel}`);
       const decidedAt = `${bill.decidedOn}T00:00:00.000Z`;
-      const category = categorizeBill(bill.title);
+      const category = categorizeBill(bill.title, bill.billNumberLabel);
       const memberVotes = buildMemberVotes(session, bill);
 
       billRows.push({
@@ -238,7 +284,7 @@ export function buildCsvRows(sessions: readonly KasamaSession[]) {
         updated_at: decidedAt,
       });
 
-      for (const tag of tagsOfBill(bill.title)) {
+      for (const tag of tagsOfBill(bill)) {
         const tagId = seedId(`tag:${tag}`);
         if (!tagRows.has(tag)) {
           const featured = FEATURED_TAGS[tag];

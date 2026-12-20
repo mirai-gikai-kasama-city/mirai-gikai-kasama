@@ -10,7 +10,13 @@ import { SessionSummaryStats } from "@/features/diet-sessions/server/components/
 import { getAllGeneralQuestions } from "@/features/general-questions/server/loaders/get-general-questions";
 import { getPastTerm } from "@/features/members/shared/data/member-terms";
 import { memberListHref } from "@/features/members/shared/utils/member-list-href";
+import {
+  PROPOSER_LABELS,
+  PROPOSER_TYPES,
+  type ProposerType,
+} from "@/features/members/shared/utils/proposer";
 import { countTermChanges } from "@/features/members/shared/utils/term-rosters";
+import { termProposerSearchHref } from "@/features/search/shared/utils/term-proposer";
 import { SourceBadge } from "@/features/sources/shared/components/source-badge";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
 import {
@@ -28,6 +34,43 @@ import type { TermOverview } from "../loaders/get-term-overviews";
 
 interface TermDetailPageProps {
   overview: TermOverview;
+  /** 提出者の区分ごとの議案の数（get-term-proposer-counts） */
+  proposerCounts: Record<ProposerType, number>;
+}
+
+/**
+ * 提出者の区分ごとの議案の数。数字の出し方は「数字で見るこの任期」のカードにそろえる。
+ * 押すと議案の検索（任期と提出者で絞り込んだ画面）に移る。0件なら押せない形にする
+ */
+function ProposerCount({
+  termId,
+  proposer,
+  count,
+}: {
+  termId: string;
+  proposer: ProposerType;
+  count: number;
+}) {
+  const body = (
+    <>
+      <span className="text-3xl font-bold text-mirai-text">{count}</span>
+      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-mirai-text-muted">
+        {PROPOSER_LABELS[proposer]}
+        {count > 0 && <ChevronRight aria-hidden className="h-3.5 w-3.5" />}
+      </span>
+    </>
+  );
+  const className =
+    "flex h-full flex-col items-center gap-1 rounded-lg border border-mirai-border bg-white px-2 py-5 text-center";
+  if (count === 0) return <div className={className}>{body}</div>;
+  return (
+    <Link
+      href={termProposerSearchHref({ termId, proposer }) as Route}
+      className={`${className} transition-colors hover:bg-muted/50`}
+    >
+      {body}
+    </Link>
+  );
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -45,7 +88,10 @@ function Fact({ label, value }: { label: string; value: string }) {
  * 議員ごとの一般質問の回数、会期の一覧（会期ごとのページへのリンク）を載せる。
  * 議員の顔ぶれ（名簿）は議員一覧の役目なので、ここには載せずリンクだけを置く
  */
-export function TermDetailPage({ overview }: TermDetailPageProps) {
+export function TermDetailPage({
+  overview,
+  proposerCounts,
+}: TermDetailPageProps) {
   const { term, roster, sessions, summary, regularSessionCount } = overview;
   const pastTerm = getPastTerm(roster.id);
   const changes = countTermChanges(roster);
@@ -98,6 +144,26 @@ export function TermDetailPage({ overview }: TermDetailPageProps) {
               {coverage === "partial" &&
                 "議員ごとの賛否の記録は、議会だより第44号（平成28年12月の定例会の分）からです。それより前の賛否が分かれた案件は、誰が賛成・反対したかの記録がありません。"}
             </p>
+            <div className="mt-2 flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-mirai-text">
+                提出者ごとの議案の数
+              </h3>
+              <ul className="grid grid-cols-3 gap-3">
+                {PROPOSER_TYPES.map((proposer) => (
+                  <li key={proposer}>
+                    <ProposerCount
+                      termId={roster.id}
+                      proposer={proposer}
+                      count={proposerCounts[proposer]}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs leading-[1.8] text-mirai-text-muted">
+                ※
+                請願・陳情、選挙、番号の無い議事は、提出者ごとの数に入れていません。数を押すと、議案の検索でその議案の一覧を見られます。
+              </p>
+            </div>
           </div>
 
           <section className="flex flex-col gap-3">

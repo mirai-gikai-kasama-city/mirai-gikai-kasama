@@ -6,6 +6,7 @@ import { getDietSessionArchive } from "@/features/bills/server/loaders/get-diet-
 import { routes } from "@/lib/routes";
 import { SearchClient } from "../../client/components/search-client";
 import { buildSearchItems } from "../../shared/utils/build-search-items";
+import { buildTermIdBySessionId } from "../../shared/utils/term-proposer";
 import { SessionTermList } from "./session-term-list";
 
 /**
@@ -13,14 +14,18 @@ import { SessionTermList } from "./session-term-list";
  *
  * 検索対象データはgetBillsLite()（キャッシュ済み）から軽量化して作り、
  * 実際の絞り込みはSearchClient（Client Component）側で行う。
- * 「タグで探す」の下に「任期・会期で探す」（任期ごとに会期を並べ、会期の議案一覧へ送る）を載せる
+ * 「タグで探す」の下に「任期・会期で探す」（任期ごとに会期を並べ、会期の議案一覧へ送る）を載せる。
+ * 任期ごとのまとめの提出者ごとの件数からは ?term=&proposer= 付きで来る（SearchClient が読む）
  */
 export async function SearchPage() {
   const [bills, sessions] = await Promise.all([
     getBillsLite(),
     getDietSessionArchive(),
   ]);
-  const items = buildSearchItems(bills);
+  const items = buildSearchItems(
+    bills,
+    buildTermIdBySessionId(sessions.map((item) => item.session))
+  );
 
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>

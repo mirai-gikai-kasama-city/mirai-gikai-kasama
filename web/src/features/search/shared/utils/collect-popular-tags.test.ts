@@ -13,6 +13,8 @@ function makeItem(tags: string[]): SearchItem {
     statusNote: null,
     tags,
     themes: [],
+    termId: null,
+    proposer: null,
   };
 }
 

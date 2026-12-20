@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TermDetailPage } from "@/features/council-terms/server/components/term-detail-page";
 import { getTermOverview } from "@/features/council-terms/server/loaders/get-term-overviews";
+import { getTermProposerCounts } from "@/features/council-terms/server/loaders/get-term-proposer-counts";
 import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
 import { TERM_ROSTERS } from "@/features/members/shared/utils/term-rosters";
 import { routes } from "@/lib/routes";
@@ -39,7 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SessionTermPage({ params }: Props) {
   const { termId } = await params;
-  const overview = await getTermOverview(termId);
+  const [overview, proposerCounts] = await Promise.all([
+    getTermOverview(termId),
+    getTermProposerCounts(termId),
+  ]);
   if (!overview) notFound();
-  return <TermDetailPage overview={overview} />;
+  return <TermDetailPage overview={overview} proposerCounts={proposerCounts} />;
 }

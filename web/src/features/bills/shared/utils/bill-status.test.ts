@@ -3,6 +3,7 @@ import {
   getBillDateLabel,
   getCardStatusLabel,
   getStatusVariant,
+  withBillDateLabel,
 } from "./bill-status";
 
 describe("getCardStatusLabel", () => {
@@ -102,5 +103,40 @@ describe("getBillDateLabel", () => {
     ["preparing", "提出"],
   ] as const)("結果がまだ無い %s → %s（日付は提出日）", (status, expected) => {
     expect(getBillDateLabel(status)).toBe(expected);
+  });
+
+  it("結果が「結論なし」の議案は、結論が出ていないので語を添えない（注記付きでも同じ）", () => {
+    expect(getBillDateLabel("rejected", "結論なし")).toBeNull();
+    expect(
+      getBillDateLabel("rejected", "結論なし（本会議会議録より）")
+    ).toBeNull();
+  });
+
+  it.each([
+    ["rejected", "取り下げ"],
+    ["rejected", "不採択"],
+    ["rejected", "否決"],
+    ["enacted", "採択"],
+    ["enacted", "可決"],
+    ["rejected", null],
+  ] as const)("ほかの結果 %s / %s は従来どおり「議決」", (status, statusNote) => {
+    expect(getBillDateLabel(status, statusNote)).toBe("議決");
+  });
+});
+
+describe("withBillDateLabel", () => {
+  it("語があれば日付のあとに空白でつなぐ", () => {
+    expect(withBillDateLabel("2014.11.12", "rejected", "不採択")).toBe(
+      "2014.11.12 議決"
+    );
+    expect(withBillDateLabel("2014.11.12", "introduced")).toBe(
+      "2014.11.12 提出"
+    );
+  });
+
+  it("「結論なし」の議案は日付だけ（後ろに空白も付けない）", () => {
+    expect(withBillDateLabel("2014.11.12", "rejected", "結論なし")).toBe(
+      "2014.11.12"
+    );
   });
 });

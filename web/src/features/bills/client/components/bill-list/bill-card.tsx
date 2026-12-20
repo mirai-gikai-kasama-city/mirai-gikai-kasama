@@ -6,7 +6,7 @@ import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
 import { isDefaultThumbnail } from "../../../shared/utils/bill-cover";
-import { getBillDateLabel } from "../../../shared/utils/bill-status";
+import { withBillDateLabel } from "../../../shared/utils/bill-status";
 import {
   countVotes,
   formatVoteCounts,
@@ -89,8 +89,11 @@ export function BillCard({ bill }: BillCardProps) {
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   {bill.submitted_date && (
                     <time className="whitespace-nowrap">
-                      {formatDateWithDots(bill.submitted_date)}{" "}
-                      {getBillDateLabel(bill.status)}
+                      {withBillDateLabel(
+                        formatDateWithDots(bill.submitted_date),
+                        bill.status,
+                        bill.status_note
+                      )}
                     </time>
                   )}
                 </div>

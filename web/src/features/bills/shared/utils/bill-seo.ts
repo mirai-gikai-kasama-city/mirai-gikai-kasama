@@ -76,7 +76,10 @@ export function findDuplicateBillTitles(
  */
 export function buildBillSearchTitle(
   bill: BillTitleSource &
-    Pick<BillWithContent, "status"> & { submitted_date: string | null },
+    Pick<BillWithContent, "status"> & {
+      submitted_date: string | null;
+      status_note?: string | null;
+    },
   duplicateTitles: ReadonlySet<string>
 ): string {
   const title = buildBillPageTitle(bill);
@@ -87,7 +90,10 @@ export function buildBillSearchTitle(
     : null;
   const hints = [
     extractBillNumber(bill.name),
-    date ? `${date}${getBillDateLabel(bill.status)}` : null,
+    // 結論なしの議案は語を添えず日付だけ
+    date
+      ? `${date}${getBillDateLabel(bill.status, bill.status_note) ?? ""}`
+      : null,
   ].filter((hint): hint is string => hint !== null);
 
   return hints.length > 0 ? `${title}（${hints.join("・")}）` : title;

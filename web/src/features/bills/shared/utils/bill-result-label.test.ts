@@ -75,6 +75,8 @@ describe("getBillResultLabel", () => {
       ["不同意", "不同意"],
       ["不承認", "不承認"],
       ["不採択", "不採択"],
+      ["取り下げ", "取り下げ"],
+      ["結論なし", "結論なし"],
       ["不認定（本会議の中継映像より）", "不認定"],
     ])("status_note「%s」→ %s", (statusNote, expected) => {
       expect(getBillResultLabel("rejected", statusNote)).toBe(expected);
@@ -106,6 +108,7 @@ describe("getBillResultLabel", () => {
     it("status と食い違う語は使わない（色と語が逆向きにならないように）", () => {
       expect(getBillResultLabel("enacted", "不認定")).toBe("可決");
       expect(getBillResultLabel("enacted", "否決")).toBe("可決");
+      expect(getBillResultLabel("enacted", "結論なし")).toBe("可決");
       expect(getBillResultLabel("rejected", "認定")).toBe("否決");
       expect(getBillResultLabel("rejected", "原案可決")).toBe("否決");
     });

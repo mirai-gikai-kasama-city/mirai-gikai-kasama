@@ -36,7 +36,7 @@ export function searchBills(items: SearchItem[], query: string): SearchItem[] {
 }
 
 /** 議決日の新しい順（日付の無いものは末尾）に並べたコピーを返す */
-function sortByDateDesc(items: readonly SearchItem[]): SearchItem[] {
+export function sortByDateDesc(items: readonly SearchItem[]): SearchItem[] {
   return [...items].sort((a, b) => {
     if (a.submittedDate === b.submittedDate) return 0;
     if (a.submittedDate === null) return 1;

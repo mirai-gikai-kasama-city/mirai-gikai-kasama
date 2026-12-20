@@ -107,7 +107,7 @@ export function countTermQuestions(
  * それぞれの中は一般質問の回数が多い順。同じ回数なら分母（機会）が少ない人を先に、
  * それも同じなら元の並び（名簿の順）のまま。
  * 機会が無かった人（議長など）は最後に回す。
- * 下のまとまりの中を回数の多い順にしているのは仮（運営者がまだ決めていない）
+ * 下のまとまりの中も回数の多い順（12/20 運営者が今のままでよいとした）
  */
 export function sortByQuestionCount(
   members: readonly MemberQuestionCount[],
@@ -129,6 +129,21 @@ export function sortByQuestionCount(
       );
     })
     .map(({ count }) => count);
+}
+
+/**
+ * sortByQuestionCount の並びのまま、上のまとまり（full）と下のまとまり（partial）に分けて返す。
+ * 画面では下のまとまりの前に小見出しを入れる（12/20 運営者の指示）
+ */
+export function splitByQuestionCount(
+  members: readonly MemberQuestionCount[],
+  sessionCount: number
+): { full: MemberQuestionCount[]; partial: MemberQuestionCount[] } {
+  const sorted = sortByQuestionCount(members, sessionCount);
+  return {
+    full: sorted.filter((count) => count.possible >= sessionCount),
+    partial: sorted.filter((count) => count.possible < sessionCount),
+  };
 }
 
 /** ゲージの長さ（%）。「〇回中〇回」の割合。機会が無ければ 0 */

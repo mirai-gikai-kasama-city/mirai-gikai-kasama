@@ -13,6 +13,7 @@ import {
   type MemberQuestionCount,
   questionGaugePercent,
   sortByQuestionCount,
+  splitByQuestionCount,
 } from "./term-question-stats";
 
 // 読み込み側（get-general-questions.ts）と同じ合わせ方。同じ会期が自動生成のほうにあればそちらを使う
@@ -175,6 +176,33 @@ describe("sortByQuestionCount と questionGaugePercent", () => {
       "補欠",
       "全期議長",
     ]);
+  });
+
+  it("splitByQuestionCount は同じ並びのまま上と下のまとまりに分ける", () => {
+    const members = [
+      count("途中退任", 15, 15),
+      count("全期在任a", 15, 16),
+      count("全期在任b", 16, 16),
+      count("補欠", 3, 3),
+      count("全期議長", 0, 0, 16),
+    ];
+    const { full, partial } = splitByQuestionCount(members, 16);
+    expect(full.map((c) => c.member.key)).toEqual(["全期在任b", "全期在任a"]);
+    expect(partial.map((c) => c.member.key)).toEqual([
+      "途中退任",
+      "補欠",
+      "全期議長",
+    ]);
+    expect([...full, ...partial]).toEqual(sortByQuestionCount(members, 16));
+  });
+
+  it("下のまとまりが0人なら partial は空", () => {
+    const { full, partial } = splitByQuestionCount(
+      [count("a", 3, 16), count("b", 5, 16)],
+      16
+    );
+    expect(full.map((c) => c.member.key)).toEqual(["b", "a"]);
+    expect(partial).toEqual([]);
   });
 
   it("ゲージは「〇回中〇回」の割合。機会が無ければ 0", () => {

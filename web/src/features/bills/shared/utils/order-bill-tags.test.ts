@@ -10,6 +10,18 @@ describe("orderBillTags", () => {
     ).toEqual(["予算", "専決処分"]);
   });
 
+  it.each([
+    "市長提出",
+    "議員提出",
+    "委員会提出",
+  ])("提出者のタグ（%s）も主のタグの後ろに回す", (proposer) => {
+    expect(
+      orderBillTags([tag(proposer), tag("専決処分"), tag("予算")]).map(
+        (t) => t.label
+      )
+    ).toEqual(["予算", proposer, "専決処分"]);
+  });
+
   it("追加のタグが無ければ並びを変えない", () => {
     expect(
       orderBillTags([tag("条例"), tag("予算")]).map((t) => t.label)

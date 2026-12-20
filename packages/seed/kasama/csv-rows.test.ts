@@ -5,6 +5,7 @@ import {
   buildMemberVotes,
   categorizeBill,
   extraTagsOf,
+  proposerTagOf,
   seedId,
   tagsOfBill,
 } from "./csv-rows";
@@ -49,6 +50,69 @@ describe("categorizeBill", () => {
   ])("%s は %s", (title, expected) => {
     expect(categorizeBill(title)).toBe(expected);
   });
+
+  it.each([
+    [
+      "請願第20-4号",
+      "森林・林業・木材関連産業政策と国有林野事業の健全化を求める意見書の提出について",
+    ],
+    [
+      "請願第22-1号",
+      "改正貸金業法の早期完全施行等を求める意見書を政府等に提出することを求める件",
+    ],
+    ["陳情第25-5号", "地方税財源の充実確保を求める意見書の提出について"],
+    ["陳情第28-5号", "地方議会議員の厚生年金への加入を求める意見書の提出について"],
+    [
+      "陳情第30-2号",
+      "地方創生及び国土強靭化に向けた首都圏外周環状線の連結強化の為の整備促進を求める意見書の提出について",
+    ],
+    [
+      "陳情第2-2号",
+      "新型コロナウイルス感染症の影響に伴う地方財政の急激な悪化に対し地方税財源の確保を求める意見書の提出について",
+    ],
+    [
+      "陳情第3-7号",
+      "コロナ禍による厳しい財政状況に対処し地方税財源の充実を求める意見書の提出について",
+    ],
+    [
+      "請願第6-3号",
+      "笠間市民球場・ニーズ（客席増設・安全対策屋根設置）対応への整備について",
+    ],
+  ])("番号が請願・陳情の %s は、件名にかかわらず請願・陳情", (label, title) => {
+    expect(categorizeBill(title, label)).toBe("請願・陳情");
+  });
+
+  it("請願・陳情でない番号は、件名の言葉で決める", () => {
+    expect(
+      categorizeBill("地方財政の充実・強化を求める意見書について", "委員会提出議案第1号")
+    ).toBe("意見書・決議");
+  });
+
+  it("番号の頭だけを見る（件名や番号の途中の「請願」では決めない）", () => {
+    expect(categorizeBill("市道路線の認定について", "付託-1")).toBe("市道");
+  });
+});
+
+describe("proposerTagOf", () => {
+  it.each([
+    [{ billNumberLabel: "議案第35号" }, "市長提出"],
+    [{ billNumberLabel: "報告第1号" }, "市長提出"],
+    [{ billNumberLabel: "議員提出議案第1号", submitter: "議員提出" }, "議員提出"],
+    [{ billNumberLabel: "決議案第1号", submitter: "議員提出" }, "議員提出"],
+    [
+      { billNumberLabel: "委員会提出議案第3号", submitter: "委員会提出" },
+      "委員会提出",
+    ],
+    // 本文の提出者の行に当たる値が無くても、番号の頭で決める（web の getProposerType と同じ）
+    [{ billNumberLabel: "委員会提出議案第1号", submitter: null }, "委員会提出"],
+    [{ billNumberLabel: "議員提出議案第2号", submitter: null }, "議員提出"],
+    [{ billNumberLabel: "請願第26-2号", submitter: "請願者" }, null],
+    [{ billNumberLabel: "陳情第25-1号", submitter: "請願者" }, null],
+    [{ billNumberLabel: "選挙第1号", submitter: null }, null],
+    [{ billNumberLabel: "手続-1", submitter: null }, null],
+  ] as const)("%j は %s", (bill, expected) => {
+    expect(proposerTagOf(bill)).toBe(expected);
+  });
 });
 
 describe("tagsOfBill", () => {
@@ -73,8 +137,95 @@ describe("tagsOfBill", () => {
     ],
     // 市長が専決処分してよい事柄を議会が決める議案で、専決処分そのものではない
     ["笠間市長の専決処分事項の指定について", ["その他"]],
-  ])("%s は %j", (title, expected) => {
-    expect(tagsOfBill(title)).toEqual(expected);
+  ])("市長提出の %s は %j＋市長提出", (title, expected) => {
+    expect(tagsOfBill({ title, billNumberLabel: "議案第1号" })).toEqual([
+      ...expected,
+      "市長提出",
+    ]);
+  });
+
+  it("請願・陳情には提出者のタグを付けず、主のタグは請願・陳情", () => {
+    expect(
+      tagsOfBill({
+        title: "地方税財源の充実確保を求める意見書の提出について",
+        billNumberLabel: "陳情第25-5号",
+        submitter: "請願者",
+      })
+    ).toEqual(["請願・陳情"]);
+  });
+
+  it("委員会提出の意見書は 意見書・決議＋委員会提出", () => {
+    expect(
+      tagsOfBill({
+        title: "新型コロナワクチン接種の安全性確保を求める意見書について",
+        billNumberLabel: "委員会提出議案第3号",
+        submitter: "委員会提出",
+      })
+    ).toEqual(["意見書・決議", "委員会提出"]);
+  });
+
+  it("選挙・番号の無い議事には提出者のタグを付けない", () => {
+    expect(
+      tagsOfBill({
+        title: "茨城県央環境衛生組合議会議員の選挙について",
+        billNumberLabel: "選挙第1号",
+        submitter: null,
+      })
+    ).toEqual(["人事"]);
+  });
+});
+
+describe("会期ファイル全体のタグ", () => {
+  it("番号が請願・陳情のものは、主のタグがすべて請願・陳情", () => {
+    const petitions = allBills.filter((b) =>
+      /^(請願|陳情)第/.test(b.billNumberLabel)
+    );
+    expect(petitions.length).toBeGreaterThan(0);
+    for (const bill of petitions) {
+      expect(categorizeBill(bill.title, bill.billNumberLabel)).toBe(
+        "請願・陳情"
+      );
+    }
+  });
+
+  it("提出者のタグは、本文の提出者の行と食い違わない", () => {
+    for (const owner of KASAMA_SESSIONS) {
+      for (const bill of owner.bills) {
+        const proposer = proposerTagOf(bill);
+        const line = buildBillContent(owner, bill).match(
+          /\*\*提出者\*\*: (市長提出|議員提出|委員会提出)/
+        )?.[1];
+        if (line) expect(proposer).toBe(line);
+      }
+    }
+  });
+});
+
+describe("任期満了で結論の出なかった請願・陳情（結論なし）", () => {
+  const h26 = findSession("kasama-h26-4-teirei");
+  const rows = buildCsvRows([h26]);
+
+  it.each([
+    "陳情第25-1号",
+    "請願第26-2号",
+  ])("%s は結果「結論なし」で、成立しなかった議案にする", (label) => {
+    const row = rows.billRows.find((r) => String(r.name).startsWith(label));
+    expect(row?.status_note).toBe("結論なし");
+    expect(row?.status).toBe("rejected");
+  });
+
+  it("本文に運営者の決めた文がそのまま入り、「審議未了」とは書かない", () => {
+    for (const label of ["陳情第25-1号", "請願第26-2号"]) {
+      const bill = h26.bills.find((b) => b.billNumberLabel === label);
+      if (!bill) throw new Error(`${label}がありません`);
+      const content = buildBillContent(h26, bill);
+      expect(content).toContain(
+        "平成26年第4回定例会で閉会中の継続審査となった後、同年12月23日に議員の任期が満了しました。その後の会議録には出てきません。"
+      );
+      expect(content).toContain("**議決結果**: 結論なし");
+      expect(content).not.toContain("審議未了");
+      expect(content).not.toContain("**提出者**: 市長提出");
+    }
   });
 });
 
@@ -138,14 +289,29 @@ describe("buildMemberVotes", () => {
 describe("buildCsvRows", () => {
   const rows = buildCsvRows(KASAMA_SESSIONS);
 
-  it("議案ごとに本文とタグの行を作る（専決処分の議案はタグが2つ）", () => {
+  it("議案ごとに本文とタグの行を作る（専決処分・提出者のタグはその分だけ増える）", () => {
     expect(rows.billRows).toHaveLength(allBills.length);
     expect(rows.contentRows).toHaveLength(allBills.length);
     const extraCount = allBills.filter(
       (b) => extraTagsOf(b.title).length > 0
     ).length;
+    const proposerCount = allBills.filter(
+      (b) => proposerTagOf(b) !== null
+    ).length;
     expect(extraCount).toBeGreaterThan(0);
-    expect(rows.billTagRows).toHaveLength(allBills.length + extraCount);
+    expect(proposerCount).toBeGreaterThan(0);
+    expect(rows.billTagRows).toHaveLength(
+      allBills.length + extraCount + proposerCount
+    );
+  });
+
+  it("提出者のタグは3つで、説明やトップページの枠は付けない（専決処分と同じ扱い）", () => {
+    for (const label of ["市長提出", "議員提出", "委員会提出", "専決処分"]) {
+      const row = rows.tagRows.find((r) => r.label === label);
+      expect(row?.id).toBe(seedId(`tag:${label}`));
+      expect(row?.featured_priority).toBeNull();
+      expect(row?.description).toBeNull();
+    }
   });
 
   it("タグのIDはラベルから決まり、既存のタグのIDは変わらない", () => {

@@ -6723,6 +6723,24 @@ export const COMMITTEE_REFERRALS: readonly CommitteeReferral[] = [
       "平成26年第2回定例会 会議録資料（議案付託区分表・委員会審査報告書）",
   },
   {
+    billId: "96772779-7ab2-56b6-acd5-5116c92c9856",
+    sessionKey: "kasama-h26-4-teirei",
+    billLabel:
+      "陳情第25-1号　安全・安心社会を実現するため公務・公共サービスの体制・機能の充実を求める陳情書",
+    committee: "総務委員会",
+    source:
+      "平成25年第1回定例会 会議録資料（請願陳情文書表）・平成26年第4回定例会 会議録資料（閉会中の継続審査申出書）",
+  },
+  {
+    billId: "073d77d4-fcf0-550b-857a-5629ccb66b10",
+    sessionKey: "kasama-h26-4-teirei",
+    billLabel:
+      "請願第26-2号　消費税の軽減税率の制度設計と導入時期の明確化を求める請願",
+    committee: "総務委員会",
+    source:
+      "平成26年第1回定例会 会議録資料（請願陳情文書表）・平成26年第4回定例会 会議録資料（閉会中の継続審査申出書）",
+  },
+  {
     billId: "345f0822-20bc-57ea-9dcf-36ad392ba02e",
     sessionKey: "kasama-h26-4-teirei",
     billLabel:

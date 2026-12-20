@@ -99,4 +99,28 @@ describe("buildSearchItems", () => {
   it("keeps statusNote null when the bill has no status_note", () => {
     expect(buildSearchItems([bill({})])[0].statusNote).toBeNull();
   });
+
+  it("会期の id から任期を、提出者のタグから区分を入れる", () => {
+    const terms = new Map([["session-a", "2022-12"]]);
+    const [withSession, unknownSession, noSession] = buildSearchItems(
+      [
+        bill({
+          diet_session_id: "session-a",
+          tags: [
+            { id: "t1", label: "予算" },
+            { id: "t2", label: "市長提出" },
+          ],
+        }),
+        bill({ diet_session_id: "session-x" }),
+        bill({ tags: [{ id: "t3", label: "請願" }] }),
+      ],
+      terms
+    );
+
+    expect(withSession.termId).toBe("2022-12");
+    expect(withSession.proposer).toBe("mayor");
+    expect(unknownSession.termId).toBeNull();
+    expect(noSession.termId).toBeNull();
+    expect(noSession.proposer).toBeNull();
+  });
 });

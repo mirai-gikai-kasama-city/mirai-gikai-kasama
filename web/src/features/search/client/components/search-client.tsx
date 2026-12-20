@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { ShowMoreList } from "@/components/ui/show-more-list";
 import { BillStatusBadge } from "@/features/bills/client/components/bill-list/bill-status-badge";
 import { getBillDateLabel } from "@/features/bills/shared/utils/bill-status";
+import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
+import { PROPOSER_LABELS } from "@/features/members/shared/utils/proposer";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import { countByTheme, findBillTheme } from "../../shared/data/bill-themes";
@@ -18,7 +20,13 @@ import { collectPopularTags } from "../../shared/utils/collect-popular-tags";
 import {
   searchBills,
   selectBillsByTheme,
+  sortByDateDesc,
 } from "../../shared/utils/search-bills";
+import {
+  filterByTermAndProposer,
+  readTermProposerFilter,
+  type TermProposerFilter,
+} from "../../shared/utils/term-proposer";
 import {
   replaceSearchParams,
   ThemeGrid,
@@ -41,8 +49,10 @@ interface SearchClientProps {
 export function SearchClient({ items, children }: SearchClientProps) {
   const [query, setQuery] = useState("");
   const [themeId, setThemeId] = useState<string | null>(null);
+  const [termFilter, setTermFilter] = useState<TermProposerFilter | null>(null);
 
-  // 検索エンジンのSearchAction（/search?q=...）や共有URL（?theme=）の状態は表示後に読む。
+  // 検索エンジンのSearchAction（/search?q=...）や共有URL（?theme=）、
+  // 任期ごとのまとめからの絞り込み（?term=&proposer=）の状態は表示後に読む。
   // useSearchParams を使うと Suspense の外に出せず、ページ本体（children の
   // 「任期・会期で探す」）がサーバーで描画されなくなるため（一般質問の検索と同じ）
   useEffect(() => {
@@ -50,18 +60,25 @@ export function SearchClient({ items, children }: SearchClientProps) {
     const q = params.get("q");
     if (q) {
       setQuery(q);
-    } else {
-      const sharedTheme = findBillTheme(params.get("theme"));
-      if (!sharedTheme) return;
+      return;
+    }
+    const filter = readTermProposerFilter(params);
+    const sharedTheme = findBillTheme(params.get("theme"));
+    if (filter && getCouncilTermById(filter.termId)) {
+      setTermFilter(filter);
+    } else if (sharedTheme) {
       setThemeId(sharedTheme.id);
-      // テーマの結果を開くときは、キーワード欄の autoFocus を外す（スマホでキーボードが出ないように）
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
+    } else {
+      return;
+    }
+    // 結果を開くときは、キーワード欄の autoFocus を外す（スマホでキーボードが出ないように）
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
     }
   }, []);
   const trimmedQuery = query.trim();
   const theme = findBillTheme(themeId);
+  const filterTerm = termFilter ? getCouncilTermById(termFilter.termId) : null;
 
   const results = useMemo(
     () => (trimmedQuery === "" ? [] : searchBills(items, query)),
@@ -70,6 +87,19 @@ export function SearchClient({ items, children }: SearchClientProps) {
   const themeResults = useMemo(
     () => (themeId ? selectBillsByTheme(items, themeId) : []),
     [items, themeId]
+  );
+  const termResults = useMemo(
+    () =>
+      termFilter
+        ? sortByDateDesc(
+            filterByTermAndProposer(
+              items,
+              termFilter.termId,
+              termFilter.proposer
+            )
+          )
+        : [],
+    [items, termFilter]
   );
   const themeCounts = useMemo(() => countByTheme(items), [items]);
   const popularTags = useMemo(
@@ -80,12 +110,19 @@ export function SearchClient({ items, children }: SearchClientProps) {
   const changeQuery = (value: string) => {
     setQuery(value);
     setThemeId(null);
-    replaceSearchParams({ q: value.trim(), theme: null });
+    setTermFilter(null);
+    replaceSearchParams({
+      q: value.trim(),
+      theme: null,
+      term: null,
+      proposer: null,
+    });
   };
   const chooseTheme = (id: string | null) => {
     setThemeId(id);
     setQuery("");
-    replaceSearchParams({ q: null, theme: id });
+    setTermFilter(null);
+    replaceSearchParams({ q: null, theme: id, term: null, proposer: null });
     window.scrollTo({ top: 0 });
   };
 
@@ -99,7 +136,7 @@ export function SearchClient({ items, children }: SearchClientProps) {
           <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-mirai-text-muted" />
           <Input
             type="search"
-            autoFocus={!theme}
+            autoFocus={!theme && !termFilter}
             value={query}
             onChange={(event) => changeQuery(event.target.value)}
             placeholder="例: 給食費、水道、防災 …"
@@ -107,7 +144,7 @@ export function SearchClient({ items, children }: SearchClientProps) {
             className="h-12 rounded-lg border-mirai-border bg-white pl-11 text-sm"
           />
         </div>
-        {trimmedQuery === "" && !theme && (
+        {trimmedQuery === "" && !theme && !termFilter && (
           <p className="text-xs text-mirai-text-secondary">
             全{items.length}
             件の議案からキーワードで検索できます。議案名・概要・タグに含まれる言葉で絞り込めます。
@@ -121,6 +158,35 @@ export function SearchClient({ items, children }: SearchClientProps) {
           header={`${results.length}件`}
           emptyMessage="別の言葉で検索するか、テーマやタグからお探しください。"
         />
+      ) : termFilter && filterTerm ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
+            <Link
+              href={routes.sessionTerm(termFilter.termId) as Route}
+              className="inline-flex w-fit items-center gap-1 text-xs text-primary-accent underline-offset-[3px] hover:underline"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              {filterTerm.label}のまとめにもどる
+            </Link>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-lg font-bold text-mirai-text">
+                {filterTerm.label}の{PROPOSER_LABELS[termFilter.proposer]}
+                の議案
+                <span className="ml-2 text-sm font-medium text-mirai-text-muted">
+                  {termResults.length}件
+                </span>
+              </h2>
+              <p className="text-xs text-mirai-text-secondary">
+                初日がこの任期に入る会期の議案です。
+              </p>
+            </div>
+          </div>
+          <BillResults
+            items={termResults}
+            emptyMessage="この任期のこの提出者の議案はありません。"
+            paged
+          />
+        </section>
       ) : theme ? (
         <section className="flex flex-col gap-3">
           <ThemeResultHeader

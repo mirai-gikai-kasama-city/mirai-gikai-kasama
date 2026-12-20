@@ -14,6 +14,8 @@ function item(overrides: Partial<SearchItem>): SearchItem {
     statusNote: null,
     tags: [],
     themes: [],
+    termId: null,
+    proposer: null,
     ...overrides,
   };
 }

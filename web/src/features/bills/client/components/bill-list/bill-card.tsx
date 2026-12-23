@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { formatDateWithDots } from "@/lib/utils/date";
-import type { BillWithContent } from "../../../shared/types";
+import type { BillCardItem, BillWithContent } from "../../../shared/types";
+import {
+  BILL_CARD_SUMMARY_LENGTH,
+  toBillCardItem,
+} from "../../../shared/utils/bill-card-item";
 import { isDefaultThumbnail } from "../../../shared/utils/bill-cover";
 import { withBillDateLabel } from "../../../shared/utils/bill-status";
-import {
-  countVotes,
-  formatVoteCounts,
-  parseMemberVotes,
-} from "../../../shared/utils/member-votes";
+import { formatVoteCounts } from "../../../shared/utils/member-votes";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillCover } from "./bill-cover";
 import { BillStatusBadge } from "./bill-status-badge";
@@ -22,13 +22,16 @@ interface BillCardProps {
 }
 
 export function BillCard({ bill }: BillCardProps) {
+  return <BillCardView bill={toBillCardItem(bill)} />;
+}
+
+/** カードの表示に使う項目だけを受け取る版。件数の多い一覧をブラウザ側で描画するときに使う */
+export function BillCardView({ bill }: { bill: BillCardItem }) {
   const showInterviewBadge = AI_FEATURES_ENABLED && bill.hasPublicInterview;
   const displayTitle = bill.bill_content?.title;
   const summary = bill.bill_content?.summary;
-  const memberVotes = parseMemberVotes(bill.member_votes);
-  const voteCounts = memberVotes ? countVotes(memberVotes.entries) : null;
-  const voteLabel = voteCounts
-    ? formatVoteCounts(voteCounts.yes, voteCounts.no)
+  const voteLabel = bill.voteCounts
+    ? formatVoteCounts(bill.voteCounts.yes, bill.voteCounts.no)
     : null;
 
   return (
@@ -100,7 +103,7 @@ export function BillCard({ bill }: BillCardProps) {
               </div>
               <RubySafeLineClamp
                 text={summary}
-                maxLength={132}
+                maxLength={BILL_CARD_SUMMARY_LENGTH}
                 lineClamp={4}
                 className="text-sm leading-relaxed"
               />

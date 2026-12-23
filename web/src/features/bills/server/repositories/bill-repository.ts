@@ -49,6 +49,31 @@ export async function findPublishedBillProposerSources(
   return data ?? [];
 }
 
+/**
+ * 公開済み議案の題名を決める項目（議案名とやさしい見出し）だけを全件取得する。
+ * 題名が重なる議案の判定（get-duplicate-bill-titles.ts）用
+ */
+export async function findPublishedBillTitles(
+  difficultyLevel: DifficultyLevelEnum
+) {
+  const supabase = createAdminClient();
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("bills")
+      .select("name, bill_contents!inner(title)")
+      .eq("publish_status", "published")
+      .eq("bill_contents.difficulty_level", difficultyLevel)
+      .order("id")
+      .range(from, to)
+  );
+
+  if (error) {
+    throw new Error(`Failed to fetch bill titles: ${error.message}`);
+  }
+
+  return data ?? [];
+}
+
 /** 公開済み議案の軽量一覧（本文なし）の from〜to 件目を取るクエリ。並びは議決日の新しい順・id順 */
 function selectPublishedBillsLite(
   difficultyLevel: DifficultyLevelEnum,

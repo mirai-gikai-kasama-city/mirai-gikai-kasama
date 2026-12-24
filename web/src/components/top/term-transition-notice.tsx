@@ -2,7 +2,9 @@
  * 任期の切れ目のお知らせ（12/24 運営者。外すときはこの部品と呼び出しを消す）
  *
  * 令和8年12月13日の一般選挙のあと、12月23日で前の任期が満了し、
- * 12月24日から新しい任期が始まったことを、トップページの会期の枠のすぐ下で知らせる。
+ * 12月24日から新しい任期が始まったことを、トップページの会期の枠（「本日は」）のすぐ上で知らせる。
+ * スマホ幅では、下の会期の枠と同じ地の色でつながるので、下端の線で区切る。
+ * PC幅では、会期の枠と同じく上に余白を取った角丸の枠にする（この部品を外しても余白は崩れない）。
  * 日付で自動に消す作りにはしていない（運営者「しばらく表示」）。
  * 「今日」の印は、出し続けるうちに合わなくなるので付けない
  */
@@ -39,7 +41,7 @@ export function TermTransitionNotice() {
   return (
     <section
       aria-label="議員の任期の切れ目"
-      className="w-full border-t border-mirai-border bg-mirai-surface px-6 py-5 md:mt-2 md:rounded-lg md:border-t-0"
+      className="w-full border-b border-mirai-border bg-mirai-surface px-6 py-5 md:mt-2 md:rounded-lg md:border-b-0"
     >
       <p className="text-sm font-bold leading-relaxed text-mirai-text">
         {termTransitionMessage()}

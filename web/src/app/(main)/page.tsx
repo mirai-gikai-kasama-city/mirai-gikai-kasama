@@ -85,13 +85,13 @@ export default async function Home() {
       <JsonLd data={buildOperatorJsonLd(env.webUrl)} />
       <Hero sessions={sessionLinks} />
 
+      {/* 任期の切れ目のお知らせ（12/24 運営者。外すときはこの部品と呼び出しを消す） */}
+      <TermTransitionNotice />
+
       <CurrentDietSession
         session={currentSession}
         latestSession={latestSession}
       />
-
-      {/* 任期の切れ目のお知らせ（12/24 運営者。外すときはこの部品と呼び出しを消す） */}
-      <TermTransitionNotice />
 
       {/* 議案一覧セクション */}
       {/* 注目の議案が無いときは、空白が残らないように欄ごと出さない */}

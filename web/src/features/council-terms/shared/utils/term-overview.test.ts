@@ -58,4 +58,22 @@ describe("sumTermResults", () => {
     expect(result.regularSessionCount).toBe(2);
     expect(result.splitVoteCoverage).toBe("full");
   });
+
+  it("会期がまだ無い任期（令和8年12月24日〜）は、分けた数もすべて0件で空の注記になる", () => {
+    const result = sumTermResults(
+      { startsOn: "2026-12-24", endsOn: "2030-12-23" },
+      []
+    );
+    expect(result.sessions).toEqual([]);
+    expect(result.regularSessionCount).toBe(0);
+    expect(result.summary).toEqual({
+      total: 0,
+      passed: 0,
+      rejected: 0,
+      other: 0,
+      splitCount: 0,
+    });
+    expect(result.breakdown).toEqual(emptyBillBreakdown());
+    expect(result.splitVoteCoverage).toBe("full");
+  });
 });

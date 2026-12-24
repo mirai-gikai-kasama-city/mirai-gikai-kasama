@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { memberListHref } from "./member-list-href";
+import { availableViews, memberListHref } from "./member-list-href";
 
 describe("memberListHref", () => {
   it("今の任期は /members のまま", () => {
@@ -18,5 +18,23 @@ describe("memberListHref", () => {
     expect(memberListHref("committee", "2018-12")).toBe(
       "/members/terms/2018-12/by-committee"
     );
+  });
+
+  it("新しい任期（準備中）は、どの見せ方でも準備中のページ", () => {
+    expect(memberListHref("seat", "2026-12")).toBe("/members/terms/2026-12");
+    expect(memberListHref("faction", "2026-12")).toBe("/members/terms/2026-12");
+    expect(memberListHref("committee", "2026-12")).toBe(
+      "/members/terms/2026-12"
+    );
+  });
+});
+
+describe("availableViews", () => {
+  it("新しい任期（準備中）は議席番号順の URL だけ", () => {
+    expect(availableViews("2026-12")).toEqual(["seat"]);
+  });
+
+  it("今の任期は3つの見せ方", () => {
+    expect(availableViews("2022-12")).toEqual(["seat", "faction", "committee"]);
   });
 });

@@ -2,6 +2,9 @@ import type { TermRosterMember } from "@/features/members/shared/utils/term-rost
 import { formatJapaneseEraDate } from "@/lib/utils/japanese-era";
 import type { MemberQuestionCount } from "./term-question-stats";
 
+/** 会期がまだ無い任期（令和8年12月24日からの新しい任期）に出す文（仮） */
+export const NO_SESSIONS_YET = "この任期の会期はまだありません。";
+
 /** 「令和4年12月24日〜令和8年12月23日」 */
 export function formatTermPeriod(term: {
   startsOn: string;

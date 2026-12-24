@@ -1,11 +1,15 @@
 import type { GeneralQuestionRecord } from "@mirai-gikai/shared/council/types";
 import { describe, expect, it } from "vitest";
 import {
+  COUNCIL_TERMS,
   groupByTerm,
   groupQuestionsByTerm,
+  NEW_TERM_ID,
+  NEW_TERM_PERIOD,
   sessionKeyYear,
   termForDate,
   termForSessionKey,
+  withNewTermGroup,
 } from "./council-terms";
 
 describe("sessionKeyYear", () => {
@@ -47,6 +51,55 @@ describe("termForDate", () => {
   it("表に無い日付や読めない文字列は null", () => {
     expect(termForDate("2005-06-01")).toBeNull();
     expect(termForDate("不明")).toBeNull();
+  });
+
+  it("令和8年12月24日からは新しい任期（令和12年12月23日まで）", () => {
+    expect(termForDate("2026-11-27")?.id).toBe("2022-12");
+    expect(termForDate("2026-12-23")?.id).toBe("2022-12");
+    expect(termForDate("2026-12-24")?.id).toBe(NEW_TERM_ID);
+    expect(termForDate("2026-12-25")?.id).toBe(NEW_TERM_ID);
+    expect(termForDate("2030-12-23")?.id).toBe(NEW_TERM_ID);
+    expect(termForDate("2030-12-24")).toBeNull();
+  });
+});
+
+describe("新しい任期", () => {
+  it("COUNCIL_TERMS の先頭にある", () => {
+    expect(COUNCIL_TERMS[0].id).toBe(NEW_TERM_ID);
+    expect(COUNCIL_TERMS[0].endYear).toBe(2030);
+    expect(NEW_TERM_PERIOD).toEqual({
+      startsOn: "2026-12-24",
+      endsOn: "2030-12-23",
+    });
+  });
+
+  it("令和8年の会期のキーは前の任期、令和9〜12年は新しい任期に入る", () => {
+    expect(termForSessionKey("kasama-r8-4-teirei")?.id).toBe("2022-12");
+    expect(termForSessionKey("kasama-r9-1-teirei")?.id).toBe(NEW_TERM_ID);
+    expect(termForSessionKey("kasama-r12-4-teirei")?.id).toBe(NEW_TERM_ID);
+    expect(termForSessionKey("kasama-r13-1-teirei")).toBeNull();
+  });
+});
+
+describe("withNewTermGroup", () => {
+  it("新しい任期に記録が無ければ、記録0件の新しい任期を先頭に足す", () => {
+    const groups = withNewTermGroup(
+      groupByTerm(["2023-03-01"], (d) => termForDate(d))
+    );
+    expect(groups.map((g) => [g.term.id, g.records])).toEqual([
+      [NEW_TERM_ID, []],
+      ["2022-12", ["2023-03-01"]],
+    ]);
+  });
+
+  it("新しい任期に記録があれば、そのまま", () => {
+    const groups = withNewTermGroup(
+      groupByTerm(["2027-03-01", "2023-03-01"], (d) => termForDate(d))
+    );
+    expect(groups.map((g) => [g.term.id, g.records])).toEqual([
+      [NEW_TERM_ID, ["2027-03-01"]],
+      ["2022-12", ["2023-03-01"]],
+    ]);
   });
 });
 

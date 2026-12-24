@@ -24,6 +24,12 @@ import {
   memberListHref,
 } from "../../shared/utils/member-list-href";
 import { CURRENT_TERM_ID } from "../../shared/utils/term-rosters";
+import {
+  CHIP_CLASS,
+  CHIP_CURRENT,
+  CHIP_OTHER,
+  MemberTermNav,
+} from "./member-term-nav";
 
 export type { MemberListView };
 
@@ -32,12 +38,6 @@ const VIEWS: { view: MemberListView; label: string; verb: string }[] = [
   { view: "faction", label: "党派・会派ごと", verb: "まとめています" },
   { view: "committee", label: "所属委員会ごと", verb: "まとめています" },
 ];
-
-const CHIP_CLASS =
-  "inline-flex rounded-full border px-3 py-1.5 text-xs font-medium transition-colors";
-const CHIP_CURRENT = "border-primary-accent bg-primary-accent text-white";
-const CHIP_OTHER =
-  "border-mirai-border bg-white text-mirai-text hover:bg-muted/50";
 
 interface MemberListShellProps {
   view: MemberListView;
@@ -64,9 +64,6 @@ export function MemberListShell({
   const termLabel =
     COUNCIL_TERMS.find((term) => term.id === termId)?.shortLabel ?? "";
   const viewItem = VIEWS.find((item) => item.view === view) ?? VIEWS[0];
-  // 任期を切り替えるときは、その任期で出せる見せ方なら同じ見せ方のまま移る
-  const hrefForTerm = (id: string) =>
-    memberListHref(availableViews(id).includes(view) ? view : "seat", id);
 
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>
@@ -77,30 +74,7 @@ export function MemberListShell({
           </h1>
         </div>
 
-        <nav aria-label="任期" className="mb-3">
-          <p className="mb-1.5 text-xs font-bold text-mirai-text-muted">
-            任期を選ぶ
-          </p>
-          <ul className="flex flex-wrap gap-2">
-            {COUNCIL_TERMS.map((term) => {
-              const current = term.id === termId;
-              return (
-                <li key={term.id}>
-                  <Link
-                    href={hrefForTerm(term.id) as Route}
-                    aria-current={current ? "page" : undefined}
-                    className={cn(
-                      CHIP_CLASS,
-                      current ? CHIP_CURRENT : CHIP_OTHER
-                    )}
-                  >
-                    {term.shortLabel}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <MemberTermNav termId={termId} view={view} />
 
         <nav aria-label="議員一覧の見せ方" className="mb-4">
           <p className="mb-1.5 text-xs font-bold text-mirai-text-muted">

@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { DietSessionArchiveItem } from "@/features/bills/server/loaders/get-diet-session-archive";
 import {
   groupByTerm,
+  NO_SESSIONS_IN_TERM,
   termForDate,
+  withNewTermGroup,
 } from "@/features/general-questions/shared/utils/council-terms";
 import { formatQuestionPeriod } from "@/features/general-questions/shared/utils/group-questions";
 import { routes } from "@/lib/routes";
@@ -24,10 +26,12 @@ export function SessionTermList({ items }: SessionTermListProps) {
     (item): item is DietSessionArchiveItem & { session: { slug: string } } =>
       item.billCount > 0 && item.session.slug !== null
   );
-  const byTerm = groupByTerm(sessions, (item) =>
+  const grouped = groupByTerm(sessions, (item) =>
     termForDate(item.session.start_date)
   );
-  if (byTerm.length === 0) return null;
+  if (grouped.length === 0) return null;
+  // 会期がまだ無い新しい任期（令和8年12月24日〜）も見出しだけ出す
+  const byTerm = withNewTermGroup(grouped);
 
   return (
     <section className="flex flex-col gap-3">
@@ -52,6 +56,11 @@ export function SessionTermList({ items }: SessionTermListProps) {
               </span>
             </summary>
             <div className="flex flex-col gap-2 border-t border-mirai-border px-3 py-3">
+              {records.length === 0 && (
+                <p className="px-1 text-sm text-mirai-text-muted">
+                  {NO_SESSIONS_IN_TERM}
+                </p>
+              )}
               {records.map((item) => (
                 <SessionRow
                   key={item.session.id}

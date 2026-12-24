@@ -24,6 +24,7 @@ import {
   describeServedPeriod,
   formatQuestionCount,
   formatTermPeriod,
+  NO_SESSIONS_YET,
 } from "../../shared/utils/term-labels";
 import {
   countTermQuestions,
@@ -144,6 +145,46 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /**
+ * 会期がまだ無い任期（令和8年12月24日からの新しい任期）のまとめ。
+ * 数字・議員・一般質問の欄は中身が作れないので出さず、名前と期間と断りだけを出す
+ */
+export function EmptyTermDetailPage({
+  overview,
+}: {
+  overview: Pick<TermOverview, "term" | "roster">;
+}) {
+  const { term, roster } = overview;
+  return (
+    <div className="bg-mirai-surface-muted" data-wide-column>
+      <Container className="py-8">
+        <div className="flex flex-col gap-10">
+          <Breadcrumb
+            items={[
+              { label: "TOP", href: routes.home() },
+              { label: SESSION_ARCHIVE_LABEL, href: routes.sessionArchive() },
+              { label: term.label },
+            ]}
+          />
+
+          <header className="flex flex-col gap-2">
+            <h1 className="text-2xl font-bold leading-[1.4] text-mirai-text">
+              {term.label}
+            </h1>
+            <p className="text-sm font-medium text-mirai-text-muted">
+              {formatTermPeriod(roster)}
+            </p>
+          </header>
+
+          <p className="rounded-md bg-white px-4 py-6 text-sm leading-[1.8] text-mirai-text">
+            {NO_SESSIONS_YET}
+          </p>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+/**
  * 任期ごとのまとめ（/sessions/terms/[termId]）。
  * その任期の数字（会期・議案・議決の結果・賛否が分かれた議案）、議員の人数と出入り、
  * 議員ごとの一般質問の回数、会期の一覧（会期ごとのページへのリンク）を載せる。
@@ -154,6 +195,7 @@ export function TermDetailPage({
   proposerCounts,
 }: TermDetailPageProps) {
   const { term, roster, sessions, breakdown, regularSessionCount } = overview;
+  if (sessions.length === 0) return <EmptyTermDetailPage overview={overview} />;
   const pastTerm = getPastTerm(roster.id);
   const changes = countTermChanges(roster);
   const questions = countTermQuestions(roster, getAllGeneralQuestions());

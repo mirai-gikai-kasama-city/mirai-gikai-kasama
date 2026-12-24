@@ -10,7 +10,9 @@ import { routes } from "@/lib/routes";
 import { QuestionSearch } from "../../client/components/question-search";
 import {
   groupByTerm,
+  NO_SESSIONS_IN_TERM,
   termForSessionKey,
+  withNewTermGroup,
 } from "../../shared/utils/council-terms";
 import {
   formatQuestionPeriod,
@@ -50,8 +52,9 @@ export function GeneralQuestionListPage({
   const pastMembers = listPastMembersByLastJoined().map(
     ({ key, fullName }) => ({ key, fullName, count: countOf(key) })
   );
-  const byTerm = groupByTerm(groups, (group) =>
-    termForSessionKey(group.sessionKey)
+  // 会期がまだ無い新しい任期（令和8年12月24日〜）も見出しだけ出す
+  const byTerm = withNewTermGroup(
+    groupByTerm(groups, (group) => termForSessionKey(group.sessionKey))
   );
 
   return (
@@ -101,6 +104,11 @@ export function GeneralQuestionListPage({
                         </span>
                       </summary>
                       <div className="flex flex-col gap-2 border-t border-mirai-border px-3 py-3">
+                        {records.length === 0 && (
+                          <p className="px-1 text-sm text-mirai-text-muted">
+                            {NO_SESSIONS_IN_TERM}
+                          </p>
+                        )}
                         {records.map((group) => (
                           <SessionRow key={group.sessionKey} group={group} />
                         ))}

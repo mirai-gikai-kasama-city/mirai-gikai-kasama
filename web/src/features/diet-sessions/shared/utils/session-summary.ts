@@ -35,7 +35,9 @@ type ResultClassification = "passed" | "rejected" | "other";
  * status_note（自由記述）を優先し、記載が無い場合のみ status（enum）に
  * フォールバックする。
  */
-function classifyBillResult(bill: BillForSummary): ResultClassification {
+export function classifyBillResult(
+  bill: Pick<Bill, "status" | "status_note">
+): ResultClassification {
   // 本会議でまだ議決されていない議案（会期中）は、status_note に委員会の結論
   // （「委員会で認定と決定」「不認定と決定」など）が書かれていても数えない
   if (bill.status === "introduced") return "other";

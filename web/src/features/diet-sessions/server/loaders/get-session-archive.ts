@@ -8,6 +8,11 @@ import {
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { DietSession } from "../../shared/types";
 import {
+  type BillBreakdown,
+  emptyBillBreakdown,
+  summarizeBillBreakdown,
+} from "../../shared/utils/bill-breakdown";
+import {
   type SessionResultsSummary,
   summarizeSessionResults,
 } from "../../shared/utils/session-summary";
@@ -19,6 +24,8 @@ export type SessionArchiveItem = {
   splitVoteCount: number;
   /** 議決の結果の内訳（可決・否決など） */
   summary: SessionResultsSummary;
+  /** 議案・請願・陳情・選挙・番号の無い議事に分けた数と結果の内訳 */
+  breakdown: BillBreakdown;
 };
 
 /**
@@ -33,40 +40,51 @@ export async function getSessionArchive(): Promise<SessionArchiveItem[]> {
   ]);
 
   return sessions.map((session) => {
-    const summary = summaries[session.id] ?? summarizeSessionResults([]);
+    const entry = summaries[session.id];
+    const summary = entry?.summary ?? summarizeSessionResults([]);
     return {
       session,
       billCount: summary.total,
       splitVoteCount: summary.splitCount,
       summary,
+      breakdown: entry?.breakdown ?? emptyBillBreakdown(),
     };
   });
 }
 
+interface SessionSummaries {
+  summary: SessionResultsSummary;
+  breakdown: BillBreakdown;
+}
+
 /** 会期ごとの議案の行を、議決の結果の内訳にまとめる */
-function summarizeRows(rows: BillResultRow[]): SessionResultsSummary {
-  return summarizeSessionResults(
-    rows.map((row) => ({
-      status: row.status,
-      status_note: row.status_note,
-      // 内訳の計算は賛否データの有無だけを見る
-      member_votes: row.hasMemberVotes ? {} : null,
-    }))
-  );
+function summarizeRows(rows: BillResultRow[]): SessionSummaries {
+  return {
+    summary: summarizeSessionResults(
+      rows.map((row) => ({
+        status: row.status,
+        status_note: row.status_note,
+        // 内訳の計算は賛否データの有無だけを見る
+        member_votes: row.hasMemberVotes ? {} : null,
+      }))
+    ),
+    breakdown: summarizeBillBreakdown(rows),
+  };
 }
 
 // unstable_cache はキャッシュ結果をJSONシリアライズするため、Map ではなく
-// プレーンオブジェクト（Record）で返す
+// プレーンオブジェクト（Record）で返す。
+// 返す形を変えたときは、古い形のキャッシュを読まないようにキーを変える
 const _getCachedSummariesByDietSession = unstable_cache(
   async (
     difficultyLevel: DifficultyLevelEnum
-  ): Promise<Record<string, SessionResultsSummary>> => {
+  ): Promise<Record<string, SessionSummaries>> => {
     const rows = await findBillResultRowsGroupedByDietSession(difficultyLevel);
     return Object.fromEntries(
       [...rows].map(([sessionId, list]) => [sessionId, summarizeRows(list)])
     );
   },
-  ["session-archive-bill-summaries"],
+  ["session-archive-bill-summaries-v2"],
   {
     revalidate: 86400, // 1日（データの更新は /api/revalidate のタグで即時に反映する）
     tags: [CACHE_TAGS.BILLS],

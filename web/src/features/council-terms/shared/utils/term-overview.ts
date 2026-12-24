@@ -1,4 +1,8 @@
 import type { SessionArchiveItem } from "@/features/diet-sessions/server/loaders/get-session-archive";
+import {
+  type BillBreakdown,
+  mergeBillBreakdowns,
+} from "@/features/diet-sessions/shared/utils/bill-breakdown";
 import type { SessionResultsSummary } from "@/features/diet-sessions/shared/utils/session-summary";
 
 /**
@@ -25,6 +29,8 @@ export interface TermOverviewBase {
   regularSessionCount: number;
   /** 会期の議決の結果を足し合わせたもの */
   summary: SessionResultsSummary;
+  /** 会期の議案・請願・陳情・選挙・番号の無い議事の数を足し合わせたもの */
+  breakdown: BillBreakdown;
   splitVoteCoverage: SplitVoteCoverage;
 }
 
@@ -53,6 +59,7 @@ export function sumTermResults(
       item.session.name.includes("定例会")
     ).length,
     summary,
+    breakdown: mergeBillBreakdowns(sessions.map((item) => item.breakdown)),
     splitVoteCoverage: splitVoteCoverage(term),
   };
 }

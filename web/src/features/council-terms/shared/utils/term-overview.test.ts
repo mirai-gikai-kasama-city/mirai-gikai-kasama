@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SessionArchiveItem } from "@/features/diet-sessions/server/loaders/get-session-archive";
+import { emptyBillBreakdown } from "@/features/diet-sessions/shared/utils/bill-breakdown";
 import { splitVoteCoverage, sumTermResults } from "./term-overview";
 
 function item(
@@ -19,6 +20,7 @@ function item(
     billCount: full.total,
     splitVoteCount: full.splitCount,
     summary: full,
+    breakdown: emptyBillBreakdown(),
   };
 }
 

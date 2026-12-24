@@ -197,16 +197,22 @@ describe("summarizeBillBreakdown", () => {
 describe("billStatCards / petitionStatCards", () => {
   it("0件の枠も「0」として出す", () => {
     const empty = summarizeBillBreakdown([]);
-    expect(billStatCards(empty.bills).map((c) => [c.label, c.value])).toEqual([
-      ["提出", 0],
+    const billCards = billStatCards(empty.bills);
+    expect([billCards.total.label, billCards.total.value]).toEqual([
+      "提出数",
+      0,
+    ]);
+    expect(billCards.results.map((c) => [c.label, c.value])).toEqual([
       ["可決・同意・承認・認定", 0],
       ["否決・不認定", 0],
       ["賛否が分かれた", 0],
     ]);
-    expect(
-      petitionStatCards(empty.petitions).map((c) => [c.label, c.value])
-    ).toEqual([
-      ["件", 0],
+    const petitionCards = petitionStatCards(empty.petitions);
+    expect([petitionCards.total.label, petitionCards.total.value]).toEqual([
+      "件数",
+      0,
+    ]);
+    expect(petitionCards.results.map((c) => [c.label, c.value])).toEqual([
       ["採択", 0],
       ["趣旨採択", 0],
       ["不採択", 0],

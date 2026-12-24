@@ -38,7 +38,7 @@ export function TermListPage({ overviews }: TermListPageProps) {
           </header>
 
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {overviews.map(({ term, roster, sessions, summary }) => (
+            {overviews.map(({ term, roster, sessions, breakdown }) => (
               <li key={roster.id}>
                 <Link
                   href={routes.sessionTerm(roster.id) as Route}
@@ -56,7 +56,10 @@ export function TermListPage({ overviews }: TermListPageProps) {
                         <p className="text-xs font-bold text-primary-accent">
                           会期{sessions.length}回
                           <span className="ml-2">
-                            提出議案{summary.total}件
+                            議案{breakdown.bills.total}件
+                          </span>
+                          <span className="ml-2">
+                            請願・陳情{breakdown.petitions.total}件
                           </span>
                           <span className="ml-2">
                             議員定数

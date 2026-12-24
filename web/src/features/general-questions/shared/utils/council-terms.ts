@@ -24,8 +24,8 @@ export const COUNCIL_TERMS: readonly CouncilTerm[] = [
   {
     id: "2022-12",
     endYear: 2026,
-    label: "今の任期（令和4年12月〜）",
-    shortLabel: "今の任期",
+    label: "令和4年12月〜令和8年12月の任期",
+    shortLabel: "令和4〜8年",
   },
   {
     id: "2018-12",

@@ -8,7 +8,10 @@ describe("buildSessionSummaryBreadcrumbItems", () => {
     ).toEqual([
       { label: "TOP", href: "/" },
       { label: "任期ごとのまとめ", href: "/sessions" },
-      { label: "今の任期（令和4年12月〜）", href: "/sessions/terms/2022-12" },
+      {
+        label: "令和4年12月〜令和8年12月の任期",
+        href: "/sessions/terms/2022-12",
+      },
       { label: "令和8年第3回定例会のまとめ" },
     ]);
   });

@@ -140,7 +140,7 @@ describe("listPastCommitteeRosters", () => {
     expect(koho.flatMap((t) => t.formerNames)).toContain(
       "議会だより編集委員会"
     );
-    expect(koho[0].termLabel).toBe("今の任期（令和4年12月〜）");
+    expect(koho[0].termLabel).toBe("令和4年12月〜令和8年12月の任期");
   });
 
   it("実データ：髙野聖也議員の注記（令和4年6月2日の市の名簿）は教育福祉委員会にだけ付く", () => {

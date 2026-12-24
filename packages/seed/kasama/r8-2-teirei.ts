@@ -13,6 +13,9 @@
  * 当サイトの番号（「種類-番号」。種類ごとに会議録の議事の順で1から）を付けて UNNUMBERED_BILLS に載せた。
  * この定例会では請願・陳情の付託と閉会中の継続審査は無い。
  * 会議録署名議員の指名は、この時期の会議規則では第88条なので、共通の部品（signers）に条番号を渡した。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

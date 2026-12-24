@@ -150,7 +150,8 @@ import type { KasamaSession } from "./types";
 
 /**
  * 議会だより各号の掲載ページと、審議結果・賛否一覧の PDF。
- * members は賛否一覧の列順。空のときは賛否一覧を使わないので、出典名も「審議結果」だけにする
+ * members は賛否一覧の列順。空のときは賛否一覧を使わないので、出典名も「審議結果」だけにする。
+ * members の名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・kasama-member-profiles.ts）の表記に限る
  */
 const dayori = (
   issueNo: number,

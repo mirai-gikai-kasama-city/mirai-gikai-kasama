@@ -437,13 +437,15 @@ export async function countPublishedBillsGroupedByDietSession(
 }
 
 /** 議決の結果を数えるのに要る、議案1件分の最小の項目 */
-export type BillResultRow = Pick<Bill, "status" | "status_note"> & {
+export type BillResultRow = Pick<Bill, "name" | "status" | "status_note"> & {
   /** 議員別の賛否データ（member_votes）が登録されているか */
   hasMemberVotes: boolean;
+  /** タグの名前（提出者のタグで議案かどうかを決める） */
+  tags: string[];
 };
 
 /**
- * 全ての会期について、公開済み議案の議決の結果（status・status_note）と
+ * 全ての会期について、公開済み議案の名前・議決の結果（status・status_note）・タグと
  * 賛否データの有無を会期ごとにまとめて取得する（会期・任期の一覧ページ用、N+1回避）。
  * 賛否データの中身は要らないので、有無だけにして返す
  */
@@ -455,7 +457,7 @@ export async function findBillResultRowsGroupedByDietSession(
     supabase
       .from("bills")
       .select(
-        "id, diet_session_id, status, status_note, member_votes, bill_contents!inner(difficulty_level)"
+        "id, name, diet_session_id, status, status_note, member_votes, bill_contents!inner(difficulty_level), bills_tags(tags(label))"
       )
       .eq("publish_status", "published")
       .eq("bill_contents.difficulty_level", difficultyLevel)
@@ -474,9 +476,11 @@ export async function findBillResultRowsGroupedByDietSession(
     if (!row.diet_session_id) continue;
     const list = rows.get(row.diet_session_id) ?? [];
     list.push({
+      name: row.name,
       status: row.status,
       status_note: row.status_note,
       hasMemberVotes: row.member_votes !== null,
+      tags: row.bills_tags.flatMap((bt) => (bt.tags ? [bt.tags.label] : [])),
     });
     rows.set(row.diet_session_id, list);
   }

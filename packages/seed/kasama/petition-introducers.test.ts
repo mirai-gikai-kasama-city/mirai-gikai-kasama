@@ -1,21 +1,21 @@
 import {
+  DEPARTED_MEMBERS,
+  MEMBER_PROFILES,
+  toMemberKey,
+} from "@mirai-gikai/shared/council/kasama-member-profiles";
+import { PAST_TERMS } from "@mirai-gikai/shared/council/kasama-member-terms";
+import {
   PETITION_INTRODUCERS,
   UNLISTED_INTRODUCER_NAMES,
 } from "@mirai-gikai/shared/council/kasama-petition-introducers";
 import { describe, expect, it } from "vitest";
-import {
-  DEPARTED_MEMBERS,
-  MEMBER_PROFILES,
-  toMemberKey,
-} from "../../../web/src/features/members/shared/data/member-profiles";
-import { PAST_TERMS } from "../../../web/src/features/members/shared/data/member-terms";
 import { seedId } from "./csv-rows";
 import { KASAMA_SESSIONS } from "./sessions";
 
 /**
  * 請願の紹介議員（packages/shared の kasama-petition-introducers.ts）の名前は、
  * 文書表が載っている会期の任期の、手本の議員データ
- * （web/src/features/members/shared/data の member-terms.ts・member-profiles.ts）と同じ表記でなければならない。
+ * （packages/shared/src/council の kasama-member-terms.ts・kasama-member-profiles.ts）と同じ表記でなければならない。
  * 例外は UNLISTED_INTRODUCER_NAMES（請願第27-2号の「大貫久義」）だけ
  */
 

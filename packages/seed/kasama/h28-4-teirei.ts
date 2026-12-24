@@ -34,6 +34,9 @@
  *   陳情第28-5号（厚生年金）とは別のもの。
  * - 人権擁護委員（諮問第4〜7号）は4人を一括で提案しており、番号と氏名の対応は会議録・議会だよりで
  *   確かめられないため、本文では全員の名前をまとめて書いた。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import {
   type KasamaBill,

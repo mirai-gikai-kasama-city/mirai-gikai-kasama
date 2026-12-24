@@ -24,6 +24,7 @@ import {
  * 歴代の委員会の名簿（packages/shared の KASAMA_COMMITTEE_ROSTERS）を、委員会のページに出す形にする。
  * - 委員会ごとのページの「これまでの委員」: listPastCommitteeRosters
  * - 委員会一覧の特別委員会: listSpecialCommittees
+ * - 委員会一覧の、平成26年11月までの常任委員会: listFormerStandingCommittees
  * - 予算決算委員会のページの、予算特別委員会・決算特別委員会: listBudgetSpecialCommittees
  */
 
@@ -291,6 +292,90 @@ export function listSpecialCommittees(
   snapshots: readonly RosterSnapshot[] = KASAMA_COMMITTEE_ROSTERS
 ): CommitteeRosterView[] {
   return listSpecial(snapshots, false);
+}
+
+/**
+ * 平成26年11月までの常任委員会（4つ）。平成26年第3回定例会の委員会条例の改正で、
+ * 平成26年12月の改選から3つ（総務産業・教育福祉・建設土木）になった。
+ * 4つから3つにまとまったので今の委員会とは1対1で対応せず、今の委員会のページにはつながない（2026-12-14 運営者の判断）。
+ * 並びは平成18年4月の名簿と委員会条例の改正の議案の並び
+ */
+export const FORMER_STANDING_COMMITTEES: readonly string[] = [
+  "総務委員会",
+  "文教厚生委員会",
+  "産業経済委員会",
+  "土木建設委員会",
+];
+
+/** 常任委員会が3つになった改選（平成26年12月の一般選挙の後、最初の議会）より前の名簿だけを使う */
+const FORMER_STANDING_UNTIL = "2014-12-01";
+
+/** 平成26年11月までの常任委員会の任期ごとのまとまり */
+export interface FormerStandingCommitteeTerm {
+  termId: string;
+  termLabel: string;
+  /** 選任の日の新しい順 */
+  snapshots: CommitteeRosterView[];
+}
+
+/** 平成26年11月までの常任委員会の1つと、その名簿（選任の日の新しい順） */
+export interface FormerStandingCommitteeView {
+  committee: string;
+  snapshots: CommitteeRosterView[];
+  /** 名簿を任期（委員会のページの「これまでの委員」と同じ区切り）で分けたもの。新しい順 */
+  terms: FormerStandingCommitteeTerm[];
+}
+
+/** 新しい順の名簿を、任期ごとに分ける（任期も新しい順のまま。区切りに入らない名簿は入れない） */
+function groupSnapshotsByTerm(
+  ordered: readonly CommitteeRosterView[],
+  periods: readonly RosterTermPeriod[]
+): FormerStandingCommitteeTerm[] {
+  const terms: FormerStandingCommitteeTerm[] = [];
+  for (const view of ordered) {
+    const period = termOf(periods, view.selectedOn);
+    if (!period) continue;
+    const last = terms.at(-1);
+    if (last?.termId === period.id) {
+      last.snapshots.push(view);
+    } else {
+      terms.push({
+        termId: period.id,
+        termLabel: period.label,
+        snapshots: [view],
+      });
+    }
+  }
+  return terms;
+}
+
+/**
+ * 平成26年11月までの常任委員会4つの名簿。委員会は FORMER_STANDING_COMMITTEES の並び、
+ * 名簿は選任の日の新しい順。名簿が1つも無い委員会は入れない。
+ * 一覧では委員会の中を任期ごとにもう1段たたむので、任期ごとにも分けて返す（2026-12-14 運営者の判断）
+ */
+export function listFormerStandingCommittees(
+  snapshots: readonly RosterSnapshot[] = KASAMA_COMMITTEE_ROSTERS,
+  periods: readonly RosterTermPeriod[] = ROSTER_TERM_PERIODS
+): FormerStandingCommitteeView[] {
+  return FORMER_STANDING_COMMITTEES.map((committee) => {
+    const views: CommitteeRosterView[] = [];
+    for (const snapshot of snapshots) {
+      if (snapshot.selectedOn >= FORMER_STANDING_UNTIL) continue;
+      for (const roster of snapshot.committees) {
+        if (roster.kind !== "常任委員会" || roster.committee !== committee) {
+          continue;
+        }
+        views.push(toView(snapshot, roster, null));
+      }
+    }
+    const ordered = newestFirst(views);
+    return {
+      committee,
+      snapshots: ordered,
+      terms: groupSnapshotsByTerm(ordered, periods),
+    };
+  }).filter((view) => view.snapshots.length > 0);
 }
 
 /** 予算特別委員会・決算特別委員会の1回分 */

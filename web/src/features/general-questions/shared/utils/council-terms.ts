@@ -19,13 +19,33 @@ export interface CouncilTerm {
   firstYear?: number;
 }
 
+/**
+ * 令和8年12月24日から始まった新しい任期の id（12/24 運営者）。
+ * 議員の名簿と会期がまだ無いので、議員一覧は準備中のページ、任期ごとのまとめは
+ * 「会期はまだありません」、検索の「任期・会期で探す」は見出しだけを出す
+ */
+export const NEW_TERM_ID = "2026-12";
+
+/** 新しい任期の始まりと終わり（ISO 形式） */
+export const NEW_TERM_PERIOD = {
+  startsOn: "2026-12-24",
+  endsOn: "2030-12-23",
+} as const;
+
 /** 新しい順 */
 export const COUNCIL_TERMS: readonly CouncilTerm[] = [
+  // 名前は仮（12/24）。shortLabel は議員一覧の任期の切り替えのボタンにだけ使う
+  {
+    id: NEW_TERM_ID,
+    endYear: 2030,
+    label: "今の任期（令和8年12月〜）",
+    shortLabel: "今の任期（準備中）",
+  },
   {
     id: "2022-12",
     endYear: 2026,
-    label: "今の任期（令和4年12月〜）",
-    shortLabel: "今の任期",
+    label: "令和4年12月〜令和8年12月の任期",
+    shortLabel: "令和4〜8年",
   },
   {
     id: "2018-12",
@@ -135,6 +155,20 @@ export function groupByTerm<T>(
     const list = byTerm.get(term);
     return list ? [{ term, records: list }] : [];
   });
+}
+
+/** 検索の「任期・会期で探す」で、会期がまだ無い任期を開いたときの文（仮） */
+export const NO_SESSIONS_IN_TERM = "まだ会期がありません";
+
+/**
+ * 任期ごとに分けた記録に、記録がまだ無い新しい任期を先頭に足す
+ * （検索の「任期・会期で探す」で、会期の無い新しい任期の見出しも出すため）。
+ * 新しい任期に記録があれば、そのまま返す
+ */
+export function withNewTermGroup<T>(groups: TermGroup<T>[]): TermGroup<T>[] {
+  if (groups.some((group) => group.term.id === NEW_TERM_ID)) return groups;
+  const term = getCouncilTermById(NEW_TERM_ID);
+  return term ? [{ term, records: [] }, ...groups] : groups;
 }
 
 /** 一般質問の記録を任期ごとに分ける（会期のキーで決める） */

@@ -5,7 +5,10 @@ import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { routes, SESSION_ARCHIVE_LABEL } from "@/lib/routes";
-import { formatTermPeriod } from "../../shared/utils/term-labels";
+import {
+  formatTermPeriod,
+  NO_SESSIONS_YET,
+} from "../../shared/utils/term-labels";
 import type { TermOverview } from "../loaders/get-term-overviews";
 
 interface TermListPageProps {
@@ -13,7 +16,8 @@ interface TermListPageProps {
 }
 
 /**
- * 任期の一覧（/sessions）。合併直後の在任特例から今の任期まで、6つの任期を新しい順に並べる。
+ * 任期の一覧（/sessions）。合併直後の在任特例から令和8年12月24日からの新しい任期まで、
+ * 7つの任期を新しい順に並べる（会期がまだ無い任期は数字を出さない）。
  * 任期を選ぶと、その任期の会期・議案の数・一般質問の回数をまとめたページを開く
  */
 export function TermListPage({ overviews }: TermListPageProps) {
@@ -38,7 +42,7 @@ export function TermListPage({ overviews }: TermListPageProps) {
           </header>
 
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {overviews.map(({ term, roster, sessions, summary }) => (
+            {overviews.map(({ term, roster, sessions, breakdown }) => (
               <li key={roster.id}>
                 <Link
                   href={routes.sessionTerm(roster.id) as Route}
@@ -53,18 +57,28 @@ export function TermListPage({ overviews }: TermListPageProps) {
                         <p className="text-xs text-mirai-text-muted">
                           {formatTermPeriod(roster)}
                         </p>
-                        <p className="text-xs font-bold text-primary-accent">
-                          会期{sessions.length}回
-                          <span className="ml-2">
-                            提出議案{summary.total}件
-                          </span>
-                          <span className="ml-2">
-                            議員定数
-                            {roster.seats === null
-                              ? "記録なし"
-                              : `${roster.seats}人`}
-                          </span>
-                        </p>
+                        {sessions.length === 0 ? (
+                          // 新しい任期（令和8年12月24日〜）は、会期が開かれるまで数字を出さない
+                          <p className="text-xs font-bold text-mirai-text-secondary">
+                            {NO_SESSIONS_YET}
+                          </p>
+                        ) : (
+                          <p className="text-xs font-bold text-primary-accent">
+                            会期{sessions.length}回
+                            <span className="ml-2">
+                              議案{breakdown.bills.total}件
+                            </span>
+                            <span className="ml-2">
+                              請願・陳情{breakdown.petitions.total}件
+                            </span>
+                            <span className="ml-2">
+                              議員定数
+                              {roster.seats === null
+                                ? "記録なし"
+                                : `${roster.seats}人`}
+                            </span>
+                          </p>
+                        )}
                       </div>
                       <ChevronRight className="h-5 w-5 shrink-0 text-gray-600 transition-transform group-hover:translate-x-0.5" />
                     </div>

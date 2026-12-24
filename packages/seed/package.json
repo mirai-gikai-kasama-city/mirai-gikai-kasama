@@ -9,6 +9,7 @@
     "kasama:build-csv": "tsx kasama/build-csv.ts",
     "kasama:scrape-questions": "tsx kasama/scrape-questions.ts",
     "kasama:build-petition-introducers": "tsx kasama/build-petition-introducers.ts",
+    "kasama:build-mayor-bill-votes": "tsx kasama/build-mayor-bill-votes.ts",
     "tagawa:scrape": "tsx tagawa/scrape.ts",
     "tagawa:scrape-explanation-materials": "tsx tagawa/scrape-explanation-materials.ts",
     "tagawa:build-csv": "tsx tagawa/build-csv.ts",

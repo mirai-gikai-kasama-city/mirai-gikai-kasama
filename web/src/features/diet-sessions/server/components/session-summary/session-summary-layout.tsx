@@ -8,15 +8,13 @@ import { SourceBadge } from "@/features/sources/shared/components/source-badge";
 import { formatDate } from "@/lib/utils/date";
 import { BillListWithStatusFilter } from "../../../client/components/bill-list-with-status-filter";
 import type { DietSession } from "../../../shared/types";
+import { summarizeBillBreakdown } from "../../../shared/utils/bill-breakdown";
 import { buildSessionSummaryBreadcrumbItems } from "../../../shared/utils/session-breadcrumb";
-import {
-  pickSessionHighlights,
-  summarizeSessionResults,
-} from "../../../shared/utils/session-summary";
+import { pickSessionHighlights } from "../../../shared/utils/session-summary";
 import { getAdjacentSessions } from "../../loaders/get-adjacent-sessions";
+import { BillBreakdownStats } from "./bill-breakdown-stats";
 import { SessionHighlightsSection } from "./session-highlights-section";
 import { SessionNav } from "./session-nav";
-import { SessionSummaryStats } from "./session-summary-stats";
 import { SplitVoteSection } from "./split-vote-section";
 
 const HIGHLIGHT_COUNT = 3;
@@ -37,7 +35,15 @@ export async function SessionSummaryLayout({
 }: SessionSummaryLayoutProps) {
   const adjacent = await getAdjacentSessions(session.id);
 
-  const summary = summarizeSessionResults(bills);
+  const breakdown = summarizeBillBreakdown(
+    bills.map((bill) => ({
+      name: bill.name,
+      tags: bill.tags.map((tag) => tag.label),
+      status: bill.status,
+      status_note: bill.status_note,
+      hasMemberVotes: bill.member_votes !== null,
+    }))
+  );
   const highlights = pickSessionHighlights(bills, HIGHLIGHT_COUNT);
 
   return (
@@ -77,7 +83,10 @@ export async function SessionSummaryLayout({
             </div>
           </header>
 
-          <SessionSummaryStats summary={summary} />
+          <BillBreakdownStats
+            breakdown={breakdown}
+            heading="数字で見るこの会期"
+          />
 
           <SessionHighlightsSection bills={highlights} />
 

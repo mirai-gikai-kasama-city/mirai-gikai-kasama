@@ -26,6 +26,9 @@
  * 議案第66号（一般会計補正予算（第4号））は、会議録の第6号（6月16日の日程第5）と議会だより第62号の審議結果の表
  * （6/16 原案可決）による。初めは載せ漏れていたので、会議録との照らし合わせで見つけて足した（2026-12-20）。
  * 異議なく可決され、賛否一覧（賛否が分かれた議案）には載っていない。
+ *
+ * 議員名簿（*_MEMBERS）は賛否一覧の列の順。名前は手本の議員データ（packages/shared/src/council/kasama-member-terms.ts・
+ * kasama-member-profiles.ts）と同じ表記にする（member-names.test.ts で確かめる）。
  */
 import { type KasamaBill, marks, SENKETSU_NOTE } from "./types";
 import { signers, unnumbered } from "./unnumbered";

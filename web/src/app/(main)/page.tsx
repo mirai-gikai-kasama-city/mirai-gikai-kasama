@@ -4,6 +4,7 @@ import { Container } from "@/components/layouts/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { About } from "@/components/top/about";
 import { Hero } from "@/components/top/hero";
+import { TermTransitionNotice } from "@/components/top/term-transition-notice";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
@@ -83,6 +84,9 @@ export default async function Home() {
       {/* 運営者の構造化データ（WebSite は全ページ共通のレイアウトから出している） */}
       <JsonLd data={buildOperatorJsonLd(env.webUrl)} />
       <Hero sessions={sessionLinks} />
+
+      {/* 任期の切れ目のお知らせ（12/24 運営者。外すときはこの部品と呼び出しを消す） */}
+      <TermTransitionNotice />
 
       <CurrentDietSession
         session={currentSession}

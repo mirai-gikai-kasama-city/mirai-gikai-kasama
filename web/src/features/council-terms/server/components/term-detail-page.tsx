@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { SessionArchiveList } from "@/features/diet-sessions/server/components/session-archive/session-archive-list";
-import { SessionSummaryStats } from "@/features/diet-sessions/server/components/session-summary/session-summary-stats";
+import { BillBreakdownStats } from "@/features/diet-sessions/server/components/session-summary/bill-breakdown-stats";
 import { getAllGeneralQuestions } from "@/features/general-questions/server/loaders/get-general-questions";
 import { getPastTerm } from "@/features/members/shared/data/member-terms";
 import { memberListHref } from "@/features/members/shared/utils/member-list-href";
@@ -24,6 +24,7 @@ import {
   describeServedPeriod,
   formatQuestionCount,
   formatTermPeriod,
+  NO_SESSIONS_YET,
 } from "../../shared/utils/term-labels";
 import {
   countTermQuestions,
@@ -32,6 +33,7 @@ import {
   splitByQuestionCount,
 } from "../../shared/utils/term-question-stats";
 import type { TermOverview } from "../loaders/get-term-overviews";
+import { TermMayorBillVotesSection } from "./term-mayor-bill-votes-section";
 
 interface TermDetailPageProps {
   overview: TermOverview;
@@ -144,16 +146,57 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /**
+ * 会期がまだ無い任期（令和8年12月24日からの新しい任期）のまとめ。
+ * 数字・議員・一般質問の欄は中身が作れないので出さず、名前と期間と断りだけを出す
+ */
+export function EmptyTermDetailPage({
+  overview,
+}: {
+  overview: Pick<TermOverview, "term" | "roster">;
+}) {
+  const { term, roster } = overview;
+  return (
+    <div className="bg-mirai-surface-muted" data-wide-column>
+      <Container className="py-8">
+        <div className="flex flex-col gap-10">
+          <Breadcrumb
+            items={[
+              { label: "TOP", href: routes.home() },
+              { label: SESSION_ARCHIVE_LABEL, href: routes.sessionArchive() },
+              { label: term.label },
+            ]}
+          />
+
+          <header className="flex flex-col gap-2">
+            <h1 className="text-2xl font-bold leading-[1.4] text-mirai-text">
+              {term.label}
+            </h1>
+            <p className="text-sm font-medium text-mirai-text-muted">
+              {formatTermPeriod(roster)}
+            </p>
+          </header>
+
+          <p className="rounded-md bg-white px-4 py-6 text-sm leading-[1.8] text-mirai-text">
+            {NO_SESSIONS_YET}
+          </p>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+/**
  * 任期ごとのまとめ（/sessions/terms/[termId]）。
  * その任期の数字（会期・議案・議決の結果・賛否が分かれた議案）、議員の人数と出入り、
- * 議員ごとの一般質問の回数、会期の一覧（会期ごとのページへのリンク）を載せる。
+ * 議員ごとの一般質問の回数、市長が出した議案への議員ごとの賛否、会期の一覧（会期ごとのページへのリンク）を載せる。
  * 議員の顔ぶれ（名簿）は議員一覧の役目なので、ここには載せずリンクだけを置く
  */
 export function TermDetailPage({
   overview,
   proposerCounts,
 }: TermDetailPageProps) {
-  const { term, roster, sessions, summary, regularSessionCount } = overview;
+  const { term, roster, sessions, breakdown, regularSessionCount } = overview;
+  if (sessions.length === 0) return <EmptyTermDetailPage overview={overview} />;
   const pastTerm = getPastTerm(roster.id);
   const changes = countTermChanges(roster);
   const questions = countTermQuestions(roster, getAllGeneralQuestions());
@@ -196,40 +239,46 @@ export function TermDetailPage({
             </div>
           </header>
 
-          <div className="flex flex-col gap-3">
-            <SessionSummaryStats
-              summary={summary}
-              heading="数字で見るこの任期"
-            />
-            <p className="text-xs leading-[1.8] text-mirai-text-muted">
-              ※ 会期は{sessions.length}回（うち定例会{regularSessionCount}
-              回）。
-              {coverage === "none" &&
-                "賛否が分かれた案件は数えていますが、議員ごとの賛否は議会だより第44号（平成28年12月の定例会の分）からしか記録が無いため、この任期は誰が賛成・反対したかの記録がありません（起立による採決）。"}
-              {coverage === "partial" &&
-                "議員ごとの賛否の記録は、議会だより第44号（平成28年12月の定例会の分）からです。それより前の賛否が分かれた案件は、誰が賛成・反対したかの記録がありません。"}
-            </p>
-            <div className="mt-2 flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-mirai-text">
-                提出者ごとの議案の数
-              </h3>
-              <ul className="grid grid-cols-3 gap-3">
-                {PROPOSER_TYPES.map((proposer) => (
-                  <li key={proposer}>
-                    <ProposerCount
-                      termId={roster.id}
-                      proposer={proposer}
-                      count={proposerCounts[proposer]}
-                    />
-                  </li>
-                ))}
-              </ul>
+          <BillBreakdownStats
+            breakdown={breakdown}
+            heading="数字で見るこの任期"
+            billsExtra={
+              <div className="mt-1 flex flex-col gap-2">
+                <h4 className="text-xs font-bold text-mirai-text-secondary">
+                  提出者ごと
+                </h4>
+                <ul className="grid grid-cols-3 gap-3">
+                  {PROPOSER_TYPES.map((proposer) => (
+                    <li key={proposer}>
+                      <ProposerCount
+                        termId={roster.id}
+                        proposer={proposer}
+                        count={proposerCounts[proposer]}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs leading-[1.8] text-mirai-text-muted">
+                  ※ 数を押すと、議案の検索でその議案の一覧を見られます。
+                </p>
+              </div>
+            }
+            petitionsExtra={
+              <TextLink href={routes.petitions()} className="w-fit text-sm">
+                請願・陳情一覧へ
+              </TextLink>
+            }
+            footnote={
               <p className="text-xs leading-[1.8] text-mirai-text-muted">
-                ※
-                請願・陳情、選挙、番号の無い議事は、提出者ごとの数に入れていません。数を押すと、議案の検索でその議案の一覧を見られます。
+                ※ 会期は{sessions.length}回（うち定例会{regularSessionCount}
+                回）。
+                {coverage === "none" &&
+                  "賛否が分かれた案件は数えていますが、議員ごとの賛否は議会だより第44号（平成28年12月の定例会の分）からしか記録が無いため、この任期は誰が賛成・反対したかの記録がありません（起立による採決）。"}
+                {coverage === "partial" &&
+                  "議員ごとの賛否の記録は、議会だより第44号（平成28年12月の定例会の分）からです。それより前の賛否が分かれた案件は、誰が賛成・反対したかの記録がありません。"}
               </p>
-            </div>
-          </div>
+            }
+          />
 
           <section className="flex flex-col gap-3">
             <SectionHeading>議員</SectionHeading>
@@ -279,6 +328,8 @@ export function TermDetailPage({
               一般質問の中身を検索する
             </TextLink>
           </section>
+
+          <TermMayorBillVotesSection roster={roster} />
 
           <section className="flex flex-col gap-4">
             <SectionHeading>この任期の会期</SectionHeading>

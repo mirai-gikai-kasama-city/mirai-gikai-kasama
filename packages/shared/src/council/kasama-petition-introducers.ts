@@ -4,7 +4,7 @@
  * 作り直し: packages/seed で  pnpm kasama:build-petition-introducers [introducers.tsv のパス]
  *
  * 請願ごとの紹介議員（文書表の並び順）と出典の要点。議案ページの id（billId）で引く。
- * 名前は手本の議員データ（web/src/features/members/shared/data の member-terms.ts・member-profiles.ts）の表記
+ * 名前は手本の議員データ（packages/shared/src/council の kasama-member-terms.ts・kasama-member-profiles.ts）の表記
  * （packages/seed/kasama/petition-introducers.test.ts で確かめる。例外は UNLISTED_INTRODUCER_NAMES）。
  * introducers が空で source が null の請願は、会議録資料に文書表が無く紹介議員の記録が無いもの
  */

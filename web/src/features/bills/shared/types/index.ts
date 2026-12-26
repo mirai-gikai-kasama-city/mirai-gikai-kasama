@@ -54,6 +54,25 @@ export type BillWithContentLite = Omit<BillWithContent, "bill_content"> & {
   bill_content?: BillContentLite;
 };
 
+// 議案カード（BillCardView）の表示に使う項目だけの型。件数の多い一覧をブラウザに渡すときに使う
+export type BillCardItem = Pick<
+  Bill,
+  | "id"
+  | "name"
+  | "status"
+  | "status_note"
+  | "submitted_date"
+  | "thumbnail_url"
+  | "is_featured"
+  | "is_review_completed"
+> & {
+  bill_content?: Pick<BillContent, "title" | "summary">;
+  tags: BillTag[];
+  hasPublicInterview?: boolean;
+  /** 議員ごとの賛否の記録がある議案だけ、賛成・反対の人数 */
+  voteCounts: { yes: number; no: number } | null;
+};
+
 // タグごとにグループ化された議案
 export type BillsByTag = {
   tag: BillTag & { description?: string; priority: number };

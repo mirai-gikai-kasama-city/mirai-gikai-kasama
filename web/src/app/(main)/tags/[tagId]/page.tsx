@@ -1,12 +1,9 @@
 import { COUNCIL_NAME } from "@mirai-gikai/shared/municipality";
-import type { Route } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { ItemListJsonLd } from "@/components/seo/item-list-json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { ShowMoreList } from "@/components/ui/show-more-list";
-import { BillCard } from "@/features/bills/client/components/bill-list/bill-card";
+import { TagBillList } from "@/features/bills/client/components/bill-list/tag-bill-list";
 import { getBillsByTag } from "@/features/bills/server/loaders/get-bills-by-tag";
 import { buildBillPageTitle } from "@/features/bills/shared/utils/bill-seo";
 import { routes } from "@/lib/routes";
@@ -89,17 +86,7 @@ export default async function TagBillsPage({ params }: Props) {
         </div>
 
         {/* 議案カード一覧（多いタグでは段階表示） */}
-        <ShowMoreList
-          initialCount={10}
-          step={30}
-          className="flex flex-col gap-4"
-        >
-          {bills.map((bill) => (
-            <Link key={bill.id} href={routes.billDetail(bill.id) as Route}>
-              <BillCard bill={bill} />
-            </Link>
-          ))}
-        </ShowMoreList>
+        <TagBillList bills={bills} />
       </Container>
 
       {/* パンくずリスト */}

@@ -25,8 +25,10 @@ import {
 import { withBillDateLabel } from "../../../shared/utils/bill-status";
 
 interface BillCoverProps {
-  // 本文（content）は使わないため軽量版で受ける（フル版もそのまま渡せる）
-  bill: BillWithContentLite;
+  bill: Pick<
+    BillWithContentLite,
+    "id" | "name" | "tags" | "submitted_date" | "status" | "status_note"
+  >;
   /** CompactBillCard の小サムネイル枠用。タイポグラフィを省きアイコンのみ表示する */
   compact?: boolean;
   /** 議案詳細の見出し用。カバーが高いので、番号とアイコンを大きくして左下に寄せる */

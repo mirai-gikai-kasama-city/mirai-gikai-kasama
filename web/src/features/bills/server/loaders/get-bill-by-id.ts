@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
@@ -11,11 +12,14 @@ import {
 } from "../repositories/bill-repository";
 import { getBillContentWithDifficulty } from "./helpers/get-bill-content";
 
-export async function getBillById(id: string): Promise<BillWithContent | null> {
-  // キャッシュ外でcookiesにアクセス
-  const difficultyLevel = await getDifficultyLevel();
-  return _getCachedBillById(id, difficultyLevel);
-}
+/** React cache() で、generateMetadata とページ本体からの二重の読み取りを1回にまとめる */
+export const getBillById = cache(
+  async (id: string): Promise<BillWithContent | null> => {
+    // キャッシュ外でcookiesにアクセス
+    const difficultyLevel = await getDifficultyLevel();
+    return _getCachedBillById(id, difficultyLevel);
+  }
+);
 
 const _getCachedBillById = unstable_cache(
   async (

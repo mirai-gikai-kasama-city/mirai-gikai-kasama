@@ -4,13 +4,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDetailLayout } from "@/features/bills/server/components/bill-detail/bill-detail-layout";
 import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
-import { getBillsLite } from "@/features/bills/server/loaders/get-bills";
+import { getDuplicateBillTitles } from "@/features/bills/server/loaders/get-duplicate-bill-titles";
 import { resolveBillOgImageUrl } from "@/features/bills/shared/utils/bill-og-image";
 import {
   buildBillMetaDescription,
   buildBillPageTitle,
   buildBillSearchTitle,
-  findDuplicateBillTitles,
 } from "@/features/bills/shared/utils/bill-seo";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
@@ -37,8 +36,10 @@ export async function generateMetadata({
   params,
 }: BillDetailPageProps): Promise<Metadata> {
   const { id } = await params;
-  // 全議案の軽量一覧（キャッシュ済み）は、題名が重なる議案を見つけるのに使う
-  const [bill, allBills] = await Promise.all([getBillById(id), getBillsLite()]);
+  const [bill, duplicateTitles] = await Promise.all([
+    getBillById(id),
+    getDuplicateBillTitles(),
+  ]);
 
   if (!bill) {
     return {
@@ -51,7 +52,7 @@ export async function generateMetadata({
   // （別の会期の「令和3年度田川市一般会計補正予算」など）だけ、議案番号と日付を添えて
   // 検索結果で区別できるようにする。descriptionは正式議案名を先頭に置いて
   // 要約をスニペット長に切り詰める
-  const title = buildBillSearchTitle(bill, findDuplicateBillTitles(allBills));
+  const title = buildBillSearchTitle(bill, duplicateTitles);
   const description = buildBillMetaDescription(bill);
 
   // シェア用OGP画像。share_thumbnail_url/thumbnail_urlが未設定（＝カテゴリ共通の

@@ -27,6 +27,7 @@ import {
   findPublishedBillsByDietSession,
   findPublishedBillsByTag,
   findPublishedBillsLiteWithContents,
+  findPublishedBillTitles,
   findTagsByBillId,
   findTagsByBillIds,
 } from "./bill-repository";
@@ -99,6 +100,37 @@ describe("bill-repository 統合テスト", () => {
 
       const found = result.find((b) => b.id === bill.id);
       expect(found).toBeUndefined();
+    });
+  });
+
+  // ============================================================
+  // findPublishedBillTitles
+  // ============================================================
+
+  describe("findPublishedBillTitles", () => {
+    it("公開済み議案の議案名と見出しだけを取得し、下書きは含まない", async () => {
+      const suffix = crypto.randomUUID();
+      const published = await createTestBill({
+        publish_status: "published",
+        name: `公開議案 ${suffix}`,
+      });
+      const draft = await createTestBill({
+        publish_status: "draft",
+        name: `下書き議案 ${suffix}`,
+      });
+      for (const bill of [published, draft]) {
+        billIds.push(bill.id);
+        await createTestBillContent(bill.id, {
+          difficulty_level: "normal",
+          title: "テストタイトル",
+        });
+      }
+
+      const result = await findPublishedBillTitles("normal");
+
+      expect(result.filter((row) => row.name.endsWith(suffix))).toEqual([
+        { name: published.name, bill_contents: [{ title: "テストタイトル" }] },
+      ]);
     });
   });
 

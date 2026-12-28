@@ -1,7 +1,6 @@
 import {
-  DEPARTED_MEMBERS,
-  MEMBER_PROFILES,
-  toMemberKey,
+  PROFILE_ROSTERS,
+  profileRosterMemberKeys,
 } from "@mirai-gikai/shared/council/kasama-member-profiles";
 import { PAST_TERMS } from "@mirai-gikai/shared/council/kasama-member-terms";
 import {
@@ -288,8 +287,7 @@ describe("書き出したデータ（kasama-mayor-bill-votes.ts）", () => {
 
   it("議員のキーは、手本の議員データにある名前", () => {
     const known = new Set([
-      ...Object.keys(MEMBER_PROFILES),
-      ...DEPARTED_MEMBERS.map((m) => toMemberKey(m.fullName)),
+      ...PROFILE_ROSTERS.flatMap(profileRosterMemberKeys),
       ...PAST_TERMS.flatMap((t) => t.members.map((m) => m.key)),
     ]);
     const unknown = Object.keys(KASAMA_MAYOR_BILL_VOTES).filter(

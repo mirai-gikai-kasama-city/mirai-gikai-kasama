@@ -1,7 +1,7 @@
 import {
-  DEPARTED_MEMBERS,
-  MEMBER_PROFILES,
-  toMemberKey,
+  PROFILE_ROSTERS,
+  profileRosterMemberKeys,
+  profileRosterOn,
 } from "@mirai-gikai/shared/council/kasama-member-profiles";
 import { PAST_TERMS } from "@mirai-gikai/shared/council/kasama-member-terms";
 import {
@@ -19,14 +19,9 @@ import { KASAMA_SESSIONS } from "./sessions";
  * 例外は UNLISTED_INTRODUCER_NAMES（請願第27-2号の「大貫久義」）だけ
  */
 
-const currentTermKeys = new Set([
-  ...Object.keys(MEMBER_PROFILES),
-  ...DEPARTED_MEMBERS.map((member) => toMemberKey(member.fullName)),
-]);
-const lastPastTermEnd = PAST_TERMS.map((term) => term.endsOn).sort().at(-1);
-
 function termKeysOn(date: string): ReadonlySet<string> | null {
-  if (lastPastTermEnd && date > lastPastTermEnd) return currentTermKeys;
+  const roster = profileRosterOn(date);
+  if (roster) return new Set(profileRosterMemberKeys(roster));
   const term = PAST_TERMS.find((t) => t.startsOn <= date && date <= t.endsOn);
   return term ? new Set(term.members.map((m) => m.key)) : null;
 }
@@ -84,7 +79,7 @@ describe("請願の紹介議員", () => {
   it("手本にいない名前の例外は「大貫久義」の1つだけで、どの任期の名簿にもいない", () => {
     expect(Object.keys(UNLISTED_INTRODUCER_NAMES)).toEqual(["大貫久義"]);
     const allKeys = new Set([
-      ...currentTermKeys,
+      ...PROFILE_ROSTERS.flatMap(profileRosterMemberKeys),
       ...PAST_TERMS.flatMap((t) => t.members.map((m) => m.key)),
     ]);
     expect(allKeys.has("大貫久義")).toBe(false);

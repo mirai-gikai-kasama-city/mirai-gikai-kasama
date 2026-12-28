@@ -29,10 +29,10 @@ export function describeServedPeriod(
   return parts.length > 0 ? parts.join("／") : null;
 }
 
-/** 一般質問の回数の表示（「16回中12回」「議長（一般質問はしない）」） */
+/** 一般質問の回数の表示（「16回中12回」「議長（慣例で一般質問をしていない）」） */
 export function formatQuestionCount(count: MemberQuestionCount): string {
   if (count.possible === 0 && count.chairSkipped > 0) {
-    return "議長（一般質問はしない）";
+    return "議長（慣例で一般質問をしていない）";
   }
   if (count.possible === 0) {
     return "在任中に一般質問の機会なし";
@@ -45,10 +45,10 @@ export function describeQuestionCountNote(
   count: MemberQuestionCount
 ): string | null {
   if (count.possible > 0 && count.chairSkipped > 0) {
-    return `議長だった${count.chairSkipped}回の定例会は除いています（議長は一般質問をしない）`;
+    return `議長だった${count.chairSkipped}回の定例会は除いています（議長は慣例で一般質問をしていないため）`;
   }
   if (count.member.isChairNow) {
-    return "今の議長です（議長は一般質問をしない）。議長になった日の資料が無いため、在任中の定例会を全て数えています";
+    return "今の議長です（議長は慣例で一般質問をしていない）。議長になった日の資料が無いため、在任中の定例会を全て数えています";
   }
   return null;
 }

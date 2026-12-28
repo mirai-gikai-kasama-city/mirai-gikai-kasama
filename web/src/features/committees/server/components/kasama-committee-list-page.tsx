@@ -271,8 +271,9 @@ export function KasamaCommitteeListPage() {
 
           <p className="text-xs leading-relaxed text-mirai-text-note">
             ※委員長・委員の人数は、{ROSTER_AS_OF}
-            現在の公式名簿のとおりです（{ROSTER_LATER_UPDATES}
-            ）。議長は常任委員会には入りません。
+            現在の公式名簿のとおりです
+            {ROSTER_LATER_UPDATES && `（${ROSTER_LATER_UPDATES}）`}
+            。議長は常任委員会には入りません。
             <TextLink
               href={routes.memberByCommittee() as Route}
               className="ml-1 text-xs"

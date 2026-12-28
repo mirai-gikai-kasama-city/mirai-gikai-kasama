@@ -3,9 +3,14 @@ import type { ReactNode } from "react";
 import { TextLink } from "@/components/ui/text-link";
 import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
 import { routes } from "@/lib/routes";
+import { formatJapaneseEraDate } from "@/lib/utils/japanese-era";
 import {
   affiliationOf,
-  DEPARTED_MEMBERS,
+  formatPresidingOfficerTerm,
+  getMemberProfile,
+  getProfileRoster,
+  type ProfileTermRoster,
+  presidingOfficerTermsOf,
   toMemberKey,
 } from "../../shared/data/member-profiles";
 import {
@@ -22,7 +27,10 @@ import {
   roleLines,
   seatText,
 } from "../../shared/utils/past-term-display";
-import { listMemberTerms } from "../../shared/utils/term-rosters";
+import {
+  CURRENT_TERM_ID,
+  listMemberTerms,
+} from "../../shared/utils/term-rosters";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -44,14 +52,62 @@ function Lines({ lines }: { lines: string[] }) {
   );
 }
 
-/** 今の任期の途中で退任した議員の記録（現職の議員は上の「この議員について」に出す） */
-function CurrentTermRows({ memberKey }: { memberKey: string }) {
-  const departed = DEPARTED_MEMBERS.find(
-    (m) => toMemberKey(m.fullName) === memberKey
-  );
-  if (!departed) {
+/**
+ * 名簿から写した任期（今の任期と、令和4年12月からの任期）の記録。
+ * 今の任期の現職は上の「この議員について」に出すので、ここには出さない。
+ * 終わった任期は、名簿の時点の議席・会派・役職・委員会と、途中の就任・退任を出す
+ */
+function ProfileTermRows({
+  roster,
+  memberKey,
+}: {
+  roster: ProfileTermRoster;
+  memberKey: string;
+}) {
+  const profile = getMemberProfile(memberKey, roster);
+  if (profile && roster.id === CURRENT_TERM_ID) {
     return <Row label="議席など">上の「この議員について」のとおり（現職）</Row>;
   }
+  if (profile) {
+    // 終わった任期の終わりまで務めた人は、任期の終わりの日まで（形は議員ページの役職と同じ）
+    const endLabel = formatJapaneseEraDate(roster.endsOn) ?? roster.endsOn;
+    const presiding = presidingOfficerTermsOf(memberKey, roster).map((term) =>
+      formatPresidingOfficerTerm({ ...term, to: term.to ?? endLabel })
+    );
+    const roles =
+      presiding.length > 0 ? presiding : profile.role ? [profile.role] : [];
+    const join = roster.midTermJoins.find((j) => j.memberKey === memberKey);
+    return (
+      <>
+        <Row label="議席">
+          {profile.seat}番（{roster.rosterAsOf}現在）
+        </Row>
+        <Row label="党派・会派">
+          {affiliationOf(profile) ?? NO_FACTION_LABEL}
+          <span className="ml-1 text-mirai-text-muted">
+            （{roster.rosterAsOf}現在の名簿）
+          </span>
+        </Row>
+        {roles.length > 0 && (
+          <Row label="役職">
+            <Lines lines={roles} />
+          </Row>
+        )}
+        <Row label="委員会">
+          <Lines
+            lines={profile.committees.map(
+              (committee) => `${roster.rosterAsOf}現在：${committee}`
+            )}
+          />
+        </Row>
+        {join && <Row label="就任">補欠選挙の投票日 {join.byElectionDay}</Row>}
+      </>
+    );
+  }
+  const departed = roster.departedMembers.find(
+    (m) => toMemberKey(m.fullName) === memberKey
+  );
+  if (!departed) return <Row label="議席など">{NO_RECORD}</Row>;
   return (
     <>
       <Row label="議席">退任時{departed.seat}番</Row>
@@ -103,6 +159,7 @@ export function MemberTermHistory({ memberKey }: { memberKey: string }) {
           const label = getCouncilTermById(roster.id)?.label ?? roster.label;
           const past = getPastTerm(roster.id);
           const member = past && findTermMember(past, memberKey);
+          const profileRoster = getProfileRoster(roster.id);
           return (
             <article
               key={roster.id}
@@ -143,8 +200,13 @@ export function MemberTermHistory({ memberKey }: { memberKey: string }) {
                     {member.left && <Row label="退任">{member.left.on}</Row>}
                     {member.note && <Row label="補足">{member.note}</Row>}
                   </>
+                ) : profileRoster ? (
+                  <ProfileTermRows
+                    roster={profileRoster}
+                    memberKey={memberKey}
+                  />
                 ) : (
-                  <CurrentTermRows memberKey={memberKey} />
+                  <Row label="議席など">{NO_RECORD}</Row>
                 )}
               </dl>
               <div className="flex flex-wrap gap-x-4 gap-y-1">

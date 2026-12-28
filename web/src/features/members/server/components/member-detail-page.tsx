@@ -111,7 +111,11 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
       : []),
   ];
 
-  // 議員個人の構造化データ（Person）。検索エンジンが人物ページとして理解できるようにする
+  // 議員個人の構造化データ（Person）。検索エンジンが人物ページとして理解できるようにする。
+  // 名簿の「無所属」は団体の名前ではないので入れない
+  const affiliationNames = [
+    ...new Set([profile?.party, profile?.faction]),
+  ].filter((name): name is string => !!name && name !== "無所属");
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -119,10 +123,11 @@ export async function MemberDetailPage({ memberKey }: MemberDetailPageProps) {
     url: new URL(routes.memberDetail(memberKey), env.webUrl).toString(),
     ...(profile && { jobTitle: `${COUNCIL_NAME}議員` }),
     ...(profile &&
-      (profile.party || profile.faction) && {
-        affiliation: [profile.party, profile.faction]
-          .filter((name) => name !== null)
-          .map((name) => ({ "@type": "Organization", name })),
+      affiliationNames.length > 0 && {
+        affiliation: affiliationNames.map((name) => ({
+          "@type": "Organization",
+          name,
+        })),
       }),
     memberOf: {
       "@type": "GovernmentOrganization",

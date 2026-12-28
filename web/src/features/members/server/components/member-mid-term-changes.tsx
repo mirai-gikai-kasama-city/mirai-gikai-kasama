@@ -7,9 +7,8 @@ import { cn } from "@/lib/utils";
 import {
   affiliationOf,
   type ChangeSource,
-  DEPARTED_MEMBERS,
   getMemberProfile,
-  MID_TERM_JOINS,
+  type ProfileTermRoster,
   toMemberKey,
 } from "../../shared/data/member-profiles";
 import type { CouncilTerm, TermMember } from "../../shared/data/member-terms";
@@ -59,7 +58,7 @@ function Sources({ sources }: { sources: readonly ChangeSource[] }) {
 
 /**
  * 「任期の途中で就任した議員」「任期の途中で退任した議員」の欄。
- * 今期の一覧と前の期の一覧で同じ見た目にする。カードは議員ページへのリンクを付ける
+ * 名簿から写した任期の一覧と前の期の一覧で同じ見た目にする。カードは議員ページへのリンクを付ける
  */
 function MidTermChangeSection({
   title,
@@ -122,10 +121,17 @@ function MidTermChangeSection({
   );
 }
 
-/** 議員一覧の下に出す、今期の途中で就任した議員と退任した議員 */
-export function MemberMidTermChanges() {
-  const joins: MidTermChangeItem[] = MID_TERM_JOINS.flatMap((join) => {
-    const profile = getMemberProfile(join.memberKey);
+/**
+ * 議員一覧の下に出す、その任期（名簿から写した任期）の途中で就任した議員と退任した議員。
+ * 途中の出入りが無い欄は出さない（今の任期は、まだ出入りが無いので何も出ない）
+ */
+export function MemberMidTermChanges({
+  roster,
+}: {
+  roster: ProfileTermRoster;
+}) {
+  const joins: MidTermChangeItem[] = roster.midTermJoins.flatMap((join) => {
+    const profile = getMemberProfile(join.memberKey, roster);
     return profile
       ? [
           {
@@ -142,34 +148,39 @@ export function MemberMidTermChanges() {
       : [];
   });
 
-  const departures: MidTermChangeItem[] = DEPARTED_MEMBERS.map((member) => ({
-    memberKey: toMemberKey(member.fullName),
-    caption: `退任時の議席${member.seat}番・${member.reading}`,
-    fullName: member.fullName,
-    rows: [
-      { label: "党派・会派", value: affiliationOf(member) ?? NO_FACTION_LABEL },
-      ...(member.roles.length > 0
-        ? [{ label: "主な役職", value: member.roles.join("、") }]
-        : []),
-      { label: "退任した日", value: member.leftOn },
-      { label: "経緯", value: member.how },
-      ...(member.afterward
-        ? [{ label: "その後", value: member.afterward }]
-        : []),
-    ],
-    sources: member.sources,
-  }));
+  const departures: MidTermChangeItem[] = roster.departedMembers.map(
+    (member) => ({
+      memberKey: toMemberKey(member.fullName),
+      caption: `退任時の議席${member.seat}番・${member.reading}`,
+      fullName: member.fullName,
+      rows: [
+        {
+          label: "党派・会派",
+          value: affiliationOf(member) ?? NO_FACTION_LABEL,
+        },
+        ...(member.roles.length > 0
+          ? [{ label: "主な役職", value: member.roles.join("、") }]
+          : []),
+        { label: "退任した日", value: member.leftOn },
+        { label: "経緯", value: member.how },
+        ...(member.afterward
+          ? [{ label: "その後", value: member.afterward }]
+          : []),
+      ],
+      sources: member.sources,
+    })
+  );
 
   return (
     <>
       <MidTermChangeSection
         title="任期の途中で就任した議員"
-        description="補欠選挙で今の任期の途中から議員になった人です（上の一覧にも載っています）。"
+        description="補欠選挙でこの任期の途中から議員になった人です（上の一覧にも載っています）。"
         items={joins}
       />
       <MidTermChangeSection
         title="任期の途中で退任した議員"
-        description="今の任期の途中で議員ではなくなった人です。退任した順に並べています。"
+        description="この任期の途中で議員ではなくなった人です。退任した順に並べています。"
         items={departures}
         departed
       />

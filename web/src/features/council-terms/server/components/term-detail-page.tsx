@@ -146,8 +146,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * 会期がまだ無い任期（令和8年12月24日からの新しい任期）のまとめ。
- * 数字・議員・一般質問の欄は中身が作れないので出さず、名前と期間と断りだけを出す
+ * 会期がまだ無い任期（令和8年12月24日からの今の任期）のまとめ。
+ * 数字・一般質問の欄は中身が作れないので出さず、名前と期間と断りと、名簿から出せる議員の欄（定数・人数）だけを出す
  */
 export function EmptyTermDetailPage({
   overview,
@@ -155,6 +155,7 @@ export function EmptyTermDetailPage({
   overview: Pick<TermOverview, "term" | "roster">;
 }) {
   const { term, roster } = overview;
+  const changes = countTermChanges(roster);
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>
       <Container className="py-8">
@@ -179,6 +180,33 @@ export function EmptyTermDetailPage({
           <p className="rounded-md bg-white px-4 py-6 text-sm leading-[1.8] text-mirai-text">
             {NO_SESSIONS_YET}
           </p>
+
+          {/* 議員の名簿があれば、定数と人数だけを出す（仮。12/28） */}
+          {roster.members.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <SectionHeading>議員</SectionHeading>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Fact
+                  label="議員定数"
+                  value={
+                    roster.seats === null ? "記録なし" : `${roster.seats}人`
+                  }
+                />
+                <Fact label="任期の初めの人数" value={`${changes.initial}人`} />
+              </dl>
+              {roster.seatsNote && (
+                <p className="text-xs leading-[1.8] text-mirai-text-muted">
+                  ※ 議員定数：{roster.seatsNote}
+                </p>
+              )}
+              <TextLink
+                href={memberListHref("seat", roster.id) as Route}
+                className="w-fit text-sm font-bold"
+              >
+                この任期の議員一覧を見る
+              </TextLink>
+            </section>
+          )}
         </div>
       </Container>
     </div>

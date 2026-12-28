@@ -1,10 +1,9 @@
 import { parseJapaneseEraDate } from "@/lib/utils/japanese-era";
 import {
-  COUNCIL_SEATS,
-  DEPARTED_MEMBERS,
+  CURRENT_PROFILE_ROSTER,
   getMemberProfile,
-  MEMBER_PROFILES,
-  MID_TERM_JOINS,
+  PROFILE_ROSTERS,
+  type ProfileTermRoster,
   presidingOfficerTermsOf,
   toMemberKey,
 } from "../data/member-profiles";
@@ -15,20 +14,14 @@ import {
 } from "../data/member-terms";
 
 /**
- * 6つの任期（合併直後の在任特例〜今の任期）の議員を、同じ形にそろえたもの。
- * 前の5期は member-terms.ts、今期は member-profiles.ts（現職・途中就任・途中退任）から作る。
+ * 7つの任期（合併直後の在任特例〜今の任期）の議員を、同じ形にそろえたもの。
+ * 前の5期は member-terms.ts、令和4年12月からの任期と今の任期は member-profiles.ts
+ * （名簿の議員・途中就任・途中退任）から作る。
  * 任期ごとのまとめ（一般質問の回数など）と、議員ページの「これまでの任期」で使う
  */
 
-/** 今の任期の id */
-export const CURRENT_TERM_ID = "2022-12";
-
-/** 今の任期（令和4年12月24日〜令和8年12月23日） */
-const CURRENT_TERM_PERIOD = {
-  startsOn: "2022-12-24",
-  endsOn: "2026-12-23",
-  label: "令和4年12月〜令和8年12月",
-} as const;
+/** 今の任期の id（令和8年12月24日〜令和12年12月23日） */
+export const CURRENT_TERM_ID = CURRENT_PROFILE_ROSTER.id;
 
 /** 議長だった期間（ISO 形式、両端を含む） */
 export interface ChairPeriod {
@@ -42,7 +35,7 @@ export interface TermRosterMember {
   fullName: string;
   /** ふりがな。資料に無ければ null */
   reading: string | null;
-  /** 期の初めの議席（途中で就任した人は指定された議席。今期は今の議席、退任した人は退任時の議席） */
+  /** 期の初めの議席（途中で就任した人は指定された議席。名簿から写した任期は名簿の議席、退任した人は退任時の議席） */
   seat: number | null;
   /** 補欠選挙の投票日（表示用）。期の初めからの人は null */
   joinedOn: string | null;
@@ -66,7 +59,7 @@ export interface TermRoster {
   isCurrent: boolean;
   /** 議員定数。資料に無ければ null */
   seats: number | null;
-  /** 定数についての補足（前の期だけ） */
+  /** 定数についての補足（前の期と、定数が変わった今の任期） */
   seatsNote: string | null;
   /** 議席の順（期の初めからの人 → 途中で就任した人） */
   members: TermRosterMember[];
@@ -130,10 +123,13 @@ function pastRoster(term: CouncilTerm): TermRoster {
   };
 }
 
-/** 今期の議長だった期間（会議録で確かめた CURRENT_TERM_PRESIDING_OFFICERS から） */
-function currentChairPeriods(key: string): ChairPeriod[] {
-  const { startsOn, endsOn } = CURRENT_TERM_PERIOD;
-  return presidingOfficerTermsOf(key)
+/** 名簿から写した任期の、議長だった期間（presidingOfficers から） */
+function profileChairPeriods(
+  roster: ProfileTermRoster,
+  key: string
+): ChairPeriod[] {
+  const { startsOn, endsOn } = roster;
+  return presidingOfficerTermsOf(key, roster)
     .filter((term) => term.role === "議長")
     .map((term) => ({
       from: roleDate(term.from, startsOn),
@@ -141,13 +137,13 @@ function currentChairPeriods(key: string): ChairPeriod[] {
     }));
 }
 
-function currentRoster(): TermRoster {
-  const { startsOn, endsOn, label } = CURRENT_TERM_PERIOD;
-  const joinByKey = new Map(MID_TERM_JOINS.map((j) => [j.memberKey, j]));
-  const serving: TermRosterMember[] = Object.entries(MEMBER_PROFILES).map(
+function profileRoster(roster: ProfileTermRoster): TermRoster {
+  const { startsOn, endsOn, label } = roster;
+  const joinByKey = new Map(roster.midTermJoins.map((j) => [j.memberKey, j]));
+  const serving: TermRosterMember[] = Object.entries(roster.profiles).map(
     ([key, profile]) => {
       const join = joinByKey.get(key);
-      const chairPeriods = currentChairPeriods(key);
+      const chairPeriods = profileChairPeriods(roster, key);
       return {
         key,
         fullName: profile.fullName,
@@ -164,7 +160,7 @@ function currentRoster(): TermRoster {
       };
     }
   );
-  const departed: TermRosterMember[] = DEPARTED_MEMBERS.map((member) => ({
+  const departed: TermRosterMember[] = roster.departedMembers.map((member) => ({
     key: toMemberKey(member.fullName),
     fullName: member.fullName,
     reading: member.reading,
@@ -173,24 +169,24 @@ function currentRoster(): TermRoster {
     leftOn: member.leftOn,
     servedFrom: startsOn,
     servedTo: parseJapaneseEraDate(member.leftOn) ?? endsOn,
-    chairPeriods: currentChairPeriods(toMemberKey(member.fullName)),
+    chairPeriods: profileChairPeriods(roster, toMemberKey(member.fullName)),
     isChairNow: false,
   }));
   return {
-    id: CURRENT_TERM_ID,
+    id: roster.id,
     label,
     startsOn,
     endsOn,
-    isCurrent: true,
-    seats: COUNCIL_SEATS,
-    seatsNote: null,
+    isCurrent: roster.id === CURRENT_TERM_ID,
+    seats: roster.councilSeats,
+    seatsNote: roster.councilSeatsNote,
     members: [...serving, ...departed].sort(bySeat),
   };
 }
 
-/** 6つの任期。新しい順 */
+/** 7つの任期。新しい順（今の任期、令和4年12月からの任期、前の5期） */
 export const TERM_ROSTERS: readonly TermRoster[] = [
-  currentRoster(),
+  ...PROFILE_ROSTERS.map(profileRoster),
   ...[...PAST_TERMS].reverse().map(pastRoster),
 ];
 
@@ -215,7 +211,7 @@ export interface PastMemberEntry {
 }
 
 /**
- * 今は議員でない、前の任期までに在籍した議員（在任特例の議員、今期の途中で退任した人を含む）。
+ * 今は議員でない、前の任期までに在籍した議員（在任特例の議員、任期の途中で退任した人を含む）。
  * 着任日の新しい順（何期も務めた議員は、最後の任期の着任日）。着任日が同じ人どうしは、その任期の議席の順
  */
 export function listPastMembersByLastJoined(): PastMemberEntry[] {

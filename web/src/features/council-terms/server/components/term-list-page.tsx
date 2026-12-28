@@ -16,7 +16,7 @@ interface TermListPageProps {
 }
 
 /**
- * 任期の一覧（/sessions）。合併直後の在任特例から令和8年12月24日からの新しい任期まで、
+ * 任期の一覧（/sessions）。合併直後の在任特例から令和8年12月24日からの今の任期まで、
  * 7つの任期を新しい順に並べる（会期がまだ無い任期は数字を出さない）。
  * 任期を選ぶと、その任期の会期・議案の数・一般質問の回数をまとめたページを開く
  */
@@ -58,10 +58,19 @@ export function TermListPage({ overviews }: TermListPageProps) {
                           {formatTermPeriod(roster)}
                         </p>
                         {sessions.length === 0 ? (
-                          // 新しい任期（令和8年12月24日〜）は、会期が開かれるまで数字を出さない
-                          <p className="text-xs font-bold text-mirai-text-secondary">
-                            {NO_SESSIONS_YET}
-                          </p>
+                          // 今の任期（令和8年12月24日〜）は、会期が開かれるまで会期・議案の数を出さない。
+                          // 名簿から出せる議員定数だけ添える（仮。12/28）
+                          <>
+                            <p className="text-xs font-bold text-mirai-text-secondary">
+                              {NO_SESSIONS_YET}
+                            </p>
+                            {roster.members.length > 0 &&
+                              roster.seats !== null && (
+                                <p className="text-xs font-bold text-primary-accent">
+                                  議員定数{roster.seats}人
+                                </p>
+                              )}
+                          </>
                         ) : (
                           <p className="text-xs font-bold text-primary-accent">
                             会期{sessions.length}回

@@ -123,7 +123,7 @@ describe.each([
   {
     label: "令和4年12月からの任期",
     from: "2022-12-11",
-    to: "2026-12-31",
+    to: "2026-12-13",
     // 内桶克之は令和8年1月31日に辞職、長沼恵はその後の補欠選挙で当選。長谷川愛子は令和8年9月18日に辞職、坂本奈央子もその後に離れた
     everyone: [...R4_TERM_ELECTED, "長沼恵"],
     standing: [
@@ -172,6 +172,35 @@ describe.each([
       }
       for (const post of snapshot.outsideCouncilPosts ?? []) {
         for (const { name } of post.posts) expect(termMembers).toContain(name);
+      }
+    }
+  });
+});
+
+/** 令和8年12月13日の選挙からの任期の20人（令和8年12月25日現在の市の名簿） */
+const R8_TERM_ELECTED = [
+  "岡井篤子", "長谷川厚生", "森久紀", "飯村晃嗣朗", "長沼恵", "髙野聖也", "河原井信之", "川村和夫", "内桶克之", "安見貴志",
+  "田村幸子", "益子康子", "田村泰之", "村上寿之", "石井栄", "畑岡洋二", "石松俊雄", "大貫千尋", "大関久義", "西山猛",
+];
+
+describe("KASAMA_COMMITTEE_ROSTERS（令和8年12月からの任期）", () => {
+  const snapshot = KASAMA_COMMITTEE_ROSTERS.find((s) => s.selectedOn === "2026-12-25");
+
+  test("2026-12-25: 常任委員会は3つで、議長（西山猛）を除く19人がちょうど1回ずつ出てくる", () => {
+    const committees = (snapshot?.committees ?? []).filter((c) => c.kind === "常任委員会");
+    expect(committees).toHaveLength(3);
+    const names = committees.flatMap(everyone);
+    expect([...names].sort()).toEqual(R8_TERM_ELECTED.filter((n) => n !== "西山猛").sort());
+  });
+
+  test("予算決算委員会は議長を除く19人、ほかの委員会は8人で、名前はその任期の議員", () => {
+    for (const committee of snapshot?.committees ?? []) {
+      const names = everyone(committee);
+      expect(new Set(names).size).toBe(names.length);
+      for (const name of names) expect(R8_TERM_ELECTED).toContain(name);
+      if (committee.committee === "予算決算委員会") expect(names).toHaveLength(19);
+      if (["議会運営委員会", "予算決算運営委員会", "広報委員会"].includes(committee.committee)) {
+        expect(names).toHaveLength(8);
       }
     }
   });

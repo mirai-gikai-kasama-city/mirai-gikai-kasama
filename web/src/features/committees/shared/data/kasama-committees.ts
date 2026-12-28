@@ -36,8 +36,8 @@ export const COMMITTEE_SOURCES = {
     url: "https://www.city.kasama.lg.jp/reiki/reiki_honbun/r358RG00001703.html",
   },
   standingRoster: {
-    label: "常任委員会の名簿（笠間市公式サイト）",
-    url: "https://www.city.kasama.lg.jp/page/page000012.html",
+    label: "議会議員名簿（所属常任委員会。笠間市公式サイト）",
+    url: "https://www.city.kasama.lg.jp/page/page000011.html",
   },
   steeringRoster: {
     label: "議会運営委員会の名簿（笠間市公式サイト）",
@@ -130,7 +130,7 @@ export const KASAMA_COMMITTEES: readonly KasamaCommittee[] = [
       "固定資産評価審査委員会",
       "ほかの委員会の所管に属さない事柄",
     ],
-    facts: ["委員の定数は7人、任期は2年です。"],
+    facts: ["委員の任期は2年です。"],
     receivesReferrals: true,
     sources: [
       S.committeeOrdinance,
@@ -146,7 +146,7 @@ export const KASAMA_COMMITTEES: readonly KasamaCommittee[] = [
     role: "保健福祉部・こども部・市立病院・教育委員会が受け持つ仕事について、議案や請願・陳情を審査する常任委員会です。",
     dutiesHeading: "受け持つ部署",
     duties: ["保健福祉部", "こども部", "市立病院", "教育委員会"],
-    facts: ["委員の定数は7人、任期は2年です。"],
+    facts: ["委員の任期は2年です。"],
     receivesReferrals: true,
     sources: [S.committeeOrdinance, S.councilOperation, S.standingRoster],
   },
@@ -157,7 +157,7 @@ export const KASAMA_COMMITTEES: readonly KasamaCommittee[] = [
     role: "産業経済部・都市建設部・上下水道部・農業委員会が受け持つ仕事について、議案や請願・陳情を審査する常任委員会です。",
     dutiesHeading: "受け持つ部署",
     duties: ["産業経済部", "都市建設部", "上下水道部", "農業委員会"],
-    facts: ["委員の定数は7人、任期は2年です。"],
+    facts: ["委員の任期は2年です。"],
     receivesReferrals: true,
     sources: [
       S.committeeOrdinance,
@@ -175,7 +175,7 @@ export const KASAMA_COMMITTEES: readonly KasamaCommittee[] = [
     duties: ["予算に関する事柄", "決算に関する事柄"],
     facts: [
       "令和7年11月1日から置かれています。それまでは、当初予算と決算は、その都度置く特別委員会（予算特別委員会・決算特別委員会）が審査し、補正予算などは各常任委員会が審査していました。",
-      "議長を除く全議員が委員です（条例の定数は21人）。委員長は副議長が、副委員長は議会運営委員会の委員長が務めます。",
+      "議長を除く全議員が委員です。委員長は副議長が、副委員長は議会運営委員会の委員長が務めます。",
       "分科会は、総務企画分科会・教育福祉分科会・建設産業分科会の3つです。分科会の委員は、同じ名前の常任委員会の委員と同じで、分科会の委員長・副委員長もその常任委員会の委員長・副委員長が務めます。",
       "分科会では質疑と自由討議だけを行い、討論と採決は行いません。",
     ],

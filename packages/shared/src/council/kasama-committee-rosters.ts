@@ -1916,4 +1916,80 @@ export const KASAMA_COMMITTEE_ROSTERS: readonly RosterSnapshot[] = [
       },
     ],
   },
+  {
+    // 令和8年12月13日の一般選挙の後、最初の議会（令和8年第2回臨時会、12月25日）。会期日程（案）に議長選挙・副議長選挙・
+    // 常任委員会委員・議会運営委員会委員・広報委員会委員・予算決算運営委員会委員の選任がある。会議録はまだ出ていないので、
+    // 名前は市のサイトの名簿（2026-12-25 現在）による
+    selectedOn: "2026-12-25",
+    sessionKey: "r8-2-rinji",
+    occasion: "令和8年12月の一般選挙の後、最初の議会（第2回臨時会）",
+    source: {
+      kind: "市のサイト",
+      urls: [
+        "https://www.city.kasama.lg.jp/page/page003284.html",
+        "https://www.city.kasama.lg.jp/page/page000011.html",
+        "https://www.city.kasama.lg.jp/page/page000013.html",
+        "https://www.city.kasama.lg.jp/page/page017007.html",
+        "https://www.city.kasama.lg.jp/page/page000014.html",
+      ],
+      asOf: "2026-12-25",
+      note:
+        "顔写真付き名簿・議員名簿（2026-12-25 現在）と、議会運営委員会・予算決算運営委員会・広報委員会のページ（どれも 2026-12-25 更新）。委員の並びは議席番号の順",
+    },
+    committees: [
+      {
+        committee: "総務企画委員会",
+        kind: "常任委員会",
+        chair: "河原井信之",
+        viceChair: "石井栄",
+        members: ["長谷川厚生", "飯村晃嗣朗", "内桶克之", "益子康子", "田村泰之"],
+      },
+      {
+        committee: "教育福祉委員会",
+        kind: "常任委員会",
+        chair: "川村和夫",
+        viceChair: "長沼恵",
+        members: ["岡井篤子", "森久紀", "村上寿之", "石松俊雄"],
+      },
+      {
+        committee: "建設産業委員会",
+        kind: "常任委員会",
+        chair: "安見貴志",
+        viceChair: "田村幸子",
+        members: ["髙野聖也", "畑岡洋二", "大貫千尋", "大関久義"],
+      },
+      {
+        committee: "予算決算委員会",
+        kind: "予算決算委員会",
+        chair: "田村泰之",
+        viceChair: "大関久義",
+        members: [
+          "岡井篤子", "長谷川厚生", "森久紀", "飯村晃嗣朗", "長沼恵", "髙野聖也", "河原井信之", "川村和夫", "内桶克之",
+          "安見貴志", "田村幸子", "益子康子", "村上寿之", "石井栄", "畑岡洋二", "石松俊雄", "大貫千尋",
+        ],
+        note: "議長を除く議員全員",
+      },
+      {
+        committee: "予算決算運営委員会",
+        kind: "予算決算委員会",
+        chair: "田村泰之",
+        viceChair: "大関久義",
+        members: ["河原井信之", "川村和夫", "内桶克之", "安見貴志", "村上寿之", "畑岡洋二"],
+      },
+      {
+        committee: "議会運営委員会",
+        kind: "議会運営委員会",
+        chair: "大関久義",
+        viceChair: "益子康子",
+        members: ["河原井信之", "川村和夫", "内桶克之", "安見貴志", "村上寿之", "畑岡洋二"],
+      },
+      {
+        committee: "広報委員会",
+        kind: "議会だより編集委員会",
+        chair: "内桶克之",
+        viceChair: "田村幸子",
+        members: ["岡井篤子", "森久紀", "飯村晃嗣朗", "長沼恵", "川村和夫", "大関久義"],
+      },
+    ],
+  },
 ];

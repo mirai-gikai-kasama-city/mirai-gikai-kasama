@@ -97,8 +97,9 @@ function RosterSection({ committee }: { committee: KasamaCommittee }) {
       )}
       <p className="text-xs leading-relaxed text-mirai-text-note">
         ※{ROSTER_AS_OF}
-        現在の公式名簿のとおりです（{ROSTER_LATER_UPDATES}
-        ）。名簿は改選や委員の選び直しで変わります。
+        現在の公式名簿のとおりです
+        {ROSTER_LATER_UPDATES && `（${ROSTER_LATER_UPDATES}）`}
+        。名簿は改選や委員の選び直しで変わります。
       </p>
     </section>
   );

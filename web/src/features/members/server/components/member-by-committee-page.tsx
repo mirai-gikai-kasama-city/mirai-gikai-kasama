@@ -6,13 +6,16 @@ import { findKasamaCommitteeByName } from "@/features/committees/shared/data/kas
 import { routes } from "@/lib/routes";
 import {
   affiliationOf,
-  MEMBER_PROFILES,
+  CURRENT_PROFILE_ROSTER,
+  type ProfileTermRoster,
 } from "../../shared/data/member-profiles";
 import {
   CHAIR_LABEL,
   groupMembersByCommittee,
   NO_FACTION_LABEL,
 } from "../../shared/utils/group-members";
+import { CURRENT_TERM_ID } from "../../shared/utils/term-rosters";
+import { profileTermTitle } from "./member-list-page";
 import { MemberListShell } from "./member-list-shell";
 
 /** 委員会の見出し。委員会のページがあれば、そこへのリンクを添える */
@@ -44,13 +47,23 @@ function CommitteeHeading({ label, count }: { label: string; count: number }) {
  * 1人が複数の委員会に入るので、同じ議員が複数の委員会に出る。
  * 委員会の中は委員長・副委員長・議席番号の順
  */
-export function MemberByCommitteePage() {
-  const groups = groupMembersByCommittee(MEMBER_PROFILES);
+export function MemberByCommitteePage({
+  roster = CURRENT_PROFILE_ROSTER,
+}: {
+  roster?: ProfileTermRoster;
+}) {
+  const groups = groupMembersByCommittee(roster.profiles);
+  const isCurrent = roster.id === CURRENT_TERM_ID;
 
   return (
     <MemberListShell
       view="committee"
-      title="所属委員会ごとの議員"
+      termId={roster.id}
+      title={
+        isCurrent
+          ? "所属委員会ごとの議員"
+          : `${profileTermTitle(roster)}の所属委員会ごとの議員`
+      }
       lead="議員は複数の委員会に入るため、同じ議員が複数の委員会に出ます。委員会の中は委員長・副委員長・議席番号の順です。"
     >
       <nav aria-label="委員会" className="mb-8 rounded-md bg-white px-4 py-3">

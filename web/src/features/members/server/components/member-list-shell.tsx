@@ -13,9 +13,8 @@ import { SourceBadge } from "@/features/sources/shared/components/source-badge";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import {
-  ROSTER_AS_OF,
+  getProfileRoster,
   ROSTER_SOURCES,
-  VACANT_SEATS,
 } from "../../shared/data/member-profiles";
 import { NO_FACTION_LABEL } from "../../shared/utils/group-members";
 import {
@@ -60,6 +59,8 @@ export function MemberListShell({
 }: MemberListShellProps) {
   const isCurrent = termId === CURRENT_TERM_ID;
   const isTop = view === "seat" && isCurrent;
+  // 公式名簿から写した任期（今の任期と、令和4年12月からの任期）
+  const profileRoster = getProfileRoster(termId);
   const views = availableViews(termId);
   const termLabel =
     COUNCIL_TERMS.find((term) => term.id === termId)?.shortLabel ?? "";
@@ -120,12 +121,14 @@ export function MemberListShell({
             detail="議員名簿・議会だより・会議録"
             className="mb-1"
           />
-          {isCurrent ? (
+          {profileRoster ? (
             <>
               <p>
-                ※今の任期の議員を載せています（{ROSTER_AS_OF}
-                現在の公式名簿より）。前の任期の議員は、上の「任期を選ぶ」から見られます。議席
-                {VACANT_SEATS.join("番・")}番は欠員です。
+                {isCurrent
+                  ? `※今の任期の議員を載せています（${profileRoster.rosterAsOf}現在の公式名簿より）。前の任期の議員は、上の「任期を選ぶ」から見られます。`
+                  : `※この任期の議員を、${profileRoster.rosterAsOf}現在の公式名簿（今は新しい任期の名簿に替わっています）をもとに載せています。`}
+                {profileRoster.vacantSeats.length > 0 &&
+                  `議席${profileRoster.vacantSeats.join("番・")}番は${isCurrent ? "欠員です" : "名簿の時点で欠員でした"}。`}
               </p>
               <p>
                 ※氏名・ふりがな・党派・会派・役職・所属委員会は公式名簿のとおりです。党派・会派は名簿の「党派「所属会派」」の欄で、空欄の議員は「

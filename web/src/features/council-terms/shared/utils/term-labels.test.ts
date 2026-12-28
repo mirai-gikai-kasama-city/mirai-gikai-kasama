@@ -61,10 +61,10 @@ describe("formatQuestionCount / describeQuestionCountNote", () => {
     expect(describeQuestionCountNote(count())).toBeNull();
   });
 
-  it("ずっと議長だった人は「議長（一般質問はしない）」", () => {
+  it("ずっと議長だった人は「議長（慣例で一般質問をしていない）」", () => {
     expect(
       formatQuestionCount(count({ asked: 0, possible: 0, chairSkipped: 3 }))
-    ).toBe("議長（一般質問はしない）");
+    ).toBe("議長（慣例で一般質問をしていない）");
   });
 
   it("在任中に一般質問のある定例会が無かった人（すぐ辞職した人など）", () => {
@@ -76,7 +76,9 @@ describe("formatQuestionCount / describeQuestionCountNote", () => {
   it("途中まで議長だった人は、除いた回数を添える", () => {
     expect(
       describeQuestionCountNote(count({ possible: 8, chairSkipped: 8 }))
-    ).toBe("議長だった8回の定例会は除いています（議長は一般質問をしない）");
+    ).toBe(
+      "議長だった8回の定例会は除いています（議長は慣例で一般質問をしていないため）"
+    );
   });
 
   it("今の議長は、議長になった日が無いことを断る", () => {

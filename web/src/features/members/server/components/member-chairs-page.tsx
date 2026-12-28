@@ -65,7 +65,7 @@ export function MemberChairsPage() {
             {PAGE_TITLE}
           </h1>
           <p className="text-xs leading-[1.7] text-mirai-text-secondary">
-            平成18年3月の合併から、議長・副議長を任期ごとに並べています（古い任期から）。就任と退任の日は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました。名前を選ぶと議員ごとのページを開きます。
+            平成18年3月の合併から、議長・副議長を任期ごとに並べています（古い任期から）。就任と退任の日は、会議録の議長・副議長の選挙と辞職の記録をもとにまとめました（今の任期は、会議録がまだ出ていないため、市の議員名簿と会期日程によります）。名前を選ぶと議員ごとのページを開きます。
           </p>
         </div>
 
@@ -93,7 +93,11 @@ export function MemberChairsPage() {
         </div>
 
         <div className="mt-10 flex flex-col gap-1 rounded-md bg-white px-4 py-4 text-xs leading-[1.8] text-mirai-text-note">
-          <SourceBadge kind="official" detail="会議録" className="mb-1" />
+          <SourceBadge
+            kind="official"
+            detail="会議録・議員名簿"
+            className="mb-1"
+          />
           {/* 出典は名前ごとに書くと長くなるので、任期ごとに重ならないようまとめてここに出す（運営者の判断 2026-12-05） */}
           <dl className="mb-2 flex flex-col gap-1.5">
             {terms.map(({ roster, chairs, viceChairs }) => (

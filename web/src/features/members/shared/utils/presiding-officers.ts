@@ -2,14 +2,17 @@ import {
   formatJapaneseEraDate,
   parseJapaneseEraDate,
 } from "@/lib/utils/japanese-era";
-import { CURRENT_TERM_PRESIDING_OFFICERS } from "../data/member-profiles";
+import {
+  getProfileRoster,
+  type ProfileTermRoster,
+} from "../data/member-profiles";
 import { getPastTerm } from "../data/member-terms";
 import { TERM_ROSTERS, type TermRoster } from "./term-rosters";
 
 /**
  * 合併（平成18年3月）からの歴代の議長・副議長を、任期ごとにまとめたもの。
- * 前の5期は member-terms.ts の各議員の roles、今期は member-profiles.ts の
- * CURRENT_TERM_PRESIDING_OFFICERS から作る
+ * 前の5期は member-terms.ts の各議員の roles、令和4年12月からの任期と今の任期は member-profiles.ts の
+ * presidingOfficers から作る
  */
 
 export type PresidingRole = "議長" | "副議長";
@@ -41,9 +44,6 @@ export interface TermPresidingOfficers {
   chairs: PresidingOfficer[];
   viceChairs: PresidingOfficer[];
 }
-
-/** 今の任期の最初の会議（令和4年第1回臨時会） */
-const CURRENT_TERM_FIRST_SITTING = "2022-12-27";
 
 /** 任期の終わりまで務めた人の、終わり方。合併直後の在任特例の期は解散で終わった */
 function termEndReason(termId: string): string {
@@ -95,32 +95,48 @@ function pastOfficers(roster: TermRoster): PresidingOfficer[] {
   );
 }
 
-function currentOfficers(roster: TermRoster): PresidingOfficer[] {
+/**
+ * 名簿から写した任期（令和4年12月からの任期と今の任期）の議長・副議長。
+ * to は「辞職が許可された日」（PresidingOfficerTerm の決まり）。to の無い人は、
+ * 今の任期なら務めている途中、終わった任期なら任期満了まで務めた
+ */
+function profileOfficers(
+  roster: TermRoster,
+  profile: ProfileTermRoster
+): PresidingOfficer[] {
   const nameByKey = new Map(roster.members.map((m) => [m.key, m.fullName]));
-  return CURRENT_TERM_PRESIDING_OFFICERS.map((term) => ({
-    role: term.role,
-    key: term.memberKey,
-    fullName: nameByKey.get(term.memberKey) ?? term.memberKey,
-    from: term.from,
-    to: term.to,
-    fromDate: parseJapaneseEraDate(term.from),
-    toDate: term.to ? parseJapaneseEraDate(term.to) : null,
-    // 今期の to は「辞職が許可された日」（PresidingOfficerTerm の決まり）
-    endReason: term.to ? "辞職を許可" : null,
-    sources: term.sources.map((s) => s.label),
-  }));
+  const endLabel = formatJapaneseEraDate(roster.endsOn) ?? roster.endsOn;
+  return profile.presidingOfficers.map((term) => {
+    const to = term.to ?? (roster.isCurrent ? null : endLabel);
+    return {
+      role: term.role,
+      key: term.memberKey,
+      fullName: nameByKey.get(term.memberKey) ?? term.memberKey,
+      from: term.from,
+      to,
+      fromDate: parseJapaneseEraDate(term.from),
+      toDate: to ? parseJapaneseEraDate(to) : null,
+      endReason: term.to
+        ? "辞職を許可"
+        : roster.isCurrent
+          ? null
+          : termEndReason(roster.id),
+      sources: term.sources.map((s) => s.label),
+    };
+  });
 }
 
-/** 6つの任期の議長・副議長。新しい任期から */
+/** 7つの任期の議長・副議長。新しい任期から */
 export function listPresidingOfficers(): TermPresidingOfficers[] {
   return TERM_ROSTERS.map((roster) => {
-    const officers = roster.isCurrent
-      ? currentOfficers(roster)
+    const profile = getProfileRoster(roster.id);
+    const officers = profile
+      ? profileOfficers(roster, profile)
       : pastOfficers(roster);
     return {
       roster,
-      firstSittingOn: roster.isCurrent
-        ? CURRENT_TERM_FIRST_SITTING
+      firstSittingOn: profile
+        ? profile.firstSittingOn
         : (getPastTerm(roster.id)?.firstSittingOn ?? roster.startsOn),
       chairs: officers.filter((o) => o.role === "議長").sort(byFrom),
       viceChairs: officers.filter((o) => o.role === "副議長").sort(byFrom),

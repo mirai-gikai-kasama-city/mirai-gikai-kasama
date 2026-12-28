@@ -20,8 +20,8 @@ export interface CouncilTerm {
 }
 
 /**
- * 令和8年12月24日から始まった新しい任期の id（12/24 運営者）。
- * 議員の名簿と会期がまだ無いので、議員一覧は準備中のページ、任期ごとのまとめは
+ * 令和8年12月24日から始まった新しい任期（今の任期）の id（12/24 運営者）。
+ * 議員の名簿は member-profiles.ts（令和8年12月25日現在の名簿）にある。会期がまだ無いので、任期ごとのまとめは
  * 「会期はまだありません」、検索の「任期・会期で探す」は見出しだけを出す
  */
 export const NEW_TERM_ID = "2026-12";
@@ -34,12 +34,12 @@ export const NEW_TERM_PERIOD = {
 
 /** 新しい順 */
 export const COUNCIL_TERMS: readonly CouncilTerm[] = [
-  // 名前は仮（12/24）。shortLabel は議員一覧の任期の切り替えのボタンにだけ使う
+  // 名前は仮（label は 12/24、shortLabel は 12/28）。shortLabel は議員一覧の任期の切り替えのボタンにだけ使う
   {
     id: NEW_TERM_ID,
     endYear: 2030,
     label: "今の任期（令和8年12月〜）",
-    shortLabel: "今の任期（準備中）",
+    shortLabel: "今の任期",
   },
   {
     id: "2022-12",

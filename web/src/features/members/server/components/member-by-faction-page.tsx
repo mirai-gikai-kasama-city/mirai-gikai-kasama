@@ -1,24 +1,39 @@
-import { MEMBER_PROFILES } from "../../shared/data/member-profiles";
+import {
+  CURRENT_PROFILE_ROSTER,
+  type ProfileTermRoster,
+} from "../../shared/data/member-profiles";
 import {
   groupMembersByFaction,
   NO_FACTION_LABEL,
 } from "../../shared/utils/group-members";
+import { CURRENT_TERM_ID } from "../../shared/utils/term-rosters";
 import { MemberCard } from "./member-card";
+import { profileTermTitle } from "./member-list-page";
 import { MemberListShell } from "./member-list-shell";
 
 /**
- * 党派・会派ごとの議員一覧
+ * 党派・会派ごとの議員一覧（公式名簿から写した任期。既定は今の任期）
  *
  * 会派に入っている議員は会派で、入っていない議員は党派でまとめる
  */
-export function MemberByFactionPage() {
-  const groups = groupMembersByFaction(MEMBER_PROFILES);
+export function MemberByFactionPage({
+  roster = CURRENT_PROFILE_ROSTER,
+}: {
+  roster?: ProfileTermRoster;
+}) {
+  const groups = groupMembersByFaction(roster.profiles);
   const named = groups.filter((group) => group.label !== NO_FACTION_LABEL);
+  const isCurrent = roster.id === CURRENT_TERM_ID;
 
   return (
     <MemberListShell
       view="faction"
-      title="党派・会派ごとの議員"
+      termId={roster.id}
+      title={
+        isCurrent
+          ? "党派・会派ごとの議員"
+          : `${profileTermTitle(roster)}の党派・会派ごとの議員`
+      }
       lead="会派に入っている議員は会派で、会派に入っていない議員は党派でまとめ、人数の多い順に並べています。"
     >
       <div className="mb-8 rounded-md bg-white px-4 py-3">

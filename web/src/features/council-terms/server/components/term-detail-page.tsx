@@ -146,8 +146,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * 会期がまだ無い任期（令和8年12月24日からの新しい任期）のまとめ。
- * 数字・議員・一般質問の欄は中身が作れないので出さず、名前と期間と断りだけを出す
+ * 会期がまだ無い任期（令和8年12月24日からの今の任期）のまとめ。
+ * 数字・一般質問の欄は中身が作れないので出さず、名前と期間と断りと、名簿から出せる議員の欄（定数・人数）だけを出す
  */
 export function EmptyTermDetailPage({
   overview,
@@ -155,6 +155,7 @@ export function EmptyTermDetailPage({
   overview: Pick<TermOverview, "term" | "roster">;
 }) {
   const { term, roster } = overview;
+  const changes = countTermChanges(roster);
   return (
     <div className="bg-mirai-surface-muted" data-wide-column>
       <Container className="py-8">
@@ -179,6 +180,33 @@ export function EmptyTermDetailPage({
           <p className="rounded-md bg-white px-4 py-6 text-sm leading-[1.8] text-mirai-text">
             {NO_SESSIONS_YET}
           </p>
+
+          {/* 議員の名簿があれば、定数と人数だけを出す（仮。12/28） */}
+          {roster.members.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <SectionHeading>議員</SectionHeading>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Fact
+                  label="議員定数"
+                  value={
+                    roster.seats === null ? "記録なし" : `${roster.seats}人`
+                  }
+                />
+                <Fact label="任期の初めの人数" value={`${changes.initial}人`} />
+              </dl>
+              {roster.seatsNote && (
+                <p className="text-xs leading-[1.8] text-mirai-text-muted">
+                  ※ 議員定数：{roster.seatsNote}
+                </p>
+              )}
+              <TextLink
+                href={memberListHref("seat", roster.id) as Route}
+                className="w-fit text-sm font-bold"
+              >
+                この任期の議員一覧を見る
+              </TextLink>
+            </section>
+          )}
         </div>
       </Container>
     </div>
@@ -308,7 +336,7 @@ export function TermDetailPage({
             <SectionHeading>議員ごとの一般質問の回数</SectionHeading>
             <p className="text-xs leading-[1.8] text-mirai-text-secondary">
               この任期に一般質問があった定例会は{questions.sessions.length}
-              回です。任期中ずっと在任し、議長でなかった議員を先に、それ以外の議員を後にして、それぞれ一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。
+              回です。任期中ずっと在任し、議長でなかった議員を先に、それ以外の議員を後にして、それぞれ一般質問をした回数の多い順に並べています。「〇回中〇回」は、議員が在任していた定例会のうち、一般質問をした定例会の数です（任期の途中で就任・退任した議員は在任中の分だけ、議長だった定例会は除いて数えています）。議長の一般質問は会議規則で禁じられておらず、慣例で行われていないものです。
               {roster.id === "2010-12" &&
                 "平成23年第1回定例会は東日本大震災のため一般質問が中止になったので、数に入れていません。"}
             </p>

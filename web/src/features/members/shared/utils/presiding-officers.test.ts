@@ -10,8 +10,9 @@ import { ALL_MEMBER_KEYS } from "./term-rosters";
 const terms = listPresidingOfficers();
 
 describe("listPresidingOfficers", () => {
-  it("6つの任期が新しい順に並ぶ", () => {
+  it("7つの任期が新しい順に並ぶ", () => {
     expect(terms.map((t) => t.roster.id)).toEqual([
+      "2026-12",
       "2022-12",
       "2018-12",
       "2014-12",
@@ -36,6 +37,7 @@ describe("listPresidingOfficers", () => {
     expect(
       terms.map((t) => [t.roster.id, t.chairs.length, t.viceChairs.length])
     ).toEqual([
+      ["2026-12", 1, 1],
       ["2022-12", 2, 2],
       ["2018-12", 2, 2],
       ["2014-12", 2, 2],
@@ -72,16 +74,28 @@ describe("listPresidingOfficers", () => {
     }
   });
 
-  it("今の任期は令和4年12月27日の選挙と令和6年12月13日の交代", () => {
+  it("今の任期は令和8年12月25日の選挙（議長 西山猛・副議長 田村泰之、務めている途中）", () => {
     const current = terms[0];
+    expect(current.firstSittingOn).toBe("2026-12-25");
     expect(current.chairs.map((o) => [o.key, o.from, o.to])).toEqual([
-      ["大関久義", "令和4年12月27日", "令和6年12月13日"],
-      ["畑岡洋二", "令和6年12月13日", null],
+      ["西山猛", "令和8年12月25日", null],
     ]);
     expect(current.viceChairs.map((o) => [o.key, o.from, o.to])).toEqual([
-      ["内桶克之", "令和4年12月27日", "令和6年12月13日"],
-      ["田村幸子", "令和6年12月13日", null],
+      ["田村泰之", "令和8年12月25日", null],
     ]);
+  });
+
+  it("令和4年12月からの任期は令和4年12月27日の選挙と令和6年12月13日の交代、最後の人は12月23日の任期満了まで", () => {
+    const previous = terms[1];
+    expect(previous.chairs.map((o) => [o.key, o.from, o.to])).toEqual([
+      ["大関久義", "令和4年12月27日", "令和6年12月13日"],
+      ["畑岡洋二", "令和6年12月13日", "令和8年12月23日"],
+    ]);
+    expect(previous.viceChairs.map((o) => [o.key, o.from, o.to])).toEqual([
+      ["内桶克之", "令和4年12月27日", "令和6年12月13日"],
+      ["田村幸子", "令和6年12月13日", "令和8年12月23日"],
+    ]);
+    expect(previous.chairs.at(-1)?.endReason).toBe("任期満了");
   });
 });
 

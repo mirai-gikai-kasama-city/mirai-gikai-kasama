@@ -4,10 +4,7 @@ import { notFound } from "next/navigation";
 import { TermDetailPage } from "@/features/council-terms/server/components/term-detail-page";
 import { getTermOverview } from "@/features/council-terms/server/loaders/get-term-overviews";
 import { getTermProposerCounts } from "@/features/council-terms/server/loaders/get-term-proposer-counts";
-import {
-  getCouncilTermById,
-  NEW_TERM_ID,
-} from "@/features/general-questions/shared/utils/council-terms";
+import { getCouncilTermById } from "@/features/general-questions/shared/utils/council-terms";
 import { TERM_ROSTERS } from "@/features/members/shared/utils/term-rosters";
 import { routes } from "@/lib/routes";
 import { buildPageShareMetadata } from "@/lib/seo/share-metadata";
@@ -18,12 +15,9 @@ type Props = {
 
 export const revalidate = 3600;
 
-// 任期は7つ（令和8年12月24日からの新しい任期を含む）だけなので、ビルド時に全部作る
+// 任期は7つ（令和8年12月24日からの今の任期を含む）だけなので、ビルド時に全部作る
 export function generateStaticParams() {
-  return [
-    { termId: NEW_TERM_ID },
-    ...TERM_ROSTERS.map((term) => ({ termId: term.id })),
-  ];
+  return TERM_ROSTERS.map((term) => ({ termId: term.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

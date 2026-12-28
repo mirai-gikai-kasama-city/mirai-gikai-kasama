@@ -81,7 +81,7 @@ export const SEAT_HISTORY = [
   { termId: "2014-12", period: "平成26年12月〜平成30年12月", seats: "22人" },
   { termId: "2018-12", period: "平成30年12月〜令和4年12月", seats: "22人" },
   { termId: "2022-12", period: "令和4年12月〜令和8年12月", seats: "22人" },
-  { termId: null, period: "令和8年12月の選挙から", seats: "20人" },
+  { termId: "2026-12", period: "令和8年12月〜令和12年12月", seats: "20人" },
 ] as const;
 
 /** 常任委員会（笠間市議会委員会条例） */
